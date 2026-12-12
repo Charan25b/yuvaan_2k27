@@ -2,6 +2,7 @@ import "dotenv/config";
 import { createServer, type Server } from "node:http";
 import { prisma } from "./lib/prisma.js";
 import { redis } from "./lib/redis.js";
+import { closeDashboardStreams } from "./modules/dashboard/stream.js";
 
 async function startServer(): Promise<void> {
   let server: Server | undefined;
@@ -18,13 +19,14 @@ async function startServer(): Promise<void> {
     const { default: app } = await import("./app.js");
     server = createServer(app);
 
-    server.listen(Number(process.env.PORT ?? 8080), () => {
+    server.listen({ port: Number(process.env.PORT ?? 8080), host: process.env.HOST }, () => {
       console.info(`Yuvaan API listening on port ${process.env.PORT ?? 8080}`);
     });
 
     const shutdown = (signal: string) => {
       if (shuttingDown) return;
       shuttingDown = true;
+      closeDashboardStreams();
       console.info(`${signal} received; shutting down Yuvaan API.`);
 
       const forceExit = setTimeout(() => {
