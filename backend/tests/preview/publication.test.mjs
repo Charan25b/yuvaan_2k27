@@ -33,7 +33,10 @@ test('staff publish one snapshot, retain newer edits and roll back through the d
   await prisma.event.update({ where, data: { title: 'Publication rehearsal' } });
   await page.goto(origin + '/admin');
   const publish = page.getByRole('button', { name: 'Publish', exact: true });
+  const accepted = page.waitForResponse(response =>
+    response.url() === path + '/publish' && response.request().method() === 'POST');
   await publish.click();
+  assert.equal((await accepted).status(), 202);
   const token = (await (await page.request.get(origin + '/api/v1/auth/csrf-token')).json()).data.csrfToken;
   assert.equal((await page.request.post(path + '/publish', { headers: { 'X-CSRF-Token': token } })).status(), 409);
   let building;

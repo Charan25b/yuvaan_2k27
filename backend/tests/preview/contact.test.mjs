@@ -16,6 +16,16 @@ test('a lost receipt keeps the draft and retry confirms exactly one stored inqui
     await prisma.contactInquiry.deleteMany({ where: { email } });
     await prisma.$disconnect();
   });
+  const desk = await browser.newPage();
+  const login = await desk.request.post(origin + '/api/v1/auth/login', {
+    data: { email: process.env.SUPERADMIN_EMAIL, password: process.env.SUPERADMIN_PASSWORD },
+  });
+  assert.equal(login.status(), 200);
+  await desk.goto(origin + '/admin#inquiries');
+  await desk.getByText('Live', { exact: true }).waitFor();
+  await desk.getByLabel('Search records').fill(email);
+  await desk.getByRole('button', { name: 'Search', exact: true }).click();
+  await desk.getByText('No matching records.').waitFor();
   const page = await browser.newPage();
   const endpoint = origin + '/api/v1/contact-inquiries';
   const message = 'Please share the registration desk hours.';
@@ -38,6 +48,7 @@ test('a lost receipt keeps the draft and retry confirms exactly one stored inqui
   await send.click();
   await page.locator('form').getByRole('alert').waitFor();
   assert.equal(receipt.status, 201);
+  await desk.getByRole('row').getByText(email, { exact: true }).waitFor();
   assert.equal(await draft.inputValue(), message);
   assert.equal(await page.getByPlaceholder('you@example.com').inputValue(), email);
   assert.equal(await page.getByText('MESSAGE RECEIVED', { exact: true }).count(), 0);

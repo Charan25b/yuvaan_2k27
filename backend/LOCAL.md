@@ -69,3 +69,9 @@ Browsers reconnect with Last-Event-ID. The server replays retained changes in ba
 The Public site controls at /admin show the active public revision, the latest saved revision and the build result. Admins and superadmins can publish a snapshot or roll back to the previous verified release. A release built before revision tracking shows “No recorded public revision” until a new build is published. Edits saved while a build runs remain pending. Registration, inquiry and other operational activity update the desk independently of publication.
 
 The API, gateway and CLI must share PREVIEW_ROOT. The gateway runs builds against its configured database, accepts one publication at a time, and keeps serving the active release through a failed build. The CLI waits for the same gateway job to finish. Rollback switches the public site and preserves the saved database contents.
+
+## Rehearse the complete workflow
+
+From backend/, run `CHROME_PATH=/path/to/chromium npm run rehearse` with the API compiled, the Prisma client generated and both apps’ dependencies installed. The command uses the configured loopback PostgreSQL service to create a temporary database, Redis database 13 for test sessions, and a temporary preview directory. It requires permission to create databases, Bash, psql and jq. Set REHEARSAL_GATEWAY_PORT and REHEARSAL_API_PORT if ports 3030 and 8081 are in use.
+
+The rehearsal imports the festival, edits and publishes an event through the staff desk, checks its public URL and follows a visitor inquiry into the live dashboard. It also exercises stream replay, role revocation, rollback and a failed build while the previous site still serves. It removes the temporary database and releases on completion. CI runs the same command.

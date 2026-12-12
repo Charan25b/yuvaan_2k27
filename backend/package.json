@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "bootstrap:superadmin": "tsx src/scripts/bootstrap-superadmin.ts",
+    "rehearse": "node scripts/rehearse.mjs",
     "gateway": "node scripts/local-gateway.mjs",
     "site": "npm --prefix ../frontend run start -- --hostname 127.0.0.1 --port 3001",
     "import:festival": "tsx scripts/import-festival.mjs",
