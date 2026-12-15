@@ -1,0 +1,1142 @@
+"use client";
+
+import {
+  useState,
+  useEffect,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import {
+  games,
+  characters,
+  colors,
+  rewards,
+  caps,
+  DAILY,
+  type World,
+  type Player,
+  type Round,
+  type Result,
+} from "@/lib/rules";
+import { events, merch, factions } from "@/lib/festival.json";
+import { Pixel, type Icon } from "./Pixel";
+import Arcade from "./Arcade";
+
+const fest = "https://yuvaan2k27.netlify.app";
+const intro = "https://introyuvaan27.netlify.app/";
+const format = (value?: number) =>
+  value === undefined ? "–" : value.toLocaleString("en-IN");
+const nav = [
+  ["Home", "home"],
+  ["Play Games", "sword"],
+  ["Leaderboards", "cup"],
+  ["Game Store", "chest"],
+  ["Events & Tickets", "ticket"],
+  ["Rules & Help", "book"],
+] as const;
+const links = [
+  ["My Profile", "face", "View your progress"],
+  ["Game Store", "chest", "Redeem your points"],
+  ["Events & Tickets", "ticket", "Explore Yuvaan events"],
+  ["Rules & Help", "book", "Scoring and FAQs"],
+] as const;
+type Panel =
+  | (typeof nav)[number][0]
+  | "My Profile"
+  | "Notifications"
+  | "Campus Quest"
+  | "Player"
+  | "Round"
+  | "Menu";
+const emptyTeams = factions.map((_, team) => ({
+  team,
+  score: 0,
+  rank: 1,
+  members: 0,
+  top: [] as Player[],
+}));
+
+async function request<T>(body?: object, query = ""): Promise<T> {
+  const res = await fetch(
+    "/api/world" + query,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : { cache: "no-store" },
+  );
+  const result = (await res.json()) as T & { error?: string };
+  if (!res.ok) throw new Error(result.error || "Try again in a moment.");
+  return result;
+}
+function Title({ icon, children }: { icon: Icon; children: ReactNode }) {
+  return (
+    <h2>
+      <Pixel name={icon} size={32} />
+      {children}
+    </h2>
+  );
+}
+function Tiles({ select }: { select: (game: number) => void }) {
+  return (
+    <div className="tiles">
+      {games.map((g, i) => (
+        <button key={i} className="tile" onClick={() => select(i)}>
+          <span className={"art art" + i} />
+          <span className="caption">{g.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+function Stats({ stats }: { stats?: World["stats"] }) {
+  return (
+    <div className="stats slab" aria-label="Game world statistics">
+      {(
+        [
+          [
+            "people",
+            stats?.players,
+            stats?.players === 1 ? "Registered player" : "Registered players",
+          ],
+          [
+            "pad",
+            stats?.plays,
+            stats?.plays === 1 ? "Game played" : "Games played",
+          ],
+          ["coin", stats?.points, "Total game points"],
+          ["shield", 4, "Teams in action"],
+        ] as const
+      ).map(([icon, value, label]) => (
+        <div className="stat" key={label}>
+          <Pixel name={icon} size={44} />
+          <div>
+            <strong>{format(value)}</strong>
+            <span>{label}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function Portal({
+  login,
+  logout,
+}: {
+  login: string;
+  logout: string;
+}) {
+  const [world, setWorld] = useState<World>();
+  const [panel, setPanel] = useState<Panel>("Home");
+  const [game, setGame] = useState(0);
+  const [round, setRound] = useState<Round | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [board, setBoard] = useState("Teams");
+  const [offset, setOffset] = useState(0);
+  const [roster, setRoster] = useState<Player[]>();
+  const [player, setPlayer] = useState<Player>();
+  const [eventDay, setDay] = useState("All");
+  const [code, setCode] = useState("");
+  const [hasCode, setHasCode] = useState(false);
+  const [guest, setGuest] = useState([0, 0, 0]);
+  const [activeTeam, setActiveTeam] = useState<number>();
+  const [seen, setSeen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const mine = world?.mine;
+  const teams = world?.teams ?? emptyTeams;
+  const team = teams.find((t) => t.team === mine?.team);
+  const available = !!mine && mine.credits > 0;
+  const active = !!round && !result;
+  const loading = useRef(0);
+  const visible = panel !== "Home";
+  const showError = (e: unknown) =>
+    setError(e instanceof Error ? e.message : "Please try again.");
+  async function refresh() {
+    const n = ++loading.current;
+    const response = await request<World>();
+    if (n === loading.current) setWorld(response);
+  }
+  async function perform(action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await action();
+    } catch (e) {
+      showError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function open(name: Panel) {
+    if (
+      active &&
+      !window.confirm("Leave this round? Any credit used will stay spent.")
+    )
+      return;
+    setPanel(name);
+    setError("");
+    setMessage("");
+    setRoster(undefined);
+    setOffset(0);
+    setRound(null);
+    setResult(null);
+    if (name === "Notifications") {
+      setSeen(true);
+      localStorage.setItem("world-seen", "1");
+    }
+    if (name === "Home" && (panel === "Home" || panel === "Menu"))
+      window.scrollTo({ top: 0 });
+    if (board === "My team") setBoard("Teams");
+    if (name !== "Leaderboards") setActiveTeam(undefined);
+    if (name === "Leaderboards") refresh().catch(showError);
+  }
+  function select(i: number) {
+    setGame(i);
+    open("Round");
+  }
+  useEffect(() => {
+    const restore = () => {
+      const params = new URLSearchParams(location.search);
+      const checkpoint =
+        new URLSearchParams(location.hash.slice(1)).get("checkpoint") ||
+        params.get("checkpoint") ||
+        sessionStorage.getItem("world-poster");
+      if (checkpoint) {
+        sessionStorage.setItem("world-poster", checkpoint);
+        setCode(checkpoint);
+        setHasCode(true);
+        setPanel(params.has("join") ? "My Profile" : "Campus Quest");
+      } else if (params.has("join")) setPanel("My Profile");
+      if (params.has("join") || checkpoint)
+        history.replaceState(null, "", location.pathname);
+      setSeen(localStorage.getItem("world-seen") === "1");
+      setGuest(
+        games.map((_, i) => Number(localStorage.getItem("best" + i) ?? 0)),
+      );
+    };
+    const frame = requestAnimationFrame(restore);
+    window.addEventListener("hashchange", restore);
+    refresh().catch(showError);
+    const sync = () => {
+      if (!document.hidden) refresh().catch(() => {});
+    };
+    const interval = setInterval(sync, 60000);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", restore);
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+  useEffect(() => {
+    const el = dialog.current;
+    if (visible && !el?.open) el?.showModal();
+    if (!visible) el?.close();
+    if (el) el.scrollTop = 0;
+    el?.querySelector("h2")?.focus({ preventScroll: true });
+  }, [visible, panel]);
+
+  function submitPlayer(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    perform(async () => {
+      await request({ action: "join", ...fields });
+      await refresh();
+      if (hasCode) open("Campus Quest");
+      setMessage("You joined a faction! Your character and team are saved.");
+    });
+  }
+  function start(credited: boolean) {
+    perform(async () => {
+      const next = mine
+        ? await request<Round>({ action: "start", game, credited })
+        : {
+            id: "guest",
+            game,
+            credited: false,
+            seed: Math.floor(Math.random() * 65535),
+          };
+      setRound(next);
+      setResult(null);
+      if (credited) refresh().catch(showError);
+    });
+  }
+  async function finish(ticks: number, inputs: number[], raw: number) {
+    if (!round) return;
+    const local = { raw, points: raw * games[game].multiplier, official: 0 };
+    setResult(local);
+    if (round.id === "guest") {
+      const next = guest.slice();
+      next[game] = Math.max(raw, next[game]);
+      setGuest(next);
+      localStorage.setItem("best" + game, String(next[game]));
+      return;
+    }
+    await perform(async () => {
+      try {
+        const saved = await request<Result>({
+          action: "finish",
+          id: round.id,
+          ticks,
+          inputs,
+        });
+        setResult(saved);
+      } catch (e) {
+        setResult(null);
+        setRound(null);
+        throw e;
+      }
+      await refresh();
+    });
+  }
+  function redeem(id: string) {
+    perform(async () => {
+      await request({ action: "redeem", reward: id });
+      await refresh();
+      setMessage("Preview reward added to your inventory.");
+    });
+  }
+  function unlock(e: FormEvent) {
+    e.preventDefault();
+    perform(async () => {
+      await request({ action: "unlock", code });
+      sessionStorage.removeItem("world-poster");
+      setCode("");
+      setHasCode(false);
+      await refresh();
+      setMessage(
+        "Level unlocked. Credited rounds now count toward your next cap.",
+      );
+    });
+  }
+  function pageBoard(tab: string, index = 0) {
+    setBoard(tab);
+    setOffset(index);
+    setRoster(undefined);
+    if (tab === "My team" || index > 0)
+      perform(async () => {
+        const fresh = await request<World>(
+          undefined,
+          "?offset=" + index + (tab === "My team" ? "&mine=1" : ""),
+        );
+        setRoster(fresh.leaders);
+      });
+  }
+  const profileAction = (
+    <button className="btn green" onClick={() => open("My Profile")}>
+      {mine ? "My profile" : "Join the game"}
+    </button>
+  );
+  const navigation = nav.map(([label, icon]) => (
+    <button
+      key={label}
+      className={label === "Home" ? "current" : ""}
+      onClick={() => open(label)}
+    >
+      <Pixel name={icon} size={22} />
+      {label}
+    </button>
+  ));
+  function playerRow(p: Player) {
+    return (
+      <button
+        className="row"
+        key={p.handle}
+        onClick={() => {
+          setPlayer(p);
+          open("Player");
+        }}
+      >
+        <b>#{p.rank}</b>
+        <Pixel name="face" team={p.team} />
+        <span>{p.name}</span>
+        <strong>{format(p.score)}</strong>
+        <ChevronRight size={16} />
+      </button>
+    );
+  }
+  function standings(compact = false) {
+    const entries = compact
+      ? world?.leaders.slice(0, 3)
+      : (roster ?? (board === "My team" || offset ? [] : world?.leaders));
+    const count = board === "My team" ? team?.members : world?.stats.players;
+    return (
+      <>
+        <div className="tabs">
+          {[
+            "Individual",
+            "Teams",
+            ...(!compact && mine ? ["My team"] : []),
+          ].map((t) => (
+            <button
+              key={t}
+              disabled={busy}
+              aria-pressed={board === t}
+              onClick={() => pageBoard(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        {board === "Teams" ? (
+          teams.map((t) => {
+            const row = (
+              <>
+                <b>#{t.rank}</b>
+                <Pixel name="face" team={t.team} />
+                <span>{factions[t.team].name}</span>
+                <strong>{format(t.score)}</strong>
+                <ChevronRight size={16} />
+              </>
+            );
+            return compact ? (
+              <button
+                className="row"
+                key={t.team}
+                onClick={() => {
+                  setActiveTeam(t.team);
+                  open("Leaderboards");
+                }}
+              >
+                {row}
+              </button>
+            ) : (
+              <details
+                key={t.team}
+                open={activeTeam === t.team}
+                onToggle={(e) => {
+                  if (e.currentTarget.open) setActiveTeam(t.team);
+                  else if (activeTeam === t.team) setActiveTeam(undefined);
+                }}
+              >
+                <summary className="row">{row}</summary>
+                <p>
+                  {factions[t.team].element} · {t.members}{" "}
+                  {t.members === 1 ? "player" : "players"}
+                </p>
+                <p>{factions[t.team].lore}</p>
+                <h3>Top contributors</h3>
+                {t.top.length ? t.top.map(playerRow) : <p>No players yet.</p>}
+              </details>
+            );
+          })
+        ) : entries?.length ? (
+          entries.map(playerRow)
+        ) : (
+          <p className="empty">
+            {busy
+              ? "Loading players…"
+              : "No players yet. Join a faction to get on the board."}
+          </p>
+        )}
+        {!compact && board !== "Teams" && !!count && count > 50 && (
+          <div className="actions">
+            <button
+              className="btn"
+              disabled={busy || !offset}
+              onClick={() => pageBoard(board, offset - 50)}
+            >
+              Previous
+            </button>
+            <button
+              className="btn"
+              disabled={busy || offset + 50 >= count}
+              onClick={() => pageBoard(board, offset + 50)}
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </>
+    );
+  }
+  function identity(p: Player) {
+    const faction = teams.find((t) => t.team === p.team)!;
+    return (
+      <>
+        <div className="identity">
+          <Pixel name="face" team={p.team} size={70} />
+          <div>
+            <h3>
+              {p.name} <small>@{p.handle}</small>
+            </h3>
+            <p>{p.college}</p>
+            <b style={{ color: colors[p.team] }}>
+              {characters[p.team]} · {factions[p.team].name}
+            </b>
+          </div>
+        </div>
+        <div className="pair">
+          <div>
+            Official score{" "}
+            <b>
+              #{p.rank} · {format(p.score)}
+            </b>
+          </div>
+          <div>
+            Team score{" "}
+            <b>
+              #{faction.rank} · {format(faction.score)}
+            </b>
+          </div>
+        </div>
+      </>
+    );
+  }
+  function profile() {
+    if (!world) return <p>Loading your player profile…</p>;
+    if (!mine)
+      return (
+        <>
+          <p>
+            Get a character and join one of four balanced factions. Your scores,
+            credits and rewards stay with your account.
+          </p>
+          {world?.signedIn ? (
+            <form onSubmit={submitPlayer}>
+              <label>
+                Player name
+                <input
+                  name="name"
+                  autoComplete="name"
+                  required
+                  maxLength={50}
+                />
+              </label>
+              <label>
+                Username
+                <input
+                  name="handle"
+                  autoComplete="username"
+                  required
+                  pattern="[A-Za-z0-9_]{3,20}"
+                  title="3–20 letters, digits or underscores"
+                />
+              </label>
+              <label>
+                College
+                <input
+                  name="college"
+                  autoComplete="organization"
+                  required
+                  maxLength={100}
+                />
+              </label>
+              <label>
+                Phone (optional, private)
+                <input
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={20}
+                />
+              </label>
+              <p>
+                Your name, username, college, team and competition results will
+                be visible to other players.
+              </p>
+              <button disabled={busy} className="btn green">
+                Create player
+              </button>{" "}
+              <a href={logout} target="_top">
+                Sign out
+              </a>
+            </form>
+          ) : (
+            <a href={login} target="_top" className="btn green">
+              Sign in with ChatGPT
+            </a>
+          )}
+          <h3>Practice bests on this device</h3>
+          {games.map((g, i) => (
+            <p key={i}>
+              {g.name} · {guest[i]}
+            </p>
+          ))}
+        </>
+      );
+    return (
+      <>
+        {identity(mine)}
+        <div className="pair">
+          <div>
+            Credits <b>{mine.credits}</b>
+          </div>
+          <div>
+            Game points <b>{format(mine.wallet)}</b>
+          </div>
+          <div>
+            Showcase <b>{format(mine.showcase)}</b>
+          </div>
+          <div>
+            Quest level{" "}
+            <b>
+              {mine.level} / {caps.length - 1}
+            </b>
+          </div>
+        </div>
+        <div className="actions">
+          <button className="btn green" onClick={() => open("Campus Quest")}>
+            Level progress
+          </button>
+          <button className="btn" onClick={() => open("Game Store")}>
+            Game Store
+          </button>
+        </div>
+        <h3>Inventory</h3>
+        {mine.inventory.length ? (
+          mine.inventory.map((id) => (
+            <p key={id}>{rewards.find((r) => r.id === id)?.name} · Preview</p>
+          ))
+        ) : (
+          <p>No rewards redeemed yet.</p>
+        )}
+        <h3>Achievements</h3>
+        <p>
+          Faction member{mine.level > 0 ? " · Campus explorer" : ""}
+          {mine.records.length === games.length ? " · Arcade all-rounder" : ""}
+          {mine.wallet > 0 ? " · Point collector" : ""}
+        </p>
+        <h3>Personal bests</h3>
+        {games.map((g, i) => {
+          const stat = mine.records.find((r) => r.game === i);
+          return (
+            <p key={i}>
+              {g.name} · {stat?.attempts ?? 0} rounds · Best {stat?.best ?? 0}
+            </p>
+          );
+        })}
+        <h3>Recent activity</h3>
+        {mine.recent.length ? (
+          mine.recent.map((r, i) => (
+            <p key={i}>
+              {games[r.game].name} ·{" "}
+              {r.credited
+                ? "+" + r.points + " game points · +" + r.official + " official"
+                : "+" + r.points + " showcase"}
+            </p>
+          ))
+        ) : (
+          <p>Play a round to start your history.</p>
+        )}
+        <h3>Private contact</h3>
+        <p>
+          {mine.email} {mine.phone}
+        </p>
+        <a href={logout} target="_top">
+          Sign out
+        </a>
+      </>
+    );
+  }
+  function quest() {
+    const level = mine?.level ?? 0,
+      cap = caps[level];
+    const ready = !cap || (mine?.score ?? 0) >= cap;
+    return (
+      <>
+        <div className="art art3 banner" />
+        <h3>
+          Level {level} of {caps.length - 1}
+        </h3>
+        <div className="levels">
+          {caps.slice(1).map((v, i) => (
+            <span key={v} className={level > i ? "done" : ""}>
+              {i + 1}
+            </span>
+          ))}
+        </div>
+        {!!cap && (
+          <>
+            <p>
+              {format(mine?.score)} / {format(cap)} official points
+            </p>
+            <progress value={mine?.score} max={cap} />
+          </>
+        )}
+        {level === caps.length - 1 ? (
+          <p>All campus levels unlocked.</p>
+        ) : (
+          <>
+            <p>
+              {ready
+                ? "Scan the level " +
+                  (level + 1) +
+                  " poster with your phone camera and open the link, or enter the code below."
+                : "Reach this level’s cap before scanning the next poster."}{" "}
+              Each unlock is permanent across all games.
+            </p>
+            {world?.demoPosters && (
+              <p className="notice">Preview poster code · DEMO-{level + 1}</p>
+            )}
+            {!mine ? (
+              profileAction
+            ) : world?.questReady ? (
+              <form onSubmit={unlock}>
+                <label>
+                  Poster code
+                  <input
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    maxLength={150}
+                  />
+                </label>
+                <button className="btn green" disabled={busy || !ready}>
+                  Unlock level {level + 1}
+                </button>
+              </form>
+            ) : (
+              <p>Posters will be available at the festival.</p>
+            )}
+          </>
+        )}
+      </>
+    );
+  }
+  function store() {
+    return (
+      <>
+        <h3>
+          <Pixel name="coin" /> {format(mine?.wallet ?? 0)} game points
+        </h3>
+        <p>
+          {world?.preview
+            ? "Preview rewards use test points only. They have no cash value and cannot be used for entry."
+            : "Rewards and payment options will be announced by Yuvaan."}
+        </p>
+        {!mine && profileAction}
+        {rewards.map((r) => (
+          <div key={r.id} className="storeitem">
+            <Pixel name={r.icon} size={38} />
+            <span>
+              {r.name}
+              <small>{r.price} points</small>
+            </span>
+            <button
+              disabled={
+                !world?.preview ||
+                busy ||
+                !mine ||
+                mine.wallet < r.price ||
+                mine.inventory.includes(r.id)
+              }
+              className="btn"
+              onClick={() => redeem(r.id)}
+            >
+              {mine?.inventory.includes(r.id) ? "Owned" : "Redeem"}
+            </button>
+          </div>
+        ))}
+        <details>
+          <summary>Festival merchandise</summary>
+          {merch.map((m) => (
+            <p key={m.id}>
+              {m.name} · {m.price} · {m.availability}
+            </p>
+          ))}
+          <a href={fest + "/merchandise"}>Festival shop ↗</a>
+        </details>
+      </>
+    );
+  }
+  function tickets() {
+    return (
+      <>
+        <p>
+          Check the festival pages for registrations. Main-day ticket sales and
+          emailed QR passes are pending confirmation.
+        </p>
+        <div className="tabs">
+          {["All", "Day 1", "Day 2", "Day 3"].map((day) => (
+            <button
+              key={day}
+              aria-pressed={eventDay === day}
+              onClick={() => setDay(day)}
+            >
+              {day}
+            </button>
+          ))}
+        </div>
+        {events
+          .filter((e) => eventDay === "All" || e.day === eventDay)
+          .map((e) => (
+            <details key={e.id}>
+              <summary>
+                {e.title}
+                <small>
+                  {e.day} · {e.time}
+                </small>
+              </summary>
+              <p>
+                {e.venue} · {e.teamSize}
+              </p>
+              <p>{e.description}</p>
+              <a href={fest + "/events/" + e.slug}>
+                View event and registration ↗
+              </a>
+            </details>
+          ))}
+        <a href={fest + "/schedule"}>Full festival schedule ↗</a>
+      </>
+    );
+  }
+  function play() {
+    if (active) return <Arcade round={round!} finish={finish} />;
+    return (
+      <>
+        <div className={"art banner art" + game} />
+        {result && (
+          <div className="result" role="status">
+            <h3>Score · {result.raw}</h3>
+            <p>
+              {busy
+                ? "Saving round…"
+                : round?.credited
+                  ? "+" +
+                    format(result.points) +
+                    " game points · +" +
+                    format(result.official) +
+                    " official points"
+                  : format(result.points) +
+                    " showcase points" +
+                    (!mine ? " · Best " + guest[game] + " on this device" : "")}
+            </p>
+          </div>
+        )}
+        <p>{games[game].description}</p>
+        <p>
+          {games[game].multiplier}× multiplier ·{" "}
+          {mine
+            ? mine.credits + " credits available"
+            : "Practice for free or join a team to earn points."}
+        </p>
+        {mine && (!mine.level || mine.score >= caps[mine.level]) && (
+          <p>
+            Credited rounds earn store points only until you unlock another
+            level.
+          </p>
+        )}
+        <div className="actions">
+          <button
+            disabled={busy}
+            className={"btn " + (!mine ? "green" : "")}
+            onClick={() => start(false)}
+          >
+            {result ? "Practice again" : "Practice"}
+          </button>
+          {mine ? (
+            <button
+              className="btn green"
+              disabled={busy || !available}
+              onClick={() => start(true)}
+            >
+              Play · 1 credit
+            </button>
+          ) : (
+            profileAction
+          )}
+        </div>
+        <button className="textBtn" onClick={() => open("Play Games")}>
+          All games
+        </button>
+      </>
+    );
+  }
+  function contents() {
+    switch (panel) {
+      case "Menu":
+        return <div className="mobile-nav">{navigation}</div>;
+      case "Play Games":
+        return (
+          <>
+            <Tiles select={select} />
+            <p>
+              Practice as often as you like. A credited round costs one credit
+              and earns game points.
+            </p>
+            {!mine && profileAction}
+          </>
+        );
+      case "Round":
+        return play();
+      case "My Profile":
+        return profile();
+      case "Player":
+        return (
+          player && (
+            <>
+              {identity(player)}
+              <button className="btn" onClick={() => open("Leaderboards")}>
+                Back to rankings
+              </button>
+            </>
+          )
+        );
+      case "Leaderboards":
+        return (
+          <>
+            <p>
+              Ranks use official competition points. Open a faction to see its
+              top three players.
+            </p>
+            {standings()}
+          </>
+        );
+      case "Campus Quest":
+        return quest();
+      case "Events & Tickets":
+        return tickets();
+      case "Game Store":
+        return store();
+      case "Notifications":
+        return (
+          <>
+            <h3>Yuvaan 2027 · IIIT Guwahati</h3>
+            <p>
+              {world?.preview
+                ? "The Game World is in preview. Competition settings, rewards and prizes are provisional."
+                : "Check the festival site for announcements and the latest programme."}
+            </p>
+            {mine && (
+              <p>
+                {mine.credits} credits available · {mine.inventory.length}{" "}
+                inventory items
+              </p>
+            )}
+            <button className="btn" onClick={() => open("Events & Tickets")}>
+              Events & Tickets
+            </button>
+          </>
+        );
+      case "Rules & Help":
+        return (
+          <>
+            <h3>1. Join a faction</h3>
+            <p>
+              Create a profile to receive a random character on one of the
+              smallest teams. Your character determines your faction.
+            </p>
+            <h3>2. Play and earn</h3>
+            <p>
+              Get {DAILY} credits each day from launch, including days before
+              you join. Unused credits roll over at midnight in India. One
+              credit starts one round, even if you leave early. Free practice
+              only earns showcase points.
+            </p>
+            <p>
+              Each credited score earns game points for the store.{" "}
+              {games.map((g) => g.name + " ×" + g.multiplier).join(" · ")}.
+            </p>
+            <h3>3. Unlock the campus quest</h3>
+            <p>
+              Scan the first QR poster to start earning official points. Every
+              credited attempt then adds to your individual and team totals up
+              to your level cap. Reach it and scan the next poster. Store points
+              are independent.
+            </p>
+            <p>Preview caps · {caps.slice(1).map(format).join(" / ")}.</p>
+            <h3>4. Compete and redeem</h3>
+            <p>
+              Spend game points in the store. Proposed prizes include cash for
+              the top three players and merchandise or swag for the top three
+              teams. Final rules and prizes await confirmation.
+            </p>
+            <div className="actions">
+              <button className="btn green" onClick={() => open("Play Games")}>
+                Play Games
+              </button>
+              <a href={fest + "/contact"}>Contact Yuvaan ↗</a>
+            </div>
+          </>
+        );
+    }
+  }
+  return (
+    <>
+      <header className="top">
+        <div className="wrap bar">
+          <a
+            className="brand"
+            href={intro}
+            aria-label="Yuvaan 2027 festival intro"
+          >
+            <Pixel name="cube" size={52} />
+            <span>
+              YUVAAN <em>2027</em>
+              <small>The Game World</small>
+            </span>
+          </a>
+          <nav aria-label="Main">{navigation}</nav>
+          <div className="tools">
+            <button
+              className="bell"
+              aria-label="Notifications"
+              onClick={() => open("Notifications")}
+            >
+              <Pixel name="bell" />
+              {!seen && <i />}
+            </button>
+            <button
+              className="avatar"
+              aria-label="My Profile"
+              onClick={() => open("My Profile")}
+            >
+              <Pixel name="face" size={36} team={mine?.team} />
+              <ChevronDown size={17} />
+            </button>
+            <button
+              aria-label="Menu"
+              className="burger"
+              onClick={() => open("Menu")}
+            >
+              <Menu />
+            </button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section className="hero">
+          <div className="scene" />
+          <div aria-hidden className="sparks">
+            {Array.from({ length: 15 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: ((i * 41) % 99) + "%",
+                  bottom: ((i * 19) % 43) + "%",
+                  animationDelay: -i * 1.75 + "s",
+                }}
+              />
+            ))}
+          </div>
+          <div className="wrap hero-inner">
+            <div className="eyebrow">
+              <Pixel name="star" size={19} /> YUVAAN 2027 <i /> IIIT GUWAHATI
+            </div>
+            <h1 aria-label="The Game World">
+              <span data-label="THE GAME">THE GAME</span>{" "}
+              <span data-label="WORLD">WORLD</span>
+            </h1>
+            <p className="motto">
+              Play <i /> Earn <i /> Compete <i /> Redeem
+            </p>
+            <div className="actions">
+              <button className="btn green" onClick={() => open("Play Games")}>
+                <Pixel name="play" size={22} />
+                Play Now
+              </button>
+              <button className="btn" onClick={() => open("Rules & Help")}>
+                <Pixel name="book" size={23} />
+                How to Play
+              </button>
+            </div>
+          </div>
+        </section>
+        <div className="wrap dashboard">
+          <Stats stats={world?.stats} />
+          {!visible && error && (
+            <p className="notice" role="alert">
+              {error} <button onClick={() => perform(refresh)}>Retry</button>
+            </p>
+          )}
+          <div className="panels">
+            <section className="slab games">
+              <button className="panelTitle" onClick={() => open("Play Games")}>
+                <Title icon="sword">Play Games</Title>
+                <ChevronRight />
+              </button>
+              <Tiles select={select} />
+            </section>
+            <section className="slab campus">
+              <button
+                className="panelTitle"
+                onClick={() => open("Campus Quest")}
+              >
+                <Title icon="map">Campus Quest</Title>
+                <ChevronRight />
+              </button>
+              <button className="quest" onClick={() => open("Campus Quest")}>
+                <span className="art art3" />
+                <span className="questlabel">
+                  <span>Explore Quest</span> <ChevronRight size={18} />
+                </span>
+              </button>
+            </section>
+            <section className="slab leaders">
+              <button
+                className="panelTitle"
+                onClick={() => open("Leaderboards")}
+              >
+                <Title icon="cup">Leaderboards</Title>
+                <ChevronRight />
+              </button>
+              {standings(true)}
+            </section>
+          </div>
+          <div className="shortcuts">
+            {links.map(([label, icon, hint]) => (
+              <button className="slab" key={label} onClick={() => open(label)}>
+                <Pixel name={icon} size={34} team={mine?.team} />
+                <span>
+                  {label}
+                  <small>{hint}</small>
+                </span>
+                <ChevronRight size={18} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </main>
+      <footer className="wrap">
+        <a href={intro}>Yuvaan 2027 · IIIT Guwahati ↗</a>
+        <a href={fest + "/sponsors"}>Festival sponsors ↗</a>
+      </footer>
+      <dialog
+        ref={dialog}
+        className="slab"
+        aria-labelledby="heading"
+        onCancel={(e) => {
+          e.preventDefault();
+          if (!busy) open("Home");
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !busy && !active) open("Home");
+        }}
+      >
+        <div className="inside">
+          <div className="dialogtop">
+            <h2 id="heading" tabIndex={-1}>
+              {panel === "Round" ? games[game].name : panel}
+            </h2>
+            <button
+              className="close"
+              aria-label="Close"
+              disabled={busy}
+              onClick={() => open("Home")}
+            >
+              <X />
+            </button>
+          </div>
+          {visible && contents()}
+          {(error || message) && (
+            <div className="notice" role="status">
+              {error || message}
+            </div>
+          )}
+        </div>
+      </dialog>
+    </>
+  );
+}
