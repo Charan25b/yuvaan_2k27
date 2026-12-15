@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { enterGameWorld } from "@/lib/gameWorld";
 import { GameSiteEntryModal } from "@/components/ui/GameSiteEntryModal";
 
 export function GameSiteSection() {
@@ -22,7 +23,7 @@ export function GameSiteSection() {
             />
             <button
               type="button"
-              onClick={() => setModalOpen(true)}
+              onClick={() => enterGameWorld(() => setModalOpen(true))}
               className="group inline-flex shrink-0 items-center gap-2 px-5 py-3 text-sm font-black uppercase tracking-wide rounded-lg bg-[#F2AE30] text-[#121110] border-2 border-[#121110] shadow-[4px_4px_0px_#121110] transition-all cursor-pointer select-none"
             >
               <span className="relative flex h-3 w-3" aria-hidden="true">

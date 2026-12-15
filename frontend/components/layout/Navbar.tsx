@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { enterGameWorld } from "@/lib/gameWorld";
 import { GameSiteEntryModal } from "@/components/ui/GameSiteEntryModal";
 import styles from "./Navbar.module.css";
 
@@ -51,7 +52,7 @@ export function Navbar() {
       {label}<span className={styles.linkArrow} aria-hidden="true">↗</span>
     </Link>
   ));
-  const gameAction = () => { close(); setGameModalOpen(true); };
+  const gameAction = () => { close(); enterGameWorld(() => setGameModalOpen(true)); };
   const gameEntryContent = (
     <>
       <span className={styles.pulseIndicator} aria-hidden="true">
