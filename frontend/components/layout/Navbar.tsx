@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { GameSiteEntryModal } from "@/components/ui/GameSiteEntryModal";
 import styles from "./Navbar.module.css";
 
 const navItems = [
@@ -16,7 +15,6 @@ const navItems = [
 export function Navbar() {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
-  const [gameModalOpen, setGameModalOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const menuOpen = openPath === pathname;
@@ -51,7 +49,6 @@ export function Navbar() {
       {label}<span className={styles.linkArrow} aria-hidden="true">↗</span>
     </Link>
   ));
-  const gameAction = () => { close(); setGameModalOpen(true); };
   const gameEntryContent = (
     <>
       <span className={styles.pulseIndicator} aria-hidden="true">
@@ -63,38 +60,35 @@ export function Navbar() {
   );
 
   return (
-    <>
-      <header ref={header} className={styles.header}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node)) close();
-        }}>
-        <div className={styles.bar}>
-          <Link href="/" onClick={close} className={styles.brand} aria-label="YUVAAN 2027 — IIIT Guwahati home">
-            <span className={styles.homeLogo}>
-              <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" />
-            </span>
-            <span><span className={styles.wordmark}>YUVAAN <small>2027</small></span>
-              <span className={styles.institute}>IIIT GUWAHATI</span></span>
-          </Link>
-          <nav className={styles.desktopLinks} aria-label="Main navigation">{links}</nav>
-          <button className={`${styles.gameButton} ${styles.desktopAction}`} onClick={gameAction}>
-            {gameEntryContent}
-          </button>
-          <button ref={toggle} className={styles.toggle} aria-controls="mobile-navigation"
-            aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            onClick={() => setOpenPath(menuOpen ? null : pathname)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d={menuOpen ? "M6 6l12 12M6 18 18 6" : "M5 7h14M5 12h14M5 17h14"} />
-            </svg>
-          </button>
-        </div>
-        <div id="mobile-navigation" className={styles.drawer} hidden={!menuOpen}>
-          <nav aria-label="Mobile navigation">{links}</nav>
-          <button className={styles.gameButton} onClick={gameAction}>{gameEntryContent}</button>
-          <p className={styles.caption}>FEBRUARY 2027 · IIIT GUWAHATI</p>
-        </div>
-      </header>
-      <GameSiteEntryModal open={gameModalOpen} onClose={() => setGameModalOpen(false)} />
-    </>
+    <header ref={header} className={styles.header}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) close();
+      }}>
+      <div className={styles.bar}>
+        <Link href="/" onClick={close} className={styles.brand} aria-label="YUVAAN 2027 — IIIT Guwahati home">
+          <span className={styles.homeLogo}>
+            <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" />
+          </span>
+          <span><span className={styles.wordmark}>YUVAAN <small>2027</small></span>
+            <span className={styles.institute}>IIIT GUWAHATI</span></span>
+        </Link>
+        <nav className={styles.desktopLinks} aria-label="Main navigation">{links}</nav>
+        <a href="/game-world" className={`${styles.gameButton} ${styles.desktopAction}`} onClick={close}>
+          {gameEntryContent}
+        </a>
+        <button ref={toggle} className={styles.toggle} aria-controls="mobile-navigation"
+          aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          onClick={() => setOpenPath(menuOpen ? null : pathname)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d={menuOpen ? "M6 6l12 12M6 18 18 6" : "M5 7h14M5 12h14M5 17h14"} />
+          </svg>
+        </button>
+      </div>
+      <div id="mobile-navigation" className={styles.drawer} hidden={!menuOpen}>
+        <nav aria-label="Mobile navigation">{links}</nav>
+        <a href="/game-world" className={styles.gameButton} onClick={close}>{gameEntryContent}</a>
+        <p className={styles.caption}>FEBRUARY 2027 · IIIT GUWAHATI</p>
+      </div>
+    </header>
   );
 }

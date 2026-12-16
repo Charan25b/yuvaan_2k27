@@ -1,13 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { GameSiteEntryModal } from "@/components/ui/GameSiteEntryModal";
 
 export function GameSiteSection() {
-  const [modalOpen, setModalOpen] = useState(false);
-
   return (
     <section data-home-section="quest" className="py-16 sm:py-24 relative">
       <Container>
@@ -18,9 +14,8 @@ export function GameSiteSection() {
               description="Scan campus checkpoints, challenge other attendees in quick mini-games, and earn points for your faction."
               className="home-section-heading"
             />
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
+            <a
+              href="/game-world"
               className="group inline-flex shrink-0 items-center gap-2 px-5 py-3 text-sm font-black uppercase tracking-wide rounded-lg bg-[#F2AE30] text-[#121110] border-2 border-[#121110] shadow-[4px_4px_0px_#121110] transition-all cursor-pointer select-none"
             >
               <span className="relative flex h-3 w-3" aria-hidden="true">
@@ -28,7 +23,7 @@ export function GameSiteSection() {
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-red-600 group-hover:bg-[#22c55e] transition-colors shadow-[0_0_8px_#ef4444] group-hover:shadow-[0_0_8px_#22c55e]" />
               </span>
               <span>✦ Game Site Entry &rarr;</span>
-            </button>
+            </a>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -118,8 +113,6 @@ export function GameSiteSection() {
           </div>
         </div>
       </Container>
-
-      <GameSiteEntryModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </section>
   );
 }
