@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Roboto_Mono, Permanent_Marker, Bangers, Barlow } from "next/font/google";
 import "./globals.css";
+import "./transitions.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { PointerTrails } from "@/components/effects/PointerTrails";
 import { Footer } from "@/components/layout/Footer";
