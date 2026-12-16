@@ -1,188 +1,279 @@
-import React from "react";
-import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { SPONSORS_DATA } from "@/lib/data/festivalData";
+import Link from "next/link";
+import Image from "next/image";
+import { R2D2SpaceLayer } from "@/components/effects/R2D2SpaceLayer";
+import styles from "./page.module.css";
+import { SPONSORS_DATA, type SponsorItem } from "@/lib/data/festivalData";
 
-export function generateMetadata() {
-  return {
-    title: "Partners & Sponsors | Yuvaan 2027",
-    description: "Official sponsors and partners supporting Yuvaan 2027 at IIIT Guwahati.",
-  };
+const hiddenPlaceholderNames = new Set([
+  "National Technology Partner",
+  "Regional Innovation Board",
+  "Audio & Entertainment Collective",
+  "Campus Refreshment Brand",
+  "Gaming Gear Manufacturer",
+  "Youth Media Network",
+]);
+
+const sponsorPlaceholders: SponsorItem[] = [
+  {
+    id: "placeholder-title",
+    name: "Title sponsor to be announced",
+    tier: "Title Sponsor",
+    description: "",
+    category: "PLACEHOLDER",
+  },
+  {
+    id: "placeholder-powered-by",
+    name: "Powered by sponsor to be announced",
+    tier: "Powered By",
+    description: "",
+    category: "PLACEHOLDER",
+  },
+  {
+    id: "placeholder-event-partner",
+    name: "Event partner to be announced",
+    tier: "Associate Partner",
+    description: "",
+    category: "PLACEHOLDER",
+  },
+];
+
+function isPlaceholder(sponsor: SponsorItem) {
+  return sponsor.category === "PLACEHOLDER";
+}
+
+function StarField() {
+  return (
+    <svg className={styles.stars} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="sponsor-stars" width="180" height="170" patternUnits="userSpaceOnUse">
+          <circle cx="17" cy="22" r="0.8" />
+          <circle cx="94" cy="14" r="0.6" />
+          <circle cx="149" cy="51" r="0.7" />
+          <circle cx="54" cy="87" r="0.55" />
+          <circle cx="126" cy="111" r="0.8" />
+          <circle cx="30" cy="147" r="0.65" />
+          <circle cx="168" cy="158" r="0.55" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#sponsor-stars)" />
+    </svg>
+  );
+}
+
+function DeathStar() {
+  return (
+    <Image
+      src="/sponsors/death_star.png"
+      alt=""
+      width={812}
+      height={811}
+      sizes="(max-width: 700px) 440px, 560px"
+      className={styles.deathStar}
+      aria-hidden="true"
+    />
+  );
+}
+
+function TierHeading({
+  id,
+  number,
+  title,
+  tone,
+}: {
+  id: string;
+  number: string;
+  title: string;
+  tone: "yellow" | "cyan" | "silver";
+}) {
+  return (
+    <div className={styles.tierHeading} data-tone={tone}>
+      <span className={styles.tierNumber}>TIER {number}</span>
+      <h2 id={id}>{title}</h2>
+      <span className={styles.tierRule} aria-hidden="true" />
+    </div>
+  );
+}
+
+function AnnouncementPanel({
+  label,
+  large = false,
+}: {
+  label: string;
+  large?: boolean;
+}) {
+  return (
+    <div className={styles.announcementPanel}>
+      <div className={styles.announcementGrid} aria-hidden="true">
+        {Array.from({ length: 24 }, (_, index) => (
+          <span key={index} />
+        ))}
+      </div>
+      <span className={styles.panelLabel}>{label}</span>
+      <strong
+        className={`${styles.panelTitle} ${large ? styles.panelTitleLarge : ""}`}
+      >
+        {large ? (
+          <>
+            ANNOUNCEMENT
+            <br />
+            INCOMING
+          </>
+        ) : (
+          "ANNOUNCEMENT INCOMING"
+        )}
+      </strong>
+    </div>
+  );
+}
+
+function SponsorStatus({ sponsor }: { sponsor: SponsorItem }) {
+  return (
+    <span className={styles.statusTag}>
+      {isPlaceholder(sponsor) ? "TO BE REVEALED" : sponsor.category}
+    </span>
+  );
+}
+
+function SponsorDescription({ sponsor }: { sponsor: SponsorItem }) {
+  if (isPlaceholder(sponsor) || !sponsor.description.trim()) return null;
+  return <p className={styles.sponsorDescription}>{sponsor.description}</p>;
+}
+
+function TitleSponsorCard({ sponsor, index }: { sponsor: SponsorItem; index: number }) {
+  return (
+    <article className={styles.titleCard} data-tone="yellow" data-r2-block>
+      <AnnouncementPanel label={sponsor.tier.toUpperCase()} large />
+      <div className={styles.titleCardDetails}>
+        <SponsorStatus sponsor={sponsor} />
+        <h3>{sponsor.name}</h3>
+        <SponsorDescription sponsor={sponsor} />
+        <div className={styles.titleCardMeta}>
+          {String(index + 1).padStart(2, "0")} <span>/</span> {sponsor.tier.toUpperCase()}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function PartnerCard({
+  sponsor,
+  index,
+  featured = false,
+}: {
+  sponsor: SponsorItem;
+  index: number;
+  featured?: boolean;
+}) {
+  return (
+    <article
+      className={styles.partnerCard}
+      data-tone={featured ? "cyan" : "silver"}
+      data-r2-block
+    >
+      <AnnouncementPanel label={sponsor.tier.toUpperCase()} />
+      <div className={styles.partnerCardDetails}>
+        <SponsorStatus sponsor={sponsor} />
+        <h3>{sponsor.name}</h3>
+        <SponsorDescription sponsor={sponsor} />
+      </div>
+      <div className={styles.partnerCardMeta}>
+        <span>{featured ? "YUVAAN 2027" : sponsor.tier.toUpperCase()}</span>
+        {featured && <span>{String(index + 1).padStart(2, "0")}</span>}
+      </div>
+    </article>
+  );
 }
 
 export default function SponsorsPage() {
-  const titleSponsors = SPONSORS_DATA.filter((s) => s.tier === "Title Sponsor");
-  const poweredBy = SPONSORS_DATA.filter((s) => s.tier === "Powered By");
-  const associates = SPONSORS_DATA.filter((s) => s.tier === "Associate Partner");
-  const mediaPartners = SPONSORS_DATA.filter((s) => s.tier === "Media & Beverage Partner");
+  const confirmedSponsors = SPONSORS_DATA.filter(
+    (sponsor) => !hiddenPlaceholderNames.has(sponsor.name)
+  );
+  const sponsors = confirmedSponsors.length ? confirmedSponsors : sponsorPlaceholders;
+  const titleSponsors = sponsors.filter((sponsor) => sponsor.tier === "Title Sponsor");
+  const poweredBy = sponsors.filter((sponsor) => sponsor.tier === "Powered By");
+  const partners = sponsors.filter(
+    (sponsor) =>
+      sponsor.tier === "Associate Partner" ||
+      sponsor.tier === "Media & Beverage Partner"
+  );
 
   return (
-    <div className="py-10 sm:py-16">
-      <Container>
-        <div className="flex flex-col gap-14 max-w-5xl mx-auto">
-          {/* Header */}
-          <div className="border-b-2 border-[var(--color-border-dark)] pb-8 text-center sm:text-left">
-            <SectionHeading
-              badge="Festival Supporters"
-              badgeVariant="primary"
-              title="Official Partners &amp; Sponsors"
-              description="Yuvaan 2027 is proudly presented in collaboration with industry pioneers, tech innovators, and regional cultural sponsors investing in student brilliance."
-            />
-          </div>
+    <div className={styles.page} data-sponsor-page>
+      <div className={styles.background} aria-hidden="true">
+        <StarField />
+        <DeathStar />
+      </div>
+      <R2D2SpaceLayer />
 
-          {/* Title Sponsor Tier (Tier 1 - Gold Hall) */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <Badge variant="gold" comicStamp className="text-xs">
-                ★ TIER 1
-              </Badge>
-              <h3 className="text-2xl font-black text-[var(--color-text-dark)] uppercase tracking-wider">
-                Title Sponsor
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 gap-6">
-              {titleSponsors.map((sp) => (
-                <Card
-                  key={sp.id}
-                  variant="comic"
-                  bgTint="gold"
-                  accentStrip="gold"
-                  className="p-5 sm:p-8 comic-shadow-lg"
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                    <div className="md:col-span-5 h-36 rounded-2xl bg-white border-2 border-[var(--color-border-dark)] comic-shadow flex flex-col items-center justify-center p-6 text-center">
-                      <span className="text-[10px] font-black text-[var(--color-gold)] uppercase tracking-widest">
-                        Official Partner Logo Slot
-                      </span>
-                      <span className="text-2xl font-black text-[var(--color-text-dark)] mt-1">
-                        {sp.name}
-                      </span>
-                    </div>
-                    <div className="md:col-span-7 flex flex-col gap-2.5">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="gold" className="text-[10px]">
-                          {sp.category}
-                        </Badge>
-                        <span className="text-xs font-black text-amber-900">Chief Festival Presenter</span>
-                      </div>
-                      <h4 className="text-3xl font-black text-[var(--color-text-dark)]">
-                        {sp.name}
-                      </h4>
-                      <p className="text-sm text-[var(--color-text-dark)] font-medium leading-relaxed">
-                        {sp.description}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
+      <div className={styles.content}>
+        <section className={styles.hero} aria-labelledby="sponsors-title">
+          <p className={styles.eyebrow}>
+            YUVAAN 2027 <span>/</span> THE ALLIANCE
+          </p>
+          <h1 id="sponsors-title">SPONSORS</h1>
+          <p className={styles.tagline}>THE FORCE BEHIND YUVAAN.</p>
+          <span className={styles.heroRule} aria-hidden="true" />
+        </section>
 
-          {/* Powered By Tier (Tier 2 - Cyan Hall) */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <Badge variant="cyan" comicStamp className="text-xs">
-                ⚡ TIER 2
-              </Badge>
-              <h3 className="text-2xl font-black text-[var(--color-text-dark)] uppercase tracking-wider">
-                Powered By Partner
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {poweredBy.map((sp) => (
-                <Card
-                  key={sp.id}
-                  variant="comic"
-                  bgTint="cyan"
-                  accentStrip="cyan"
-                  className="p-4 sm:p-6 comic-shadow-hover transition-all"
-                >
-                  <div className="h-28 rounded-xl bg-white border-2 border-[var(--color-border-dark)] comic-shadow-sm flex flex-col items-center justify-center p-3 mb-4 text-center">
-                    <span className="text-[9px] font-black text-[var(--color-cyan)] uppercase tracking-wider">
-                      Partner Brand Slot
-                    </span>
-                    <span className="text-xl font-black text-[var(--color-text-dark)] mt-0.5">
-                      {sp.name}
-                    </span>
-                  </div>
-                  <CardHeader className="p-0">
-                    <span className="text-xs font-black text-[var(--color-cyan)]">{sp.category}</span>
-                    <CardTitle className="text-xl font-black">{sp.name}</CardTitle>
-                    <CardDescription className="text-xs sm:text-sm mt-1 text-[var(--color-text-dark)] font-medium">
-                      {sp.description}
-                    </CardDescription>
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          </div>
+        <div className={styles.tiers}>
+          {titleSponsors.length > 0 && (
+            <section className={styles.tierSection} aria-labelledby="title-sponsor-tier">
+              <TierHeading id="title-sponsor-tier" number="01" title="TITLE SPONSOR" tone="yellow" />
+              <div className={styles.titleCards}>
+                {titleSponsors.map((sponsor, index) => (
+                  <TitleSponsorCard key={sponsor.id} sponsor={sponsor} index={index} />
+                ))}
+              </div>
+            </section>
+          )}
 
-          {/* Associate & Media Partners Grid (Tier 3 - Peach / Mint Hall) */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <Badge variant="primary" comicStamp className="text-xs">
-                ✦ ASSOCIATES &amp; MEDIA
-              </Badge>
-              <h3 className="text-2xl font-black text-[var(--color-text-dark)] uppercase tracking-wider">
-                Event &amp; Broadcast Partners
-              </h3>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...associates, ...mediaPartners].map((sp, idx) => {
-                const tints = ["peach", "mint", "blush"] as const;
-                const strips = ["orange", "yellow", "ember"] as const;
-                return (
-                  <Card
-                    key={sp.id}
-                    variant="comic"
-                    bgTint={tints[idx % tints.length]}
-                    accentStrip={strips[idx % strips.length]}
-                    className="p-4 comic-shadow-hover transition-all"
-                  >
-                    <div className="h-20 rounded-xl bg-white border-2 border-[var(--color-border-dark)] comic-shadow-sm flex flex-col items-center justify-center p-2 mb-3 text-center">
-                      <span className="text-[9px] font-black text-[var(--color-text-muted)] uppercase tracking-wider">
-                        Brand Slot
-                      </span>
-                      <span className="text-base font-black text-[var(--color-text-dark)]">
-                        {sp.name}
-                      </span>
-                    </div>
-                    <CardHeader className="p-0">
-                      <span className="text-[11px] font-black text-[var(--color-text-dark)]">{sp.category}</span>
-                      <CardTitle className="text-base font-black">{sp.name}</CardTitle>
-                      <CardDescription className="text-xs mt-0.5 text-[var(--color-text-dark)] font-medium">
-                        {sp.description}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
+          {poweredBy.length > 0 && (
+            <section className={styles.tierSection} aria-labelledby="powered-by-tier">
+              <TierHeading id="powered-by-tier" number="02" title="POWERED BY" tone="cyan" />
+              <div className={styles.poweredGrid}>
+                {poweredBy.map((sponsor, index) => (
+                  <PartnerCard
+                    key={sponsor.id}
+                    sponsor={sponsor}
+                    index={index + 1}
+                    featured
+                  />
+                ))}
+              </div>
+            </section>
+          )}
 
-          {/* Partner Callout Card */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-[var(--tint-gold)] border-2 border-[var(--color-border-dark)] comic-shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="flex flex-col gap-2 text-center sm:text-left">
-              <Badge variant="gold" comicStamp className="self-center sm:self-start text-xs">
-                PARTNER WITH YUVAAN 2027
-              </Badge>
-              <h4 className="text-2xl font-black text-amber-950">
-                Interested in Sponsoring or Campus Activations?
-              </h4>
-              <p className="text-xs sm:text-sm text-amber-900 font-medium max-w-xl">
-                Engage directly with 5,000+ top engineering and design students across Northeast India.
-                Download our sponsorship brochure or connect with the student corporate relations team.
-              </p>
-            </div>
-            <Button href="/contact" variant="primary" size="lg" className="shrink-0 font-black">
-              Connect With Sponsorship Desk &rarr;
-            </Button>
-          </div>
+          {partners.length > 0 && (
+            <section className={styles.tierSection} aria-labelledby="partners-tier">
+              <TierHeading id="partners-tier" number="03" title="EVENT & MEDIA PARTNERS" tone="silver" />
+              <div className={styles.partnerGrid}>
+                {partners.map((sponsor, index) => (
+                  <PartnerCard key={sponsor.id} sponsor={sponsor} index={index + 1} />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
-      </Container>
+
+        <section className={styles.contactPanel} data-r2-block aria-labelledby="sponsor-contact-title">
+          <div>
+            <p className={styles.contactEyebrow}>SPONSOR YUVAAN</p>
+            <h2 id="sponsor-contact-title">Sponsorship enquiries</h2>
+            <p>Contact us to discuss sponsorship for Yuvaan 2027.</p>
+          </div>
+          <Link className={styles.contactLink} href="/contact">
+            <span>CONTACT THE TEAM</span>
+            <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+              <path d="M4 14 14 4M5 4h9v9" />
+            </svg>
+          </Link>
+        </section>
+        <p className={styles.modelCredit}>
+          3D model: <a href="https://sketchfab.com/3d-models/r2d2-e9eca957d4224766b45c5ace176e13be" target="_blank" rel="noreferrer">R2D2 by Dudu Oliveira</a>
+          <span aria-hidden="true"> · </span>
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+        </p>
+      </div>
     </div>
   );
 }
