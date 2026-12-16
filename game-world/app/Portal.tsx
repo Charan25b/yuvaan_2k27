@@ -1,13 +1,14 @@
 "use client";
 
 import {
+  useId,
   useState,
   useEffect,
   useRef,
   type FormEvent,
   type ReactNode,
 } from "react";
-import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   games,
   characters,
@@ -76,18 +77,43 @@ async function request<T>(body?: object, query = ""): Promise<T> {
 function Title({ icon, children }: { icon: Icon; children: ReactNode }) {
   return (
     <h2>
-      <Pixel name={icon} size={32} />
+      <Pixel name={icon} size={35} />
       {children}
     </h2>
   );
 }
+// The shared image contains four 768 × 512 panels. Inset each crop to skip the seams.
+function CardArt({ index }: { index: number }) {
+  const x = (index % 2) * 768 + 4;
+  const y = Math.floor(index / 2) * 512 + 4;
+  return (
+    <span className="cardArt" aria-hidden="true">
+      <svg viewBox={`${x} ${y} 760 504`} preserveAspectRatio="xMidYMid slice">
+        <image href="/art/games.webp" width="1536" height="1024" />
+      </svg>
+    </span>
+  );
+}
+
 function Tiles({ select }: { select: (game: number) => void }) {
+  const id = useId();
   return (
     <div className="tiles">
       {games.map((g, i) => (
-        <button key={i} className="tile" onClick={() => select(i)}>
-          <span className={"art art" + i} />
-          <span className="caption">{g.name}</span>
+        <button
+          key={i}
+          className="tile"
+          aria-label={g.name}
+          aria-describedby={`${id}-multiplier-${i}`}
+          onClick={() => select(i)}
+        >
+          <CardArt index={i} />
+          <span className="caption">
+            {g.name}
+            <span className="multiplier" id={`${id}-multiplier-${i}`}>
+              {g.multiplier}×
+            </span>
+          </span>
         </button>
       ))}
     </div>
@@ -113,7 +139,7 @@ function Stats({ stats }: { stats?: World["stats"] }) {
         ] as const
       ).map(([icon, value, label]) => (
         <div className="stat" key={label}>
-          <Pixel name={icon} size={44} />
+          <Pixel name={icon} size={52} />
           <div>
             <strong>{format(value)}</strong>
             <span>{label}</span>
@@ -344,7 +370,7 @@ export default function Portal({
       className={label === "Home" ? "current" : ""}
       onClick={() => open(label)}
     >
-      <Pixel name={icon} size={22} />
+      <Pixel name={icon} size={23} />
       {label}
     </button>
   ));
@@ -358,11 +384,11 @@ export default function Portal({
           open("Player");
         }}
       >
-        <b>#{p.rank}</b>
+        <b data-rank={p.rank}>#{p.rank}</b>
         <Pixel name="face" team={p.team} />
         <span>{p.name}</span>
         <strong>{format(p.score)}</strong>
-        <ChevronRight size={16} />
+        <Pixel name="arrow" size={12} />
       </button>
     );
   }
@@ -393,11 +419,11 @@ export default function Portal({
           teams.map((t) => {
             const row = (
               <>
-                <b>#{t.rank}</b>
+                <b data-rank={t.rank}>#{t.rank}</b>
                 <Pixel name="face" team={t.team} />
                 <span>{factions[t.team].name}</span>
                 <strong>{format(t.score)}</strong>
-                <ChevronRight size={16} />
+                <Pixel name="arrow" size={12} />
               </>
             );
             return compact ? (
@@ -972,7 +998,7 @@ export default function Portal({
             href={intro}
             aria-label="Yuvaan 2027 festival intro"
           >
-            <Pixel name="cube" size={52} />
+            <Pixel name="cube" size={55} />
             <span>
               YUVAAN <em>2027</em>
               <small>The Game World</small>
@@ -985,7 +1011,7 @@ export default function Portal({
               aria-label="Notifications"
               onClick={() => open("Notifications")}
             >
-              <Pixel name="bell" />
+              <Pixel name="bell" size={27} />
               {!seen && <i />}
             </button>
             <button
@@ -994,14 +1020,14 @@ export default function Portal({
               onClick={() => open("My Profile")}
             >
               <Pixel name="face" size={36} team={mine?.team} />
-              <ChevronDown size={17} />
+              <Pixel name="down" size={16} />
             </button>
             <button
               aria-label="Menu"
               className="burger"
               onClick={() => open("Menu")}
             >
-              <Menu />
+              <Pixel name="menu" size={24} />
             </button>
           </div>
         </div>
@@ -1023,22 +1049,21 @@ export default function Portal({
           </div>
           <div className="wrap hero-inner">
             <div className="eyebrow">
-              <Pixel name="star" size={19} /> YUVAAN 2027 <i /> IIIT GUWAHATI
+              <Pixel name="star" size={23} /> YUVAAN 2027 <i /> IIIT GUWAHATI
             </div>
             <h1 aria-label="The Game World">
-              <span data-label="THE GAME">THE GAME</span>{" "}
-              <span data-label="WORLD">WORLD</span>
+              <span>THE GAME</span> <span>WORLD</span>
             </h1>
             <p className="motto">
               Play <i /> Earn <i /> Compete <i /> Redeem
             </p>
             <div className="actions">
               <button className="btn green" onClick={() => open("Play Games")}>
-                <Pixel name="play" size={22} />
+                <Pixel name="play" size={26} />
                 Play Now
               </button>
               <button className="btn" onClick={() => open("Rules & Help")}>
-                <Pixel name="book" size={23} />
+                <Pixel name="book" size={26} />
                 How to Play
               </button>
             </div>
@@ -1055,7 +1080,7 @@ export default function Portal({
             <section className="slab games">
               <button className="panelTitle" onClick={() => open("Play Games")}>
                 <Title icon="sword">Play Games</Title>
-                <ChevronRight />
+                <Pixel name="arrow" size={18} />
               </button>
               <Tiles select={select} />
             </section>
@@ -1065,12 +1090,12 @@ export default function Portal({
                 onClick={() => open("Campus Quest")}
               >
                 <Title icon="map">Campus Quest</Title>
-                <ChevronRight />
+                <Pixel name="arrow" size={18} />
               </button>
               <button className="quest" onClick={() => open("Campus Quest")}>
-                <span className="art art3" />
+                <CardArt index={3} />
                 <span className="questlabel">
-                  <span>Explore Quest</span> <ChevronRight size={18} />
+                  <span>Explore Quest</span> <Pixel name="arrow" size={16} />
                 </span>
               </button>
             </section>
@@ -1080,7 +1105,7 @@ export default function Portal({
                 onClick={() => open("Leaderboards")}
               >
                 <Title icon="cup">Leaderboards</Title>
-                <ChevronRight />
+                <Pixel name="arrow" size={18} />
               </button>
               {standings(true)}
             </section>
@@ -1088,12 +1113,12 @@ export default function Portal({
           <div className="shortcuts">
             {links.map(([label, icon, hint]) => (
               <button className="slab" key={label} onClick={() => open(label)}>
-                <Pixel name={icon} size={34} team={mine?.team} />
+                <Pixel name={icon} size={40} team={mine?.team} />
                 <span>
                   {label}
                   <small>{hint}</small>
                 </span>
-                <ChevronRight size={18} />
+                <Pixel name="arrow" size={16} />
               </button>
             ))}
           </div>
@@ -1101,7 +1126,9 @@ export default function Portal({
       </main>
       <footer className="wrap">
         <a href={intro}>Yuvaan 2027 · IIIT Guwahati ↗</a>
-        <a href={fest + "/sponsors"}>Festival sponsors ↗</a>
+        <a href={fest + "/sponsors"}>
+          Festival sponsors <Pixel name="external" size={14} />
+        </a>
       </footer>
       <dialog
         ref={dialog}

@@ -2,6 +2,20 @@ import type { CSSProperties } from "react";
 import { colors } from "@/lib/rules";
 
 const sprites = {
+  arrow: (
+    <path
+      fill="currentColor"
+      d="M4 1h3v2h2v2h2v2h2v2h-2v2H9v2H7v2H4v-3h2v-2h2V6H6V4H4z"
+    />
+  ),
+  down: (
+    <path
+      fill="currentColor"
+      d="M1 4h3v2h2v2h4V6h2V4h3v3h-2v2h-2v2H9v2H7v-2H5V9H3V7H1z"
+    />
+  ),
+  menu: <path fill="currentColor" d="M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z" />,
+  external: <path fill="currentColor" d="M5 2h9v9h-2V6l-8 8-2-2 8-8H5z" />,
   home: (
     <>
       <path fill="#eb9850" d="M3 8h10v6H3z" />
@@ -45,7 +59,7 @@ const sprites = {
     </>
   ),
   ticket: (
-    <g transform="rotate(-28 8 8)">
+    <g transform="translate(8 8) rotate(-28) scale(.93) translate(-8 -8)">
       <path fill="#b63d4a" d="M1 4h14v9H1z" />
       <path fill="#ff7561" d="M1 3h14v8H1z" />
       <path
@@ -160,8 +174,8 @@ export function Pixel({
   size?: number;
 }) {
   const style = {
-    width: size,
-    height: size,
+    width: `var(--icon-size, ${size}px)`,
+    height: `var(--icon-size, ${size}px)`,
     "--helmet": colors[team] ?? "#7ad553",
   } as CSSProperties;
   if (name === "cube")
@@ -169,6 +183,8 @@ export function Pixel({
   return (
     <svg
       aria-hidden="true"
+      width={size}
+      height={size}
       className="pixel"
       viewBox="0 0 16 16"
       shapeRendering="crispEdges"
