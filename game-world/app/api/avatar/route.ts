@@ -13,9 +13,9 @@ export async function GET(request: Request) {
   const photo = await env
     .DB!.prepare("SELECT photo FROM avatars WHERE id=?")
     .bind(id)
-    .first<ArrayBuffer>("photo");
+    .first<number[]>("photo");
   if (!photo) return fail("No picture found.", 404);
-  return new Response(photo, {
+  return new Response(new Uint8Array(photo), {
     headers: {
       "Content-Type": "image/png",
       "X-Content-Type-Options": "nosniff",
@@ -25,7 +25,27 @@ export async function GET(request: Request) {
   });
 }
 
+// Read a bounded frame even when a proxy omits Content-Length. Drain a normal
+// upload before responding so the next request can reuse the same connection.
+async function readFrame(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const pixels = new Uint8Array(avatarBytes);
+  let offset = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return offset === avatarBytes ? pixels : null;
+    if (offset + value.byteLength > avatarBytes) {
+      await reader.cancel();
+      return null;
+    }
+    pixels.set(value, offset);
+    offset += value.byteLength;
+  }
+}
+
 async function updatePicture(request: Request) {
+  const pixels = request.method === "PUT" ? await readFrame(request) : null;
   const origin = request.headers.get("origin");
   if (
     (origin && origin !== new URL(request.url).origin) ||
@@ -44,12 +64,10 @@ async function updatePicture(request: Request) {
   }
   if (
     request.headers.get("content-type") !== "application/octet-stream" ||
-    Number(request.headers.get("content-length")) !== avatarBytes ||
+    !pixels ||
     request.headers.has("content-encoding")
   )
     return fail("Expected a square profile thumbnail.", 400);
-  const pixels = new Uint8Array(await request.arrayBuffer());
-  if (pixels.length !== avatarBytes) return fail("Incomplete picture.", 400);
   const photo = encodeAvatar(pixels, avatarSize);
   const avatar = crypto.randomUUID();
   const saved = await db

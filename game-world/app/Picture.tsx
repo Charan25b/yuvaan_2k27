@@ -21,8 +21,8 @@ export function Picture({
   if (!src || failed === src)
     return <Pixel name="face" team={player?.team} size={size} />;
   // These thumbnails are already sized, and guest images never leave this browser.
-  // eslint-disable-next-line @next/next/no-img-element
   return (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       alt=""
       src={src}
