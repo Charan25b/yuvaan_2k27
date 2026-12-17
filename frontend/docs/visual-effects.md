@@ -12,7 +12,7 @@ The existing Next.js/React/Tailwind application and npm lockfile are retained. N
 | `components/effects/PointerTrails.tsx` | Procedural sketch-marker trail for mouse hover and touch. `MARKER_SETTINGS.palette` sets the RGB colors (yellow, coral, blue, lavender); `colorDistance` is the distance in px between colors (280); `followMs` controls smoothing (24). Desktop: 96 points, 900 ms fade, 10 px nib. Touch: 72 points, 720 ms fade, 7 px nib. Low-power devices cap at 48 points and 30 fps. No image assets are used. |
 | `components/effects/useMotion.ts` | Shared pause/resume state and live OS reduced-motion preference. No animation-driven React updates. The hero pause button stops both the hero and trails. |
 | `components/ui/Reveal.tsx` | Progressive section reveal. Content remains available without JavaScript, with reduced motion, or without IntersectionObserver. |
-| `components/ui/GameSiteEntryModal.tsx` | Existing game information preserved, with native dialog focus trapping, Escape, scroll containment and focus restoration. The destination remains unconfigured, as before. |
+| `app/game-world/route.ts` and `lib/gameWorld.ts` | Game Site Entry links in the navbar, mobile menu and Campus Quest section open the game homepage. Loopback previews use port 5173. Other hosts use the existing restricted game deployment. Set `NEXT_PUBLIC_GAME_WORLD_URL` before building to override either destination. |
 | `app/layout.tsx`, `app/globals.css` | Scoped font variables, decorative canvas, skip link, visible focus, reduced-motion safeguards. |
 | `next.config.ts` | Tailwind loader applies only to `globals.css`; its former `*.css` rule reclassified CSS modules and removed their class exports. |
 

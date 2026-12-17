@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useMotion } from "@/components/effects/useMotion";
 import styles from "./HeroSection.module.css";
 
@@ -79,14 +78,23 @@ export function HeroSection() {
     let height = element.offsetHeight;
     const headerHeight = () => document.querySelector("header")?.offsetHeight || 0;
     let top = Math.max(0, element.getBoundingClientRect().top + window.scrollY - headerHeight());
-    const update = () => {
+    let reveal = 0;
+    let lastTime = 0;
+    const update = (time: number) => {
       frame = 0;
       const progress = Math.max(0, Math.min(1, (window.scrollY - top) / height));
-      // Keep the artwork's position and scale fixed; scrolling only reveals
-      // the two outer rails, growing the composition from three columns to five.
-      const depthProgress = progress * progress * (3 - 2 * progress);
-      element.style.setProperty("--side-rail-fr", `${depthProgress}fr`);
-      element.style.setProperty("--side-rail-opacity", String(depthProgress));
+      const target = progress * progress * (3 - 2 * progress);
+      // Ease wheel steps and touch flings equally across display refresh rates.
+      const elapsed = lastTime ? Math.min(time - lastTime, 48) : 16;
+      reveal += (target - reveal) * (1 - Math.exp(-elapsed / 70));
+      if (Math.abs(target - reveal) < 0.001) {
+        reveal = target;
+        lastTime = 0;
+      } else {
+        lastTime = time;
+        frame = requestAnimationFrame(update);
+      }
+      element.style.setProperty("--reveal", String(reveal));
     };
     const schedule = () => {
       if (visible && !document.hidden && !frame) frame = requestAnimationFrame(update);
@@ -96,6 +104,7 @@ export function HeroSection() {
       if (!visible || document.hidden) {
         cancelAnimationFrame(frame);
         frame = 0;
+        lastTime = 0;
       } else {
         schedule();
       }
@@ -123,7 +132,7 @@ export function HeroSection() {
       window.removeEventListener("scroll", schedule);
       document.removeEventListener("visibilitychange", activity);
       element.dataset.running = "false";
-      ["--side-rail-fr", "--side-rail-opacity"].forEach((key) => element.style.removeProperty(key));
+      element.style.removeProperty("--reveal");
     };
   }, [enabled]);
 
@@ -138,31 +147,42 @@ export function HeroSection() {
       </div>
       <div className={styles.wash} aria-hidden="true" />
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>CULTURE. CHAOS. CONNECTION.</p>
-        <h1 id="hero-title" className={styles.title}>
-          <span className={styles.splash}>
-            <span className={styles.bubble} aria-hidden="true">
-              <Image
-                className={styles.bubbleOutline}
-                src="/brand/hero-cloud-red.png"
-                width={1537}
-                height={1023}
-                alt=""
-                sizes="(max-width: 680px) 100vw, 1100px"
-                loading="eager"
+        <p className={styles.edition}>February 2027 <span>★</span> IIIT Guwahati</p>
+        <h1 id="hero-title" className={styles.title} aria-label="Enter the Yuvaan Verse!">
+          <svg viewBox="0 0 1000 560" aria-hidden="true" focusable="false">
+            <g transform="rotate(-4 500 280)" textAnchor="middle">
+              <path
+                fill="#f3322b"
+                stroke="#090909"
+                strokeWidth="15"
+                strokeLinejoin="round"
+                d="M 94 185
+                   C 68 113 164 71 249 104
+                   C 270 38 383 19 440 67
+                   C 488 9 603 13 640 74
+                   C 712 30 808 60 815 123
+                   C 902 92 974 162 931 220
+                   C 1008 253 983 354 907 364
+                   C 945 443 836 486 765 450
+                   C 741 517 635 534 583 490
+                   C 537 552 410 540 374 480
+                   C 298 534 200 493 196 433
+                   C 110 465 34 400 76 342
+                   C 0 315 8 208 94 185 Z"
               />
-              <span className={styles.bubbleFill} />
-            </span>
-            <span className={styles.prelude}>ENTER THE</span>
-            <span className={styles.brand}>YUVAAN</span>
-            <span className={styles.verse}>
-              VERSE<span>!</span>
-            </span>
-          </span>
+              <text x="492" y="168" fontSize="95" textLength="345" lengthAdjust="spacingAndGlyphs">
+                ENTER THE
+              </text>
+              <text x="478" y="350" fontSize="220" textLength="690" lengthAdjust="spacingAndGlyphs"
+                className={styles.brand}>
+                YUVAAN
+              </text>
+              <text x="500" y="455" fontSize="112" textLength="304" lengthAdjust="spacingAndGlyphs">
+                VERSE<tspan fill="#ff6558">!</tspan>
+              </text>
+            </g>
+          </svg>
         </h1>
-        <Link className={styles.explore} href="/events">
-          Explore the events <span aria-hidden="true">&#8599;</span>
-        </Link>
       </div>
     </section>
   );

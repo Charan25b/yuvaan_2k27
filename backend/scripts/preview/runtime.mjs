@@ -11,7 +11,7 @@ export const root = resolve(process.env.PREVIEW_ROOT || fileURLToPath(new URL('.
 export const socket = join(root, 'publish.sock');
 
 export function publicEnv() {
-  return Object.fromEntries(['PATH', 'HOME', 'LANG', 'TMPDIR', 'SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS']
+  return Object.fromEntries(['PATH', 'HOME', 'LANG', 'TMPDIR', 'SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS', 'NEXT_PUBLIC_GAME_WORLD_URL']
     .filter(k => process.env[k]).map(k => [k, process.env[k]]));
 }
 
