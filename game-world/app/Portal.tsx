@@ -23,6 +23,7 @@ import {
 } from "@/lib/rules";
 import { events, merch, factions } from "@/lib/festival.json";
 import { Pixel, type Icon } from "./Pixel";
+import { paths, type PageName } from "./paths";
 import Arcade from "./Arcade";
 
 const fest = "https://yuvaan2k27.netlify.app";
@@ -43,9 +44,8 @@ const links = [
   ["Events & Tickets", "ticket", "Explore Yuvaan events"],
   ["Rules & Help", "book", "Scoring and FAQs"],
 ] as const;
-type Panel =
-  | (typeof nav)[number][0]
-  | "My Profile"
+type DialogName =
+  | "Play Games"
   | "Notifications"
   | "Campus Quest"
   | "Player"
@@ -151,14 +151,16 @@ function Stats({ stats }: { stats?: World["stats"] }) {
 }
 
 export default function Portal({
+  page,
   login,
   logout,
 }: {
+  page: PageName;
   login: string;
   logout: string;
 }) {
   const [world, setWorld] = useState<World>();
-  const [panel, setPanel] = useState<Panel>("Home");
+  const [panel, setPanel] = useState<DialogName | null>(null);
   const [game, setGame] = useState(0);
   const [round, setRound] = useState<Round | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -182,7 +184,7 @@ export default function Portal({
   const available = !!mine && mine.credits > 0;
   const active = !!round && !result;
   const loading = useRef(0);
-  const visible = panel !== "Home";
+  const visible = panel !== null;
   const showError = (e: unknown) =>
     setError(e instanceof Error ? e.message : "Please try again.");
   async function refresh() {
@@ -203,7 +205,7 @@ export default function Portal({
       setBusy(false);
     }
   }
-  function open(name: Panel) {
+  function open(name: DialogName | null) {
     if (
       active &&
       !window.confirm("Leave this round? Any credit used will stay spent.")
@@ -212,19 +214,12 @@ export default function Portal({
     setPanel(name);
     setError("");
     setMessage("");
-    setRoster(undefined);
-    setOffset(0);
     setRound(null);
     setResult(null);
     if (name === "Notifications") {
       setSeen(true);
       localStorage.setItem("world-seen", "1");
     }
-    if (name === "Home" && (panel === "Home" || panel === "Menu"))
-      window.scrollTo({ top: 0 });
-    if (board === "My team") setBoard("Teams");
-    if (name !== "Leaderboards") setActiveTeam(undefined);
-    if (name === "Leaderboards") refresh().catch(showError);
   }
   function select(i: number) {
     setGame(i);
@@ -241,10 +236,20 @@ export default function Portal({
         sessionStorage.setItem("world-poster", checkpoint);
         setCode(checkpoint);
         setHasCode(true);
-        setPanel(params.has("join") ? "My Profile" : "Campus Quest");
-      } else if (params.has("join")) setPanel("My Profile");
-      if (params.has("join") || checkpoint)
+        if (page === "Home" && !params.has("join")) setPanel("Campus Quest");
+      }
+      if (params.has("join")) {
+        location.replace(paths["My Profile"]);
+        return;
+      }
+      if (params.has("checkpoint") || location.hash.startsWith("#checkpoint="))
         history.replaceState(null, "", location.pathname);
+      if (page === "Leaderboards") {
+        const teamId = params.get("team");
+        if (teamId && /^\d+$/.test(teamId) && factions[Number(teamId)])
+          setActiveTeam(Number(teamId));
+        if (params.get("tab") === "individual") setBoard("Individual");
+      }
       setSeen(localStorage.getItem("world-seen") === "1");
       setGuest(
         games.map((_, i) => Number(localStorage.getItem("best" + i) ?? 0)),
@@ -264,7 +269,7 @@ export default function Portal({
       clearInterval(interval);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [page]);
   useEffect(() => {
     const el = dialog.current;
     if (visible && !el?.open) el?.showModal();
@@ -360,20 +365,31 @@ export default function Portal({
       });
   }
   const profileAction = (
-    <button className="btn green" onClick={() => open("My Profile")}>
+    <a className="btn green" href={paths["My Profile"]}>
       {mine ? "My profile" : "Join the game"}
-    </button>
+    </a>
   );
-  const navigation = nav.map(([label, icon]) => (
-    <button
-      key={label}
-      className={label === "Home" ? "current" : ""}
-      onClick={() => open(label)}
-    >
-      <Pixel name={icon} size={23} />
-      {label}
-    </button>
-  ));
+  const navigation = nav.map(([label, icon]) => {
+    const item = (
+      <>
+        <Pixel name={icon} size={23} />
+        {label}
+      </>
+    );
+    return label === "Play Games" ? (
+      <button key={label} onClick={() => open(label)}>
+        {item}
+      </button>
+    ) : (
+      <a
+        key={label}
+        href={paths[label]}
+        aria-current={page === label ? "page" : undefined}
+      >
+        {item}
+      </a>
+    );
+  });
   function playerRow(p: Player) {
     return (
       <button
@@ -427,16 +443,13 @@ export default function Portal({
               </>
             );
             return compact ? (
-              <button
+              <a
                 className="row"
                 key={t.team}
-                onClick={() => {
-                  setActiveTeam(t.team);
-                  open("Leaderboards");
-                }}
+                href={paths.Leaderboards + "?team=" + t.team}
               >
                 {row}
-              </button>
+              </a>
             ) : (
               <details
                 key={t.team}
@@ -616,9 +629,9 @@ export default function Portal({
           <button className="btn green" onClick={() => open("Campus Quest")}>
             Level progress
           </button>
-          <button className="btn" onClick={() => open("Game Store")}>
+          <a className="btn" href={paths["Game Store"]}>
             Game Store
-          </button>
+          </a>
         </div>
         <h3>Inventory</h3>
         {mine.inventory.length ? (
@@ -880,10 +893,21 @@ export default function Portal({
       </>
     );
   }
-  function contents() {
-    switch (panel) {
+  function contents(section: DialogName | PageName) {
+    switch (section) {
       case "Menu":
-        return <div className="mobile-nav">{navigation}</div>;
+        return (
+          <div className="mobile-nav">
+            {navigation}
+            <a
+              href={paths["My Profile"]}
+              aria-current={page === "My Profile" ? "page" : undefined}
+            >
+              <Pixel name="face" team={mine?.team} size={23} />
+              My Profile
+            </a>
+          </div>
+        );
       case "Play Games":
         return (
           <>
@@ -904,9 +928,18 @@ export default function Portal({
           player && (
             <>
               {identity(player)}
-              <button className="btn" onClick={() => open("Leaderboards")}>
-                Back to rankings
-              </button>
+              {page === "Leaderboards" ? (
+                <button className="btn" onClick={() => open(null)}>
+                  Back to rankings
+                </button>
+              ) : (
+                <a
+                  className="btn"
+                  href={paths.Leaderboards + "?tab=individual"}
+                >
+                  Back to rankings
+                </a>
+              )}
             </>
           )
         );
@@ -941,9 +974,9 @@ export default function Portal({
                 inventory items
               </p>
             )}
-            <button className="btn" onClick={() => open("Events & Tickets")}>
+            <a className="btn" href={paths["Events & Tickets"]}>
               Events & Tickets
-            </button>
+            </a>
           </>
         );
       case "Rules & Help":
@@ -989,49 +1022,52 @@ export default function Portal({
         );
     }
   }
-  return (
-    <>
-      <header className="top">
-        <div className="wrap bar">
-          <a
-            className="brand"
-            href={intro}
-            aria-label="Yuvaan 2027 festival intro"
+  const header = (
+    <header className="top">
+      <div className="wrap bar">
+        <a
+          className="brand"
+          href={intro}
+          aria-label="Yuvaan 2027 festival intro"
+        >
+          <Pixel name="cube" size={55} />
+          <span>
+            YUVAAN <em>2027</em>
+            <small>The Game World</small>
+          </span>
+        </a>
+        <nav aria-label="Main">{navigation}</nav>
+        <div className="tools">
+          <button
+            className="bell"
+            aria-label="Notifications"
+            onClick={() => open("Notifications")}
           >
-            <Pixel name="cube" size={55} />
-            <span>
-              YUVAAN <em>2027</em>
-              <small>The Game World</small>
-            </span>
+            <Pixel name="bell" size={27} />
+            {!seen && <i />}
+          </button>
+          <a
+            className="avatar"
+            aria-label="My Profile"
+            aria-current={page === "My Profile" ? "page" : undefined}
+            href={paths["My Profile"]}
+          >
+            <Pixel name="face" size={36} team={mine?.team} />
+            <Pixel name="down" size={16} />
           </a>
-          <nav aria-label="Main">{navigation}</nav>
-          <div className="tools">
-            <button
-              className="bell"
-              aria-label="Notifications"
-              onClick={() => open("Notifications")}
-            >
-              <Pixel name="bell" size={27} />
-              {!seen && <i />}
-            </button>
-            <button
-              className="avatar"
-              aria-label="My Profile"
-              onClick={() => open("My Profile")}
-            >
-              <Pixel name="face" size={36} team={mine?.team} />
-              <Pixel name="down" size={16} />
-            </button>
-            <button
-              aria-label="Menu"
-              className="burger"
-              onClick={() => open("Menu")}
-            >
-              <Pixel name="menu" size={24} />
-            </button>
-          </div>
+          <button
+            aria-label="Menu"
+            className="burger"
+            onClick={() => open("Menu")}
+          >
+            <Pixel name="menu" size={24} />
+          </button>
         </div>
-      </header>
+      </div>
+    </header>
+  );
+  const content =
+    page === "Home" ? (
       <main>
         <section className="hero">
           <div className="scene" />
@@ -1062,10 +1098,10 @@ export default function Portal({
                 <Pixel name="play" size={26} />
                 Play Now
               </button>
-              <button className="btn" onClick={() => open("Rules & Help")}>
+              <a className="btn" href={paths["Rules & Help"]}>
                 <Pixel name="book" size={26} />
                 How to Play
-              </button>
+              </a>
             </div>
           </div>
         </section>
@@ -1100,30 +1136,62 @@ export default function Portal({
               </button>
             </section>
             <section className="slab leaders">
-              <button
+              <a
                 className="panelTitle"
-                onClick={() => open("Leaderboards")}
+                href={
+                  paths.Leaderboards +
+                  (board === "Individual" ? "?tab=individual" : "")
+                }
               >
                 <Title icon="cup">Leaderboards</Title>
                 <Pixel name="arrow" size={18} />
-              </button>
+              </a>
               {standings(true)}
             </section>
           </div>
           <div className="shortcuts">
             {links.map(([label, icon, hint]) => (
-              <button className="slab" key={label} onClick={() => open(label)}>
+              <a className="slab" key={label} href={paths[label]}>
                 <Pixel name={icon} size={40} team={mine?.team} />
                 <span>
                   {label}
                   <small>{hint}</small>
                 </span>
                 <Pixel name="arrow" size={16} />
-              </button>
+              </a>
             ))}
           </div>
         </div>
       </main>
+    ) : (
+      <main className="worldPage">
+        <div className="pageBanner">
+          <div className="wrap">
+            <a href={paths.Home} className="backLink">
+              <Pixel name="arrow" size={14} /> Game World
+            </a>
+            <h1>
+              <span>{page}</span>
+            </h1>
+          </div>
+        </div>
+        <div className="wrap pageBody">
+          {!visible && (error || message) && (
+            <p className="notice" role="status">
+              {error || message}{" "}
+              {error && !world && (
+                <button onClick={() => perform(refresh)}>Retry</button>
+              )}
+            </p>
+          )}
+          <div className="slab pagePanel">{contents(page)}</div>
+        </div>
+      </main>
+    );
+  return (
+    <>
+      {header}
+      {content}
       <footer className="wrap">
         <a href={intro}>Yuvaan 2027 · IIIT Guwahati ↗</a>
         <a href={fest + "/sponsors"}>
@@ -1136,10 +1204,10 @@ export default function Portal({
         aria-labelledby="heading"
         onCancel={(e) => {
           e.preventDefault();
-          if (!busy) open("Home");
+          if (!busy) open(null);
         }}
         onClick={(e) => {
-          if (e.target === e.currentTarget && !busy && !active) open("Home");
+          if (e.target === e.currentTarget && !busy && !active) open(null);
         }}
       >
         <div className="inside">
@@ -1151,12 +1219,12 @@ export default function Portal({
               className="close"
               aria-label="Close"
               disabled={busy}
-              onClick={() => open("Home")}
+              onClick={() => open(null)}
             >
               <X />
             </button>
           </div>
-          {visible && contents()}
+          {panel && contents(panel)}
           {(error || message) && (
             <div className="notice" role="status">
               {error || message}

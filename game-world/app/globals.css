@@ -96,7 +96,7 @@ p {
 .brand,
 .tools,
 nav,
-nav button,
+nav :is(button, a),
 .actions,
 .eyebrow,
 .motto,
@@ -105,12 +105,12 @@ nav button,
 .panelTitle,
 h2,
 .row,
-.shortcuts button,
+.shortcuts a,
 footer,
 .dialogtop,
 .identity,
 .storeitem,
-.mobile-nav button,
+.mobile-nav :is(button, a),
 .avatar {
   display: flex;
   align-items: center;
@@ -151,8 +151,8 @@ nav {
   gap: 12px;
   margin-left: 1.7%;
 }
-nav button,
-.mobile-nav button {
+nav :is(button, a),
+.mobile-nav :is(button, a) {
   position: relative;
   font: 400 clamp(19px, 1.53vw, 23px) / 1 var(--display);
   gap: 6px;
@@ -160,12 +160,12 @@ nav button,
   height: 100%;
   color: #fffdf4;
 }
-nav button:hover,
-nav .current,
-.mobile-nav button:hover {
+nav :is(button, a):hover,
+nav [aria-current="page"],
+.mobile-nav :is(button, a):hover {
   color: var(--lime);
 }
-nav .current:after {
+nav [aria-current="page"]:after {
   content: "";
   height: 4px;
   position: absolute;
@@ -177,12 +177,12 @@ nav .current:after {
 .tools {
   gap: 12px;
 }
-.tools button {
+.tools :is(button, a) {
   min-width: 44px;
   min-height: 44px;
   justify-content: center;
 }
-.tools button:hover {
+.tools :is(button, a):hover {
   filter: brightness(1.2);
 }
 .bell {
@@ -439,7 +439,7 @@ h1 span + span {
   color: var(--lime);
 }
 .panelTitle > .pixel,
-.shortcuts button > .pixel:last-child,
+.shortcuts a > .pixel:last-child,
 .row > .pixel:last-child {
   color: #bdc6d4;
 }
@@ -593,7 +593,7 @@ h2 {
   font: 400 23px/1 var(--display);
 }
 .row:hover,
-.shortcuts button:hover {
+.shortcuts a:hover {
   color: var(--lime);
 }
 .empty {
@@ -605,14 +605,14 @@ h2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 20px;
 }
-.shortcuts button {
+.shortcuts a {
   padding: 12px clamp(12px, 1.18vw, 20px);
   min-height: 90px;
   gap: 15px;
   text-align: left;
   font: 400 clamp(22px, 1.875vw, 30px) / 1 var(--display);
 }
-.shortcuts button > .pixel:last-child {
+.shortcuts a > .pixel:last-child {
   margin-left: auto;
 }
 .shortcuts small {
@@ -672,19 +672,19 @@ dialog::backdrop {
 .close:hover {
   background: #a2372d;
 }
-dialog p,
-dialog small {
+:is(dialog, .pagePanel) p,
+:is(dialog, .pagePanel) small {
   color: var(--body);
   margin: 10px 0 16px;
 }
-dialog h3 {
+:is(dialog, .pagePanel) h3 {
   font: 400 27px/1.08 var(--display);
   margin: 18px 0 6px;
 }
-dialog h3 small {
+:is(dialog, .pagePanel) h3 small {
   font: 650 16px Nunito;
 }
-dialog a,
+dialog a:not(.mobile-nav a),
 .textBtn {
   color: var(--lime);
   text-decoration: underline;
@@ -731,28 +731,28 @@ dialog .btn {
   color: #fff;
   text-decoration: underline;
 }
-dialog details {
+:is(dialog, .pagePanel) details {
   border-bottom: 1px solid var(--line);
   padding: 12px 0;
 }
-dialog details:last-of-type {
+:is(dialog, .pagePanel) details:last-of-type {
   margin-bottom: 15px;
 }
-dialog summary {
+:is(dialog, .pagePanel) summary {
   cursor: pointer;
   color: #ffdc77;
 }
-dialog details[open] summary {
+:is(dialog, .pagePanel) details[open] summary {
   margin-bottom: 10px;
 }
-dialog summary small {
+:is(dialog, .pagePanel) summary small {
   margin: 4px 0;
   font-size: 14px;
 }
-dialog .row {
+:is(dialog, .pagePanel) .row {
   min-height: 46px;
 }
-dialog .tabs button {
+:is(dialog, .pagePanel) .tabs button {
   min-height: 42px;
 }
 .identity,
@@ -851,7 +851,7 @@ form label {
 .arcade p {
   margin: 0;
 }
-.mobile-nav button {
+.mobile-nav :is(button, a) {
   gap: 14px;
   min-height: 52px;
   width: 100%;
@@ -867,7 +867,7 @@ form label {
   nav {
     margin-left: 0;
   }
-  nav button {
+  nav :is(button, a) {
     gap: 5px;
   }
   nav .pixel {
@@ -887,10 +887,10 @@ form label {
   .brand > .pixel {
     --icon-size: 46px;
   }
-  .shortcuts button {
+  .shortcuts a {
     gap: 9px;
   }
-  .shortcuts button > .pixel:first-child {
+  .shortcuts a > .pixel:first-child {
     --icon-size: 34px;
   }
   .shortcuts small {
@@ -926,7 +926,7 @@ form label {
   .caption {
     font-size: clamp(17px, 2.2vw, 23px);
   }
-  .shortcuts button {
+  .shortcuts a {
     font-size: 25px;
     gap: 14px;
   }
@@ -1123,17 +1123,17 @@ form label {
     gap: 10px;
     margin-top: 16px;
   }
-  .shortcuts button {
+  .shortcuts a {
     min-height: 51px;
     padding: 8px;
     gap: 7px;
     font-size: clamp(17px, 4.87vw, 23px);
   }
-  .shortcuts button > .pixel:first-child {
+  .shortcuts a > .pixel:first-child {
     --icon-size: 24px;
   }
   .shortcuts small,
-  .shortcuts button > .pixel:last-child {
+  .shortcuts a > .pixel:last-child {
     display: none;
   }
   footer {
@@ -1212,7 +1212,7 @@ form label {
   .caption {
     gap: 5px;
   }
-  .shortcuts button {
+  .shortcuts a {
     gap: 4px;
     padding: 6px;
   }
@@ -1235,7 +1235,7 @@ form label {
   .hero .btn .pixel {
     --icon-size: 18px;
   }
-  .shortcuts button > .pixel:first-child {
+  .shortcuts a > .pixel:first-child {
     --icon-size: 20px;
   }
   footer {
@@ -1245,7 +1245,7 @@ form label {
   }
 }
 @media (max-width: 300px) {
-  .tools button {
+  .tools :is(button, a) {
     min-width: 38px;
   }
 }

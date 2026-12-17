@@ -1,0 +1,79 @@
+.mobile-nav [aria-current="page"],
+.pagePanel a:not(.btn) {
+  color: var(--lime);
+}
+.avatar[aria-current="page"] > :first-child {
+  outline: 2px solid var(--lime);
+}
+.worldPage {
+  min-height: calc(100svh - 150px);
+}
+.worldPage .wrap {
+  max-width: 1120px;
+}
+.pageBanner {
+  background:
+    linear-gradient(90deg, #091426eb, #101b2c7a 46%, transparent 85%),
+    url(/art/world.webp) 78% 52% / cover;
+  border-bottom: 3px solid #080f1a;
+}
+.pageBanner .wrap {
+  padding: clamp(20px, 3.5vw, 52px) 0 clamp(42px, 5vw, 70px);
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--gold);
+  font: 400 23px var(--display);
+  text-shadow: 0 2px #111;
+}
+.backLink .pixel {
+  transform: rotate(180deg);
+}
+.pageBanner h1 {
+  align-items: flex-start;
+  text-transform: uppercase;
+  font-size: clamp(36px, 8vw, 92px);
+  line-height: 0.85;
+}
+.pageBody {
+  position: relative;
+  margin-top: -28px;
+  overflow-wrap: anywhere;
+}
+.pagePanel {
+  padding: clamp(16px, 2.4vw, 32px);
+  min-width: 0;
+}
+.pagePanel > :first-child {
+  margin-top: 0;
+}
+.pagePanel > :last-child {
+  margin-bottom: 0;
+}
+.pagePanel a:not(.btn):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pagePanel .btn {
+  width: fit-content;
+}
+.pagePanel form {
+  max-width: 520px;
+}
+.pagePanel form .btn {
+  display: inline-flex;
+}
+@media (max-width: 710px) {
+  .pageBanner {
+    background-position: 68% 50%;
+  }
+  .pageBanner h1 {
+    font-size: clamp(32px, 10.8vw, 64px);
+  }
+  .pageBanner .wrap {
+    padding-top: 12px;
+  }
+}
