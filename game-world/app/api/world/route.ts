@@ -38,7 +38,8 @@ async function credits() {
 }
 
 const ranking = `WITH scores AS (
- SELECT p.handle,p.team,p.name,p.college,coalesce(sum(r.official),0) score
+ SELECT p.handle,p.team,p.name,p.college,(SELECT id FROM avatars WHERE player=p.id) avatar,
+ coalesce(sum(r.official),0) score
  FROM players p LEFT JOIN runs r ON p.id=r.player GROUP BY p.id),
  board AS (SELECT *,rank() OVER(ORDER BY score DESC) rank,
  row_number() OVER(PARTITION BY team ORDER BY score DESC,handle) pos FROM scores)`;
@@ -63,7 +64,7 @@ export async function GET(request: Request) {
         coalesce(sum(points) FILTER (WHERE credited=1),0) points FROM runs`),
     sql(
       ranking +
-        " SELECT handle,name,college,team,score,rank FROM board WHERE ?=-1 OR team=? ORDER BY score DESC,handle LIMIT 50 OFFSET ?",
+        " SELECT handle,name,college,team,score,rank,avatar FROM board WHERE ?=-1 OR team=? ORDER BY score DESC,handle LIMIT 50 OFFSET ?",
       teamOnly ? p!.team : -1,
       p?.team ?? -1,
       offset,
