@@ -13,8 +13,10 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "test": "node --experimental-strip-types --test tests/engine.test.mjs",
     "typecheck": "tsc --noEmit",
-    "db:local": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_brave_morph.sql",
-    "db:generate": "drizzle-kit generate"
+    "db:local": "npm run db:base && npm run db:avatars",
+    "db:generate": "drizzle-kit generate",
+    "db:base": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_brave_morph.sql",
+    "db:avatars": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_avatars.sql"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
