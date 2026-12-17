@@ -1,16 +1,27 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+} from "react";
+
+import type { CSSProperties, MouseEvent } from "react";
+
+import styles from "./race-schedule.module.css";
 
 const RaceTrackScene = dynamic(
   () => import("../../components/schedule/RaceTrack"),
   {
     ssr: false,
-    loading: () => <div className={styles.trackLoading}>PREPARING THE CIRCUIT...</div>,
+    loading: () => (
+      <div className={styles.trackLoading}>
+        PREPARING THE CIRCUIT...
+      </div>
+    ),
   }
 );
-import styles from "./race-schedule.module.css";
 
 type Event = {
   id: number;
@@ -19,6 +30,12 @@ type Event = {
   venue: string;
   category: string;
   description: string;
+};
+
+type KachowEffect = {
+  x: number;
+  y: number;
+  id: number;
 };
 
 const schedule: Record<number, Event[]> = {
@@ -56,6 +73,7 @@ const schedule: Record<number, Event[]> = {
       description: "An evening of live music and performances.",
     },
   ],
+
   2: [
     {
       id: 5,
@@ -90,6 +108,7 @@ const schedule: Record<number, Event[]> = {
       description: "The evening's headline performance.",
     },
   ],
+
   3: [
     {
       id: 9,
@@ -127,10 +146,10 @@ const schedule: Record<number, Event[]> = {
 };
 
 const sectorColors = [
-  "#d9362b", // McQueen red
-  "#f4b942", // Racing yellow
-  "#4a9188", // Radiator Springs teal
-  "#6499b3", // Sky blue
+  "#d9362b",
+  "#f4b942",
+  "#4a9188",
+  "#6499b3",
 ];
 
 const tracks: Record<number, string> = {
@@ -141,14 +160,29 @@ const tracks: Record<number, string> = {
 
 export default function SchedulePage() {
   const [activeDay, setActiveDay] = useState(1);
-  const [selectedByDay, setSelectedByDay] = useState<Record<number, number>>({
+
+  const [selectedByDay, setSelectedByDay] = useState<
+    Record<number, number>
+  >({
     1: 0,
     2: 0,
     3: 0,
   });
 
+  const [kachow, setKachow] = useState<KachowEffect | null>(
+    null
+  );
+
+  const kachowId = useRef(0);
+
+  const kachowTimeout = useRef<
+    ReturnType<typeof setTimeout> | null
+  >(null);
+
   const events = schedule[activeDay];
+
   const selectedEvent = selectedByDay[activeDay] ?? 0;
+
   const currentEvent = events[selectedEvent];
 
   const handleEventChange = (index: number) => {
@@ -158,27 +192,143 @@ export default function SchedulePage() {
     }));
   };
 
+  const handleDayChange = (day: number) => {
+    setActiveDay(day);
+  };
+
+  // Comic-book KACHOW effect
+  const handleKachow = (
+    event: MouseEvent<HTMLElement>
+  ) => {
+    const id = ++kachowId.current;
+
+    setKachow({
+      x: event.clientX,
+      y: event.clientY,
+      id,
+    });
+
+    if (kachowTimeout.current) {
+      clearTimeout(kachowTimeout.current);
+    }
+
+    kachowTimeout.current = setTimeout(() => {
+      setKachow(null);
+    }, 700);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (kachowTimeout.current) {
+        clearTimeout(kachowTimeout.current);
+      }
+    };
+  }, []);
+
   return (
-    <main className={styles.page}>
+    <main
+      className={styles.page}
+      onClickCapture={handleKachow}
+    >
+      {/* BACKGROUND CHARACTERS */}
+
+      <div
+        className={styles.characterBackgrounds}
+        aria-hidden="true"
+      >
+        <img
+          src="/mater.png"
+          alt=""
+          className={styles.materBackground}
+          draggable={false}
+          sizes="(max-width: 768px) 50vw, 25vw"
+        />
+
+        <img
+          src="/doc-hudson.webp"
+          alt=""
+          className={styles.docBackground}
+          draggable={false}
+        />
+      </div>
+
+      {/* KACHOW EFFECT */}
+
+      {kachow && (
+        <div
+          key={kachow.id}
+          className={styles.kachowBurst}
+          style={
+            {
+              left: kachow.x,
+              top: kachow.y,
+            } as CSSProperties
+          }
+          aria-hidden="true"
+        >
+          <span className={styles.kachowStars}>✦</span>
+          <span className={styles.kachowText}>KACHOW!</span>
+          <span className={styles.kachowSubtext}>SPEED!</span>
+        </div>
+      )}
+
+      {/* HERO */}
+
       <section className={styles.hero}>
         <div className={styles.heroTop}>
           <span className={styles.eyebrow}>
             YUVAAN 2K27 / OFFICIAL SCHEDULE
           </span>
+
           <span className={styles.live}>
             <span className={styles.liveDot} />
             EVENT CONTROL
           </span>
         </div>
 
-        <div className={styles.heroContent}>
+        <div
+          className={styles.heroContent}
+          style={{ position: "relative" }}
+        >
           <div>
-            <p className={styles.heroLabel}>THREE DAYS. ONE FESTIVAL.</p>
+            <p className={styles.heroLabel}>
+              THREE DAYS. ONE FESTIVAL.
+            </p>
+
             <h1>
               THE
               <br />
               <span>RACE</span> IS ON.
             </h1>
+
+            <span
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                display: "inline-flex",
+                alignItems: "center",
+                pointerEvents: "none",
+                transform: "translate(200px, -100px)",
+              }}
+            >
+              <img
+                src="/mcqueen.png"
+                alt=""
+                draggable={false}
+                style={{
+                  height: "420px",
+                  opacity: 0.22,
+                  width: "auto",
+                  objectFit: "contain",
+                  display: "block",
+                  transform: "translate(120px, -15px) rotate(-4deg)",
+                  filter: "drop-shadow(4px 6px 0 rgba(73, 55, 42, 0.25))",
+                  transition: "transform 0.2s ease",
+                }}
+              />
+            </span>
           </div>
 
           <div className={styles.heroNumber}>
@@ -195,14 +345,22 @@ export default function SchedulePage() {
         </div>
       </section>
 
+      {/* SCHEDULE */}
+
       <section className={styles.scheduleSection}>
         <div className={styles.sectionHeading}>
           <div>
-            <span className={styles.sectionEyebrow}>THE ITINERARY</span>
-            <h2>RACE SCHEDULE<span>.</span></h2>
-          </div>
+            <span className={styles.sectionEyebrow}>
+              THE ITINERARY
+            </span>
 
+            <h2>
+              RACE SCHEDULE<span>.</span>
+            </h2>
+          </div>
         </div>
+
+        {/* DAY SELECTOR */}
 
         <div className={styles.daySelector}>
           {[1, 2, 3].map((day) => (
@@ -211,23 +369,36 @@ export default function SchedulePage() {
               className={`${styles.dayButton} ${
                 activeDay === day ? styles.activeDay : ""
               }`}
-              onClick={() => setActiveDay(day)}
+              onClick={() => handleDayChange(day)}
             >
               <span>DAY 0{day}</span>
-              <strong>{["FRIDAY", "SATURDAY", "SUNDAY"][day - 1]}</strong>
+
+              <strong>
+                {["FRIDAY", "SATURDAY", "SUNDAY"][day - 1]}
+              </strong>
+
               <span className={styles.dayArrow}>↗</span>
             </button>
           ))}
         </div>
 
+        {/* TRACK HEADER */}
+
         <div className={styles.trackHeader}>
           <div>
-            <span className={styles.sectionEyebrow}>LIVE CIRCUIT VIEW</span>
-            <h2>THE TRACK<span>.</span></h2>
+            <span className={styles.sectionEyebrow}>
+              LIVE CIRCUIT VIEW
+            </span>
+
+            <h2>
+              THE TRACK<span>.</span>
+            </h2>
           </div>
 
           <span className={styles.trackName}>MONZA</span>
         </div>
+
+        {/* EXISTING 3D TRACK */}
 
         <div className={styles.trackContainer}>
           <RaceTrackScene
@@ -239,9 +410,14 @@ export default function SchedulePage() {
           />
         </div>
 
+        {/* LEGEND */}
+
         <div className={styles.legend}>
           {sectorColors.map((color, index) => (
-            <div key={index} className={styles.legendItem}>
+            <div
+              key={index}
+              className={styles.legendItem}
+            >
               <span style={{ backgroundColor: color }} />
               SECTOR 0{index + 1}
             </div>
@@ -249,57 +425,19 @@ export default function SchedulePage() {
         </div>
       </section>
 
-      <section className={styles.eventsSection}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <span className={styles.sectionEyebrow}>
-              DAY 0{activeDay} / EVENT GRID
-            </span>
-            <h2>CHOOSE YOUR EVENT<span>.</span></h2>
-          </div>
-
-          <p>04 EVENTS / 04 SECTORS</p>
-        </div>
-
-        <div className={styles.eventGrid}>
-          {events.map((event, index) => (
-            <button
-              key={event.id}
-              className={`${styles.eventCard} ${
-                selectedEvent === index ? styles.selectedCard : ""
-              }`}
-              style={
-                {
-                  "--sector-color": sectorColors[index],
-                } as React.CSSProperties
-              }
-              onClick={() => handleEventChange(index)}
-            >
-              <div className={styles.eventTop}>
-                <span>SECTOR 0{index + 1}</span>
-                <span>0{event.id}</span>
-              </div>
-
-              <div className={styles.eventContent}>
-                <h3>{event.title}</h3>
-                <span className={styles.eventCategory}>
-                  {event.category}
-                </span>
-              </div>
-
-              <div className={styles.eventBottom}>
-                <span>{event.time}</span>
-                <span>↗</span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
+      {/* EVENT DETAILS */}
 
       <section className={styles.detailsSection}>
         <div className={styles.detailsLabel}>
-          <span className={styles.sectionEyebrow}>SELECTED EVENT</span>
-          <h2>RACE<br />INTEL<span>.</span></h2>
+          <span className={styles.sectionEyebrow}>
+            SELECTED EVENT
+          </span>
+
+          <h2>
+            RACE
+            <br />
+            INTEL<span>.</span>
+          </h2>
         </div>
 
         <div className={styles.detailsContent}>
@@ -310,10 +448,14 @@ export default function SchedulePage() {
             >
               SECTOR 0{selectedEvent + 1}
             </span>
-            <span>EVENT 0{currentEvent.id} / 12</span>
+
+            <span>
+              EVENT 0{currentEvent.id} / 12
+            </span>
           </div>
 
           <h3>{currentEvent.title}</h3>
+
           <p>{currentEvent.description}</p>
 
           <div className={styles.detailsInfo}>
@@ -321,10 +463,12 @@ export default function SchedulePage() {
               <span>TIME</span>
               <strong>{currentEvent.time}</strong>
             </div>
+
             <div>
               <span>LOCATION</span>
               <strong>{currentEvent.venue}</strong>
             </div>
+
             <div>
               <span>CATEGORY</span>
               <strong>{currentEvent.category}</strong>
@@ -333,9 +477,14 @@ export default function SchedulePage() {
         </div>
       </section>
 
+      {/* FOOTER */}
+
       <footer className={styles.pageFooter}>
         <span>YUVAAN 2K27</span>
-        <span>END OF THE LINE. START OF THE EXPERIENCE.</span>
+
+        <span>
+          END OF THE LINE. START OF THE EXPERIENCE.
+        </span>
       </footer>
     </main>
   );
