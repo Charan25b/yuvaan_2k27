@@ -120,6 +120,21 @@ function Tiles({ select }: { select: (game: number) => void }) {
     </div>
   );
 }
+function PageColumns({
+  children,
+  side,
+}: {
+  children: ReactNode;
+  side: ReactNode;
+}) {
+  return (
+    <div className="pageColumns">
+      <section className="slab pagePanel">{children}</section>
+      <aside className="slab pagePanel">{side}</aside>
+    </div>
+  );
+}
+
 function Stats({ stats }: { stats?: World["stats"] }) {
   return (
     <div className="stats slab" aria-label="Game world statistics">
@@ -545,7 +560,8 @@ export default function Portal({
     />
   );
   function profile() {
-    if (!world) return <p>Loading your player profile…</p>;
+    if (!world)
+      return <p className="pagePanel slab">Loading your player profile…</p>;
     const editor = (
       <PictureEditor
         key={mine?.handle ?? "guest"}
@@ -566,7 +582,28 @@ export default function Portal({
     );
     if (!mine)
       return (
-        <>
+        <PageColumns
+          side={
+            <>
+              <Title icon="cup">Practice bests</Title>
+              <p>High scores on this device</p>
+              {games.map((g, i) => (
+                <div className="gameScore" key={g.name}>
+                  <CardArt index={i} />
+                  {g.name}
+                  <b>{guest[i]}</b>
+                </div>
+              ))}
+              <button className="btn green" onClick={() => open("Play Games")}>
+                <Pixel name="play" size={20} />
+                Play Games
+              </button>
+            </>
+          }
+        >
+          <Title icon="shield">
+            {world.signedIn ? "Create your player" : "Join a faction"}
+          </Title>
           <p>
             Get a character and join one of four balanced factions. Your scores,
             credits and rewards stay with your account.
@@ -626,18 +663,69 @@ export default function Portal({
               Sign in with ChatGPT
             </a>
           )}
-          {!world.signedIn && editor}
-          <h3>Practice bests on this device</h3>
-          {games.map((g, i) => (
-            <p key={i}>
-              {g.name} · {guest[i]}
-            </p>
-          ))}
-        </>
+          {!world.signedIn ? (
+            editor
+          ) : (
+            <p>You can add a profile picture after you create your player.</p>
+          )}
+        </PageColumns>
       );
     return (
-      <>
-        {editor}
+      <PageColumns
+        side={
+          <>
+            <Title icon="cup">Personal bests</Title>
+            {games.map((g, i) => {
+              const stat = mine.records.find((r) => r.game === i);
+              return (
+                <div className="gameScore" key={g.name}>
+                  <CardArt index={i} />
+                  <span>
+                    {g.name}
+                    <small>{stat?.attempts ?? 0} rounds</small>
+                  </span>
+                  <b>{stat?.best ?? 0}</b>
+                </div>
+              );
+            })}
+            <h3>Recent activity</h3>
+            {mine.recent.length ? (
+              mine.recent.map((r, i) => (
+                <p key={i}>
+                  {games[r.game].name} ·{" "}
+                  {r.credited
+                    ? "+" +
+                      r.points +
+                      " game points · +" +
+                      r.official +
+                      " official"
+                    : "+" + r.points + " showcase"}
+                </p>
+              ))
+            ) : (
+              <p>Play a round to start your history.</p>
+            )}
+            <h3>Inventory</h3>
+            {mine.inventory.length ? (
+              mine.inventory.map((id) => (
+                <p key={id}>
+                  {rewards.find((r) => r.id === id)?.name} · Preview
+                </p>
+              ))
+            ) : (
+              <p>No rewards redeemed yet.</p>
+            )}
+            <h3>Achievements</h3>
+            <p>
+              Faction member{mine.level > 0 ? " · Campus explorer" : ""}
+              {mine.records.length === games.length
+                ? " · Arcade all-rounder"
+                : ""}
+              {mine.wallet > 0 ? " · Point collector" : ""}
+            </p>
+          </>
+        }
+      >
         {identity(mine)}
         <div className="pair">
           <div>
@@ -664,42 +752,7 @@ export default function Portal({
             Game Store
           </a>
         </div>
-        <h3>Inventory</h3>
-        {mine.inventory.length ? (
-          mine.inventory.map((id) => (
-            <p key={id}>{rewards.find((r) => r.id === id)?.name} · Preview</p>
-          ))
-        ) : (
-          <p>No rewards redeemed yet.</p>
-        )}
-        <h3>Achievements</h3>
-        <p>
-          Faction member{mine.level > 0 ? " · Campus explorer" : ""}
-          {mine.records.length === games.length ? " · Arcade all-rounder" : ""}
-          {mine.wallet > 0 ? " · Point collector" : ""}
-        </p>
-        <h3>Personal bests</h3>
-        {games.map((g, i) => {
-          const stat = mine.records.find((r) => r.game === i);
-          return (
-            <p key={i}>
-              {g.name} · {stat?.attempts ?? 0} rounds · Best {stat?.best ?? 0}
-            </p>
-          );
-        })}
-        <h3>Recent activity</h3>
-        {mine.recent.length ? (
-          mine.recent.map((r, i) => (
-            <p key={i}>
-              {games[r.game].name} ·{" "}
-              {r.credited
-                ? "+" + r.points + " game points · +" + r.official + " official"
-                : "+" + r.points + " showcase"}
-            </p>
-          ))
-        ) : (
-          <p>Play a round to start your history.</p>
-        )}
+        {editor}
         <h3>Private contact</h3>
         <p>
           {mine.email} {mine.phone}
@@ -707,7 +760,7 @@ export default function Portal({
         <a href={logout} target="_top">
           Sign out
         </a>
-      </>
+      </PageColumns>
     );
   }
   function quest() {
@@ -777,38 +830,40 @@ export default function Portal({
   }
   function store() {
     return (
-      <>
-        <h3>
-          <Pixel name="coin" /> {format(mine?.wallet ?? 0)} game points
-        </h3>
+      <section className="slab pagePanel">
+        <div className="storeBalance">
+          <Title icon="coin">{format(mine?.wallet ?? 0)} game points</Title>
+          {profileAction}
+        </div>
         <p>
           {world?.preview
             ? "Preview rewards use test points only. They have no cash value and cannot be used for entry."
             : "Rewards and payment options will be announced by Yuvaan."}
         </p>
-        {!mine && profileAction}
-        {rewards.map((r) => (
-          <div key={r.id} className="storeitem">
-            <Pixel name={r.icon} size={38} />
-            <span>
-              {r.name}
-              <small>{r.price} points</small>
-            </span>
-            <button
-              disabled={
-                !world?.preview ||
-                busy ||
-                !mine ||
-                mine.wallet < r.price ||
-                mine.inventory.includes(r.id)
-              }
-              className="btn"
-              onClick={() => redeem(r.id)}
-            >
-              {mine?.inventory.includes(r.id) ? "Owned" : "Redeem"}
-            </button>
-          </div>
-        ))}
+        <div className="rewardsGrid">
+          {rewards.map((r) => (
+            <div key={r.id} className="storeitem">
+              <Pixel name={r.icon} size={58} />
+              <span>
+                {r.name}
+                <small>{r.price} points</small>
+              </span>
+              <button
+                disabled={
+                  !world?.preview ||
+                  busy ||
+                  !mine ||
+                  mine.wallet < r.price ||
+                  mine.inventory.includes(r.id)
+                }
+                className="btn"
+                onClick={() => redeem(r.id)}
+              >
+                {mine?.inventory.includes(r.id) ? "Owned" : "Redeem"}
+              </button>
+            </div>
+          ))}
+        </div>
         <details>
           <summary>Festival merchandise</summary>
           {merch.map((m) => (
@@ -818,16 +873,26 @@ export default function Portal({
           ))}
           <a href={fest + "/merchandise"}>Festival shop ↗</a>
         </details>
-      </>
+      </section>
     );
   }
   function tickets() {
     return (
-      <>
-        <p>
-          Check the festival pages for registrations. Main-day ticket sales and
-          emailed QR passes are pending confirmation.
-        </p>
+      <PageColumns
+        side={
+          <>
+            <Title icon="ticket">Tickets</Title>
+            <p>
+              Check the festival pages for registrations. Main-day ticket sales
+              and emailed QR passes are pending confirmation.
+            </p>
+            <a href={fest + "/schedule"} className="btn green">
+              Full festival schedule ↗
+            </a>
+          </>
+        }
+      >
+        <Title icon="map">Festival events</Title>
         <div className="tabs">
           {["All", "Day 1", "Day 2", "Day 3"].map((day) => (
             <button
@@ -858,8 +923,7 @@ export default function Portal({
               </a>
             </details>
           ))}
-        <a href={fest + "/schedule"}>Full festival schedule ↗</a>
-      </>
+      </PageColumns>
     );
   }
   function play() {
@@ -976,13 +1040,38 @@ export default function Portal({
         );
       case "Leaderboards":
         return (
-          <>
-            <p>
-              Ranks use official competition points. Open a faction to see its
-              top three players.
-            </p>
+          <PageColumns
+            side={
+              <>
+                <Title icon="shield">
+                  {mine ? "Your standing" : "Competition"}
+                </Title>
+                <div className="pair">
+                  <div>
+                    {mine ? "Your rank" : "Players"}
+                    <b>
+                      {mine ? "#" + mine.rank : format(world?.stats.players)}
+                    </b>
+                  </div>
+                  <div>
+                    {mine ? "Official points" : "Games played"}
+                    <b>{format(mine?.score ?? world?.stats.plays)}</b>
+                  </div>
+                </div>
+                <p>
+                  Ranks use official competition points. Open a faction to see
+                  its top three players.
+                </p>
+                {profileAction}
+                <a className="helpLink" href={paths["Rules & Help"]}>
+                  How scoring works <Pixel name="arrow" size={13} />
+                </a>
+              </>
+            }
+          >
+            <Title icon="cup">Rankings</Title>
             {standings()}
-          </>
+          </PageColumns>
         );
       case "Campus Quest":
         return quest();
@@ -1012,7 +1101,25 @@ export default function Portal({
         );
       case "Rules & Help":
         return (
-          <>
+          <PageColumns
+            side={
+              <>
+                <Title icon="star">Multipliers</Title>
+                {games.map((g, i) => (
+                  <div key={g.name} className="gameScore">
+                    <CardArt index={i} />
+                    {g.name}
+                    <b>×{g.multiplier}</b>
+                  </div>
+                ))}
+                <button className="btn" onClick={() => open("Campus Quest")}>
+                  <Pixel name="map" size={24} />
+                  Campus Quest
+                </button>
+              </>
+            }
+          >
+            <Title icon="book">How to play</Title>
             <h3>1. Join a faction</h3>
             <p>
               Create a profile to receive a random character on one of the
@@ -1025,10 +1132,7 @@ export default function Portal({
               credit starts one round, even if you leave early. Free practice
               only earns showcase points.
             </p>
-            <p>
-              Each credited score earns game points for the store.{" "}
-              {games.map((g) => g.name + " ×" + g.multiplier).join(" · ")}.
-            </p>
+            <p>Each credited score earns game points for the store.</p>
             <h3>3. Unlock the campus quest</h3>
             <p>
               Scan the first QR poster to start earning official points. Every
@@ -1049,7 +1153,7 @@ export default function Portal({
               </button>
               <a href={fest + "/contact"}>Contact Yuvaan ↗</a>
             </div>
-          </>
+          </PageColumns>
         );
     }
   }
@@ -1219,7 +1323,7 @@ export default function Portal({
               )}
             </p>
           )}
-          <div className="slab pagePanel">{contents(page)}</div>
+          {contents(page)}
         </div>
       </main>
     );
