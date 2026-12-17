@@ -153,3 +153,193 @@
     justify-content: center;
   }
 }
+
+.pageColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.pagePanel h2 {
+  margin-bottom: 18px;
+  font-size: clamp(31px, 3vw, 40px);
+}
+.pagePanel h2 .pixel {
+  --icon-size: 1em;
+}
+.pagePanel h3 {
+  color: var(--gold);
+}
+.pagePanel .tabs button {
+  min-height: 46px;
+  font-size: 23px;
+}
+.pagePanel .row {
+  min-height: 52px;
+  font-size: 17px;
+}
+.pagePanel summary.row .pixel:nth-child(2) {
+  --icon-size: 38px;
+}
+.pagePanel .row strong,
+.pagePanel .row b {
+  font-size: 27px;
+}
+.pagePanel details[open] summary.row .pixel:last-child {
+  transform: rotate(90deg);
+}
+.pagePanel summary:not(.row) {
+  font-size: 18px;
+  cursor: pointer;
+}
+.pagePanel summary:hover {
+  color: var(--lime);
+}
+.pagePanel summary small {
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+.pagePanel .btn {
+  max-width: 100%;
+}
+.gameScore {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  min-height: 70px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.gameScore small {
+  margin: 0;
+  font-size: 13px;
+}
+.gameScore .cardArt {
+  flex: 0 0 58px;
+  height: 44px;
+  border: 2px solid #141822;
+}
+.gameScore b {
+  font: 400 27px var(--display);
+  color: var(--gold);
+  margin-left: auto;
+}
+.gameScore + .btn,
+.helpLink {
+  margin-top: 20px;
+}
+.helpLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.storeBalance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.storeBalance h2 {
+  margin: 0;
+}
+.rewardsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+.rewardsGrid .storeitem {
+  flex-direction: column;
+  justify-content: space-between;
+  background: #1a202b;
+  border: 2px solid #0e121e;
+  box-shadow:
+    inset 0 3px #0b101a,
+    0 2px #495463;
+  font-size: 16px;
+  text-align: center;
+  padding: 22px 10px 12px;
+}
+.rewardsGrid .storeitem span {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+}
+.rewardsGrid .storeitem small {
+  margin: auto 0 0;
+  padding-top: 12px;
+  font: 400 24px/1 var(--display);
+  color: var(--gold);
+}
+.rewardsGrid .storeitem .btn {
+  width: 100%;
+  margin: 0;
+}
+@media (max-width: 930px) {
+  .pageColumns {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  }
+  .rewardsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gameScore {
+    gap: 8px;
+    font-size: 15px;
+  }
+  .gameScore .cardArt {
+    flex-basis: 46px;
+  }
+}
+@media (max-width: 740px) {
+  .pageColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pagePanel .row {
+    font-size: 15px;
+  }
+  .pagePanel summary.row .pixel:nth-child(2) {
+    --icon-size: 30px;
+  }
+  .pagePanel .tabs button {
+    font-size: 20px;
+  }
+  .pagePanel .row strong,
+  .pagePanel .row b {
+    font-size: 23px;
+  }
+  .pagePanel summary:not(.row) {
+    font-size: 16px;
+  }
+  .gameScore .cardArt {
+    flex-basis: 60px;
+  }
+}
+@media (max-width: 560px) {
+  .rewardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rewardsGrid .storeitem {
+    padding: 14px 8px 8px;
+    font-size: 14px;
+  }
+  .rewardsGrid .storeitem .pixel {
+    --icon-size: 44px;
+  }
+  .rewardsGrid .storeitem small {
+    font-size: 20px;
+  }
+  .pagePanel .pair > div {
+    padding: 10px;
+  }
+  .pagePanel .actions {
+    gap: 10px;
+  }
+  .pagePanel .actions .btn {
+    padding-inline: 10px;
+  }
+}
