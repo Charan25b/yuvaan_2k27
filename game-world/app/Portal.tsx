@@ -24,6 +24,7 @@ import {
 import { events, merch, factions } from "@/lib/festival.json";
 import { Pixel, type Icon } from "./Pixel";
 import { paths, type PageName } from "./paths";
+import { Picture, PictureEditor, guestPictureKey } from "./Picture";
 import Arcade from "./Arcade";
 
 const fest = "https://yuvaan2k27.netlify.app";
@@ -174,6 +175,7 @@ export default function Portal({
   const [eventDay, setDay] = useState("All");
   const [code, setCode] = useState("");
   const [hasCode, setHasCode] = useState(false);
+  const [guestPicture, setGuestPicture] = useState("");
   const [guest, setGuest] = useState([0, 0, 0]);
   const [activeTeam, setActiveTeam] = useState<number>();
   const [seen, setSeen] = useState(false);
@@ -251,6 +253,8 @@ export default function Portal({
         if (params.get("tab") === "individual") setBoard("Individual");
       }
       setSeen(localStorage.getItem("world-seen") === "1");
+      const saved = localStorage.getItem(guestPictureKey);
+      if (saved?.startsWith("data:image/png;base64,")) setGuestPicture(saved);
       setGuest(
         games.map((_, i) => Number(localStorage.getItem("best" + i) ?? 0)),
       );
@@ -401,7 +405,7 @@ export default function Portal({
         }}
       >
         <b data-rank={p.rank}>#{p.rank}</b>
-        <Pixel name="face" team={p.team} />
+        <Picture player={p} />
         <span>{p.name}</span>
         <strong>{format(p.score)}</strong>
         <Pixel name="arrow" size={12} />
@@ -505,7 +509,7 @@ export default function Portal({
     return (
       <>
         <div className="identity">
-          <Pixel name="face" team={p.team} size={70} />
+          <Picture player={p} size={70} />
           <div>
             <h3>
               {p.name} <small>@{p.handle}</small>
@@ -533,8 +537,33 @@ export default function Portal({
       </>
     );
   }
+  const myPicture = (size: number) => (
+    <Picture
+      player={mine}
+      guest={world && !world.signedIn ? guestPicture : ""}
+      size={size}
+    />
+  );
   function profile() {
     if (!world) return <p>Loading your player profile…</p>;
+    const editor = (
+      <PictureEditor
+        key={mine?.handle ?? "guest"}
+        player={mine}
+        guest={guestPicture}
+        onChange={(value) => {
+          if (!mine) setGuestPicture(value ?? "");
+          else {
+            setWorld((current) =>
+              current?.mine
+                ? { ...current, mine: { ...current.mine, avatar: value } }
+                : current,
+            );
+            refresh().catch(showError);
+          }
+        }}
+      />
+    );
     if (!mine)
       return (
         <>
@@ -597,6 +626,7 @@ export default function Portal({
               Sign in with ChatGPT
             </a>
           )}
+          {!world.signedIn && editor}
           <h3>Practice bests on this device</h3>
           {games.map((g, i) => (
             <p key={i}>
@@ -607,6 +637,7 @@ export default function Portal({
       );
     return (
       <>
+        {editor}
         {identity(mine)}
         <div className="pair">
           <div>
@@ -903,7 +934,7 @@ export default function Portal({
               href={paths["My Profile"]}
               aria-current={page === "My Profile" ? "page" : undefined}
             >
-              <Pixel name="face" team={mine?.team} size={23} />
+              {myPicture(23)}
               My Profile
             </a>
           </div>
@@ -1052,7 +1083,7 @@ export default function Portal({
             aria-current={page === "My Profile" ? "page" : undefined}
             href={paths["My Profile"]}
           >
-            <Pixel name="face" size={36} team={mine?.team} />
+            {myPicture(36)}
             <Pixel name="down" size={16} />
           </a>
           <button
@@ -1152,7 +1183,11 @@ export default function Portal({
           <div className="shortcuts">
             {links.map(([label, icon, hint]) => (
               <a className="slab" key={label} href={paths[label]}>
-                <Pixel name={icon} size={40} team={mine?.team} />
+                {icon === "face" ? (
+                  myPicture(40)
+                ) : (
+                  <Pixel name={icon} size={40} />
+                )}
                 <span>
                   {label}
                   <small>{hint}</small>
