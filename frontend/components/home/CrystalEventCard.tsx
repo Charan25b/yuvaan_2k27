@@ -74,7 +74,7 @@ interface CardProps {
 }
 
 export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
-  const { accent, gem, base, artwork } = eventArt(event.slug);
+  const { accent, gem, base, artwork } = eventArt(event);
   const frameId = useId();
   const active = offset === 0;
   const distance = Math.abs(offset);

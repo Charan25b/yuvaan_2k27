@@ -39,7 +39,7 @@ export function generateWebChains(
 
   // Prepare comic books data in defined issue order
   const comicItems: ComicBookData[] = events.map((ev, idx) => {
-    const { gem, accent } = eventArt(ev.slug);
+    const { gem, accent } = eventArt(ev);
     return {
       event: ev,
       issueNumber: idx + 1,

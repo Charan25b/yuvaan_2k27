@@ -41,7 +41,7 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
   const index = ((position % count) + count) % count;
   const half = Math.floor(count / 2);
   const offsetOf = (i: number) => (i - index + half + count) % count - half;
-  const { accent, gem } = eventArt(events[index].slug);
+  const { accent, gem } = eventArt(events[index]);
 
   function step(delta: number) {
     setPosition((value) => value + delta);

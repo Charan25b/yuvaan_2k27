@@ -9,7 +9,9 @@ const palettes: Record<string, [string, string, string]> = {
   dance: ["#ffeb61", "#ff7800", "#3b1706"],
 };
 
-export function eventArt(slug: string) {
+// Editing a public slug must not disconnect an imported event from its artwork.
+export function eventArt(event: { id: string; slug: string }) {
+  const slug = Object.hasOwn(palettes, event.id) ? event.id : event.slug;
   const [accent, gem, base] = palettes[slug] ?? ["#ffd43b", "#fa542b", "#142039"];
   return { accent, gem, base, artwork: `/events/${slug}.webp` };
 }

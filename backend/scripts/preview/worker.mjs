@@ -11,7 +11,7 @@ const routes = new Set(JSON.parse(readFileSync('preview-routes.json', 'utf8')));
 const handle = app.getRequestHandler();
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0].replace(/\/$/, '');
-  if (/^\/events\/[^/]+$/.test(path) && !routes.has(path)) {
+  if (/^\/events\/[a-z0-9-]+$/.test(path) && !routes.has(path)) {
     res.statusCode = 404;
     return app.render404(req, res);
   }

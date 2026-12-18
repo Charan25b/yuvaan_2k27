@@ -28,10 +28,6 @@ try {
   execFileSync('cp', ['-a', '--reflink=auto', join(frontend, 'node_modules'), dir]);
   await renderFixtures(dir, files);
   await connectContactForm(dir);
-  if (!events.length) {
-    // With no public slugs, the generated site has no event-detail route.
-    rmSync(join(dir, 'app/events/[slug]'), { recursive: true });
-  }
   execFileSync(process.execPath, ['node_modules/next/dist/bin/next', 'build'], {
     cwd: dir, stdio: 'inherit', env: { ...publicEnv(), NEXT_TELEMETRY_DISABLED: '1' },
   });

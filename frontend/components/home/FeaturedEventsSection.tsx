@@ -75,6 +75,8 @@ export function FeaturedEventsSection() {
     return () => window.removeEventListener("wheel", stopAtEvents);
   }, [section]);
 
+  if (!EVENTS_DATA.length) return null;
+
   return (
     <>
       <section ref={section} data-home-section="events" className={styles.section} aria-label="Featured Festival Events">

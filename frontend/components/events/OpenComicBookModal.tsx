@@ -216,12 +216,12 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
                 />
                 <div className="relative flex h-full flex-col">
                   <Image className="object-cover rounded-lg" fill unoptimized
-                      src={eventArt(event.slug).artwork} alt="" />
+                      src={eventArt(event).artwork} alt="" />
                 </div>
               </section>
 
               {/* Back of the leaf = the cover the reader sees while shut. */}
-              <div
+              <div aria-hidden="true"
                 className="absolute inset-0 overflow-hidden rounded-r-2xl md:rounded-r-3xl border-4 border-[#1C1917] bg-[#FF4500]"
                 style={{
                   backfaceVisibility: "hidden",

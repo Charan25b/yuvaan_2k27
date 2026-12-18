@@ -28,7 +28,7 @@ TEST_STREAM_RETENTION=1 node --import tsx --test tests/admin/live.test.mjs
 node --import tsx --test tests/preview/publication.test.mjs
 cp "$PREVIEW_ROOT/releases.json" "$PREVIEW_ROOT/known-good.json"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c \
-  "UPDATE events SET \"registrationLabel\"='invalid label' WHERE id='ev-1'"
+  "UPDATE events SET \"registrationLabel\"='invalid label' WHERE id='fashion-show'"
 if npm run publish:site; then exit 1; fi
 jq -e '.phase == "failed"' "$PREVIEW_ROOT/publication.json"
 cmp "$PREVIEW_ROOT/releases.json" "$PREVIEW_ROOT/known-good.json"

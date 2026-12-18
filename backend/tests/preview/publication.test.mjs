@@ -29,7 +29,7 @@ test('staff publish one snapshot, retain newer edits and roll back through the d
   async function status() { return (await (await page.request.get(path)).json()).data; }
   const before = await status();
   assert.equal(before.phase, 'published');
-  const where = { id: 'ev-1' };
+  const where = { id: 'fashion-show' };
   await prisma.event.update({ where, data: { title: 'Publication rehearsal' } });
   await page.goto(origin + '/admin');
   const publish = page.getByRole('button', { name: 'Publish', exact: true });
