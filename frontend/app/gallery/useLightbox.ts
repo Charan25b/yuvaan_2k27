@@ -37,7 +37,7 @@ export function useLightbox<T>(items: T[]) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeIndex, close, next, previous]);
+  }, [activeIndex, close, next, previous, items.length]);
 
   const safeActiveIndex =
     activeIndex !== null && activeIndex >= 0 && activeIndex < items.length
