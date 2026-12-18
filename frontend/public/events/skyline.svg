@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
+  <defs>
+    <pattern id="windows" width="17" height="22" patternUnits="userSpaceOnUse">
+      <rect width="17" height="22" fill="#24102e"/>
+      <path fill="#fa5435" d="M3 1h4v6H3zm7 11h4v5h-4z"/>
+    </pattern>
+    <path id="city" d="M0 202h31V95h12V71h11L58 4l5 67h10v24h11v99h20v-58h33v-19h16v121h36v-28h12V81h40v15h10v44h12v69h33V99h16V72h22v27h18v69h40v-34h65v85h20V69h13V48h14l6-42 5 42h15v21h10v133h27v-85l43-37v70h16v56h31V96h17V73h29v23h8v129h18V120h52v47h24V54h22V38h14v16h11v162h34v-77h34v63h9v138H0Z"/>
+  </defs>
+  <use href="#city" fill="#670f36" opacity=".6" transform="translate(900) scale(-1 1)"/>
+  <use href="#city" fill="url(#windows)" transform="translate(0 50)" stroke="#260727" stroke-width="5"/>
+</svg>
