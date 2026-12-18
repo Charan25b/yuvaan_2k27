@@ -1,5 +1,6 @@
 import { EventItem } from "@/lib/data/festivalData";
-import { ComicBookData, WebChain, COMIC_THEMES } from "./types";
+import { eventArt } from "@/lib/data/eventArt";
+import { ComicBookData, WebChain } from "./types";
 import { PhysicalCard, PhysicalWebMidpoint } from "./physics";
 
 export interface GeneratedLayout {
@@ -37,22 +38,16 @@ export function generateWebChains(
   const topWebGap = isMobile ? 70 : 85;
 
   // Prepare comic books data in defined issue order
-  const comicItems: ComicBookData[] = events.slice(0, 10).map((ev, idx) => {
-    const theme = COMIC_THEMES[idx % COMIC_THEMES.length];
+  const comicItems: ComicBookData[] = events.map((ev, idx) => {
+    const { gem, accent } = eventArt(ev.slug);
     return {
       event: ev,
       issueNumber: idx + 1,
-      bgColor: theme.bgColor,
-      accentColor: theme.accentColor,
-      burstText: theme.burstText,
+      bgColor: gem,
+      accentColor: accent,
+      burstText: ev.category.toUpperCase(),
     };
   });
-
-  // Group events by day so each web holds events from a single day
-  const dayOrder = ["Day 1", "Day 2", "Day 3"];
-  const dayGroups: ComicBookData[][] = dayOrder.map((day) =>
-    comicItems.filter((ci) => ci.event.day === day).slice(0, 3)
-  );
 
   const chains: WebChain[] = [];
 
@@ -167,23 +162,22 @@ export function generateWebChains(
   };
 
   if (isMobile) {
-    // Mobile: 1 centered hanging chain of up to 10 books in defined order
+    // Mobile: 1 centered hanging chain of books in defined order
     const mobileAngles: number[] = [];
     const mobileOffsets: number[] = [];
-    const mobileItems = comicItems.slice(0, 10);
-    for (let i = 0; i < mobileItems.length; i++) {
+    for (let i = 0; i < comicItems.length; i++) {
       const sign = i % 2 === 0 ? -1 : 1;
       const isDiamond = i % 3 === 1;
       const mag = isDiamond ? 0.68 + Math.random() * 0.20 : 0.32 + Math.random() * 0.18;
       mobileAngles.push(sign * mag);
       mobileOffsets.push(sign * (45 + Math.random() * 35));
     }
-    initChain(0, mobileItems, 0.5, mobileAngles, mobileOffsets);
+    initChain(0, comicItems, 0.5, mobileAngles, mobileOffsets);
   } else {
-    // Desktop: 3 chains, one per day, 3 events each
+    // Read across the three chains in lineup order, independent of scheduling.
     const anchors = [1 / 6, 1 / 2, 5 / 6];
     for (let c = 0; c < 3; c++) {
-      const group = dayGroups[c];
+      const group = comicItems.filter((_, index) => index % anchors.length === c);
       if (!group || group.length === 0) continue;
       const chainAngles: number[] = [];
       const chainOffsets: number[] = [];

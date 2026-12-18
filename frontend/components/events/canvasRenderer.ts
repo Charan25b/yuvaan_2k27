@@ -1,3 +1,4 @@
+import { FESTIVAL_CAMPUS, FESTIVAL_DATES } from "@/lib/data/festivalData";
 import {PhysicalCard} from './physics';
 import {WebChain} from './types';
 
@@ -261,7 +262,7 @@ function drawComicCardUncached(
   ctx.fillStyle = '#1C1917';
   ctx.font = '900 9px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(c.comic.event.day.toUpperCase(), -cw / 2 + 52, badgeY + 4.5);
+  ctx.fillText(c.comic.event.day?.toUpperCase() ?? "2027", -cw / 2 + 52, badgeY + 4.5);
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
   drawRoundedRect(ctx, -cw / 2 + 90, badgeY - 8, cw - 110, 17, 5);
@@ -337,7 +338,7 @@ function drawComicCardUncached(
   ctx.fillStyle = '#1C1917';
   ctx.font = '900 9.5px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(c.comic.burstText, 3, burstY + 3.5);
+  ctx.fillText(c.comic.burstText, 3, burstY + 3.5, 55);
 
   // VENUE & ENTRY STATUS
   const venueY = burstY + 50;
@@ -348,7 +349,7 @@ function drawComicCardUncached(
   ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  let venueText = `📍 ${c.comic.event.venue}`;
+  let venueText = c.comic.event.venue ?? FESTIVAL_CAMPUS;
   ctx.font = 'bold 9px sans-serif';
   if (ctx.measureText(venueText).width > cw - 44) {
     while (venueText.length > 8 &&
@@ -364,7 +365,7 @@ function drawComicCardUncached(
   ctx.fillStyle = '#A7F3D0';
   ctx.font = '900 8.5px sans-serif';
   ctx.fillText(
-      `ENTRY: ${c.comic.event.registrationStatus.toUpperCase()}`, 0,
+      c.comic.event.registrationStatus?.toUpperCase() ?? FESTIVAL_DATES, 0,
       venueY + 15);
 
   // BOTTOM CTA STRIP
@@ -380,7 +381,7 @@ function drawComicCardUncached(
   ctx.font = '900 9.5px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-      isHovered ? '👉 CLICK TO OPEN RULEBOOK ↗' : 'TAP TO EXPLORE ISSUE ↗', 0,
+      isHovered ? 'VIEW EVENT DETAILS ↗' : 'TAP TO EXPLORE ISSUE ↗', 0,
       ctaY + 5);
 
   // Spider Web Funnels at attachment points on card
@@ -478,7 +479,7 @@ export function drawComicCard(
     ctx.font = '900 9.5px sans-serif';
     ctx.textAlign = 'center';
 
-    ctx.fillText('👉 CLICK TO OPEN RULEBOOK ↗', 0, ctaY + 5);
+    ctx.fillText('VIEW EVENT DETAILS ↗', 0, ctaY + 5);
   }
 
   ctx.restore();

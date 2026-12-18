@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { EventItem } from "@/lib/data/festivalData";
+import Image from "next/image";
+import Link from "next/link";
+import { eventArt } from "@/lib/data/eventArt";
+import { FESTIVAL_CAMPUS, FESTIVAL_DATES, type EventItem } from "@/lib/data/festivalData";
 
 export interface ComicBookData {
   event: EventItem;
@@ -111,7 +114,7 @@ export function OpenComicBookModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${displayedEvent.title} rulebook`}
+      aria-label={`${displayedEvent.title} event details`}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 lg:p-8 select-none"
       style={{ backgroundColor: "rgba(0, 0, 0, 0.95)" }}
       onClick={handleClose}
@@ -196,7 +199,15 @@ export function OpenComicBookModal({
                 }}
               />
               <div className="relative flex h-full flex-col">
-                {rightPageChildren}
+                {rightPageChildren ?? (
+                  <div className="my-auto flex flex-col gap-3 overflow-y-auto text-[#1C1917] sm:gap-6">
+                    <h2 className="text-lg font-black leading-tight sm:text-3xl">{displayedEvent.title}</h2>
+                    <p className="text-xs font-medium sm:text-lg">{displayedEvent.shortDescription}</p>
+                    <p className="text-xs font-bold sm:text-base">{FESTIVAL_DATES}<br />{FESTIVAL_CAMPUS}</p>
+                    <Link className="bg-[#FFCC00] border-2 border-black p-2 text-center text-xs font-bold sm:text-base"
+                      href={`/events/${displayedEvent.slug}`}>View event details →</Link>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -232,7 +243,10 @@ export function OpenComicBookModal({
                   }}
                 />
                 <div className="relative flex h-full flex-col">
-                  {leftPageChildren}
+                  {leftPageChildren ?? (
+                    <Image className="object-cover rounded-lg" fill unoptimized
+                      src={eventArt(displayedEvent.slug).artwork} alt="" />
+                  )}
                 </div>
               </section>
 
