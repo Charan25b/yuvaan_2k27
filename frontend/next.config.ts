@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Match legacy event slugs without redirecting artwork under /events/*.webp.
+  redirects() {
+    return [{ source: "/events/:slug([a-z0-9-]+)", destination: "/events?event=:slug", permanent: true }];
+  },
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",

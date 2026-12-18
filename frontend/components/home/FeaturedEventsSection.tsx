@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { EventBook } from "@/components/events/EventBook";
 import { useScrollReveal } from "@/components/effects/useScrollReveal";
 import { Container } from "@/components/ui/Container";
 import { EVENTS_DATA } from "@/lib/data/festivalData";
@@ -51,7 +52,7 @@ export function FeaturedEventsSection() {
 
     // A wheel burst can jump past a native touch snap in one tick.
     const stopAtEvents = (event: WheelEvent) => {
-      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (document.querySelector("dialog[open]") || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       if (event.deltaY < 0) {
         lastStop = -Infinity;
         return;
@@ -75,20 +76,23 @@ export function FeaturedEventsSection() {
   }, [section]);
 
   return (
-    <section ref={section} data-home-section="events" className={styles.section} aria-label="Featured Festival Events">
-      <div className={styles.sky} aria-hidden="true">
-        <svg className={styles.speedLines} viewBox="0 0 1400 380" preserveAspectRatio="none">
-          <g id="events-rays">
-            <path d="M0 36 527 294 0 53ZM0 94 317 225 0 102ZM138 0 529 259 163 0Z" />
-            <path fill="#ffdf75" d="M0 62 417 248 0 71ZM0 113 267 212 0 124ZM343 0 598 269 362 0Z" />
-          </g>
-          <use href="#events-rays" transform="translate(1400 0) scale(-1 1)" />
-        </svg>
-      </div>
-      <EventsHeading />
-      <div className={styles.reveal}>
-        <CrystalEventCarousel events={EVENTS_DATA} />
-      </div>
-    </section>
+    <>
+      <section ref={section} data-home-section="events" className={styles.section} aria-label="Featured Festival Events">
+        <div className={styles.sky} aria-hidden="true">
+          <svg className={styles.speedLines} viewBox="0 0 1400 380" preserveAspectRatio="none">
+            <g id="events-rays">
+              <path d="M0 36 527 294 0 53ZM0 94 317 225 0 102ZM138 0 529 259 163 0Z" />
+              <path fill="#ffdf75" d="M0 62 417 248 0 71ZM0 113 267 212 0 124ZM343 0 598 269 362 0Z" />
+            </g>
+            <use href="#events-rays" transform="translate(1400 0) scale(-1 1)" />
+          </svg>
+        </div>
+        <EventsHeading />
+        <div className={styles.reveal}>
+          <CrystalEventCarousel events={EVENTS_DATA} />
+        </div>
+      </section>
+      <EventBook events={EVENTS_DATA} />
+    </>
   );
 }

@@ -246,6 +246,7 @@
 }
 .slot:is([data-distance="0"],[data-distance="1"],[data-distance="2"]) { pointer-events: auto; }
 .select { position: absolute; inset: 0; cursor: pointer; }
+.select:focus-visible { z-index: 1; }
 .float, .crystal, .face, .facets, .edges { position: absolute; inset: 0; }
 .slot, .float, .crystal, .edges { transform-style: preserve-3d; }
 .crystal {
@@ -256,9 +257,7 @@
 }
 .slot[data-distance="0"] .crystal { --x: var(--mx, 0); --y: var(--my, 0); }
 .facets { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-/* Side cards select on the artwork, but their visible details links stay live. */
-.slot:not([data-distance="0"]) .float { pointer-events: none; }
-.slot:is([data-distance="1"],[data-distance="2"]) .rulebook { pointer-events: auto; }
+.float { pointer-events: none; }
 .slot[data-distance="1"] .face { filter: blur(1px); }
 .slot[data-distance="2"] .face { filter: blur(1.6px); }
 .face {
@@ -343,7 +342,7 @@
   clip-path: polygon(12% 1%,88% 1%,100% 10%,100% 90%,88% 99%,12% 99%,0 90%,0 10%);
   opacity: .12;
 }
-.art { position: absolute; inset: 4.5% 0 44%; overflow: hidden; mask-image: linear-gradient(black 78%, transparent); }
+.art { position: absolute; inset: 4.5% 0 38%; overflow: hidden; mask-image: linear-gradient(black 78%, transparent); }
 .art img { object-fit: cover; object-position: 50% 28%; transform: scale(1.04) translate(calc(var(--x) * -10px),calc(var(--y) * -10px)); transition: transform .24s; }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .art:has(img:not([data-ready]))::before {
@@ -385,7 +384,7 @@
 .tags span:last-child { background: #fff5d5; }
 .copy {
   position: absolute;
-  inset: 43% 10% 7.5%;
+  inset: 49% 10% 10%;
   transform: translate(calc(var(--x) * 5px),calc(var(--y) * 4px));
   transition: transform .24s;
   display: flex;
@@ -417,25 +416,6 @@
 .facts div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .facts dt { color: var(--accent); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .055em; }
 .facts dd { text-align: right; }
-.rulebook {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 94%;
-  align-self: center;
-  min-height: 44px;
-  background-color: var(--accent);
-  transition: background-color .3s ease;
-  color: var(--ink);
-  font: 400 20px/1 var(--display);
-  letter-spacing: .055em;
-  clip-path: polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%);
-  box-shadow: inset 0 -4px #0003, inset 0 2px #fff8;
-}
-.rulebook span { font: bold 23px/1 sans-serif; }
-.slot[data-distance="0"] .rulebook:not(:hover,:focus-visible) { background-color: color-mix(in srgb, var(--accent) 86%, white); }
-.rulebook:hover, .rulebook:focus-visible { background: white; box-shadow: inset 0 0 0 4px var(--gem); }
 .platform {
   position: absolute;
   inset: -3% 0 0;
@@ -538,12 +518,11 @@
   .tags span { padding: 5px 12px; }
   .title { font-size: 8.25vw; -webkit-text-stroke-width: 3px; }
   .title[data-long="true"] { font-size: 7.1vw; }
-  .copy { inset: 40% 9% 7%; }
+  .copy { inset: 45% 9% 9%; }
   .copy p { font-size: 14px; }
   .facts { font-size: 13px; padding-block: 8px; }
   .facts dt { font-size: 11px; }
-  .art { bottom: 48%; }
-  .rulebook { font-size: 18px; }
+  .art { bottom: 42%; }
 }
 @media (max-width: 360px) {
   .carousel { --w: 73vw; }
@@ -554,14 +533,12 @@
   .title[data-long="true"] { font-size: 22px; }
   .tags { font-size: 13px; }
   .tags span { padding-inline: 9px; }
-  .rulebook { font-size: 17px; gap: 5px; }
 }
 @media (max-height: 740px) {
-  .copy { inset: 40% 9% 7%; }
+  .copy { inset: 45% 9% 9%; }
   .copy p { font-size: 13px; }
   .facts { font-size: 13px; padding: 6px 0; gap: 4px; }
   .facts dt { font-size: 11px; }
-  .rulebook { min-height: 40px; }
   .tags { font-size: 14px; }
   .title[data-long="true"] { font-size: min(7vw, 25px); }
 }

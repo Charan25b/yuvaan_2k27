@@ -35,7 +35,7 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
   // An unbounded position lets the arc cross the last/first seam in either direction.
   const [position, setPosition] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ start: number; id: number } | null>(null);
+  const drag = useRef<{ start: number; startY: number; id: number; threshold: number } | null>(null);
   const suppressClick = useRef(false);
   const count = events.length;
   const index = ((position % count) + count) % count;
@@ -78,15 +78,14 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
     const gesture = drag.current;
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.start;
-    if (!suppressClick.current && Math.abs(dx) > 7) {
+    if (!suppressClick.current) {
+      if (Math.abs(dx) <= gesture.threshold || Math.abs(dx) <= Math.abs(event.clientY - gesture.startY)) return;
       suppressClick.current = true;
       event.currentTarget.dataset.dragging = "true";
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    if (suppressClick.current) {
-      const offset = Math.tanh(dx / 300);
-      event.currentTarget.style.setProperty("--drag", String(offset));
-    }
+    const offset = Math.tanh(dx / 300);
+    event.currentTarget.style.setProperty("--drag", String(offset));
   }
 
   function finish(event: PointerEvent<HTMLDivElement>) {
@@ -96,7 +95,7 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
     delete event.currentTarget.dataset.dragging;
     event.currentTarget.style.removeProperty("--drag");
     const dx = event.clientX - gesture.start;
-    if (event.type === "pointerup" && Math.abs(dx) > 38) step(-Math.sign(dx));
+    if (suppressClick.current && event.type === "pointerup" && Math.abs(dx) > 38) step(-Math.sign(dx));
   }
 
   return (
@@ -116,7 +115,14 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
           suppressClick.current = false;
-          drag.current = { start: event.clientX, id: event.pointerId };
+          // Keep the press on the button as the card tilts. Only a horizontal
+          // drag transfers capture to the stage and consumes the click.
+          const button = (event.target as Element).closest('button[aria-haspopup="dialog"]');
+          button?.setPointerCapture(event.pointerId);
+          drag.current = {
+            start: event.clientX, startY: event.clientY, id: event.pointerId,
+            threshold: button ? 12 : 7,
+          };
         }}
         onPointerMove={move} onPointerUp={finish} onPointerCancel={finish}
         onPointerLeave={finish}

@@ -1,26 +1,49 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { eventArt } from "@/lib/data/eventArt";
 import { FESTIVAL_CAMPUS, FESTIVAL_DATES, type EventItem } from "@/lib/data/festivalData";
 
-export interface ComicBookData {
+export interface OpenComicBookModalProps {
   event: EventItem;
   issueNumber: number;
-  bgColor: string;
-  accentColor: string;
-  burstText: string;
+  onClose: () => void;
 }
 
-export interface OpenComicBookModalProps {
-  event: EventItem | null;
-  comicData: ComicBookData | null;
-  isOpen: boolean;
-  onClose: () => void;
-  leftPageChildren?: React.ReactNode;
-  rightPageChildren?: React.ReactNode;
+function EventDetails({ event }: { event: EventItem }) {
+  return (
+    <div className="relative flex h-full flex-col overflow-y-auto overscroll-contain text-[#1C1917]">
+      <div className="my-auto flex flex-col gap-2 text-sm leading-snug sm:gap-5 sm:p-3 sm:text-lg">
+        <span className="w-fit border-2 border-black bg-[#FFCC00] px-2 py-1 text-xs font-black uppercase tracking-wide">
+          {event.category}
+        </span>
+        <h2 className="text-xl font-black leading-tight sm:text-3xl">{event.title}</h2>
+        <p>{event.shortDescription}</p>
+        <div className="border-y-2 border-black py-2 font-bold">
+          <p>{FESTIVAL_DATES}<br />{FESTIVAL_CAMPUS}</p>
+          {(event.day || event.time) && <p>{event.day} {event.time}</p>}
+          {event.venue && <p>Venue · {event.venue}</p>}
+          {event.teamSize && <p>Team size · {event.teamSize}</p>}
+          {event.registrationStatus && <p>Registration · {event.registrationStatus}</p>}
+        </div>
+        {event.rules?.length ? (
+          <div>
+            <h3 className="font-black">Event rules</h3>
+            <ol className="list-decimal pl-5">
+              {event.rules.map((rule) => <li key={rule}>{rule}</li>)}
+            </ol>
+          </div>
+        ) : (
+          <p>Event timings, rules and registration details are yet to be announced.</p>
+        )}
+        <Link className="border-2 border-black bg-[#FFCC00] p-2 text-center text-xs font-bold sm:text-base" href="/contact">
+          Contact the team →
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 const OPEN_MS = 760;
@@ -34,75 +57,34 @@ const OPEN_BOOK_TRANSFORM = "translateX(0)";
 const halftone = (alpha: number) =>
   `radial-gradient(rgba(28, 25, 23, ${alpha}) 1.5px, transparent 1.5px)`;
 
-export function OpenComicBookModal({
-  event,
-  comicData,
-  isOpen,
-  onClose,
-  leftPageChildren,
-  rightPageChildren,
-}: OpenComicBookModalProps) {
-  const [displayedEvent, setDisplayedEvent] = useState<EventItem | null>(event);
-  const [displayedComic, setDisplayedComic] = useState<ComicBookData | null>(comicData);
+export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBookModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [coverOpen, setCoverOpen] = useState(false);
-  // Keeps the book on screen for the length of the closing swing.
-  const [isClosing, setIsClosing] = useState(false);
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isMounted = isOpen || isClosing;
-
-  // Keep the last issue on screen while the cover swings shut.
-  if (event && event !== displayedEvent) {
-    setDisplayedEvent(event);
-  }
-  if (comicData && comicData !== displayedComic) {
-    setDisplayedComic(comicData);
-  }
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const holdTimer = setTimeout(() => setCoverOpen(true), OPEN_HOLD_MS);
-    return () => clearTimeout(holdTimer);
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isMounted) return;
+    const dialog = dialogRef.current!;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    dialog.showModal();
+    const holdTimer = setTimeout(() => {
+      if (!closeTimer.current) setCoverOpen(true);
+    }, OPEN_HOLD_MS);
     return () => {
+      clearTimeout(holdTimer);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      dialog.close();
       document.body.style.overflow = originalOverflow;
-    };
-  }, [isMounted]);
-
-  const handleClose = useCallback(() => {
-    setCoverOpen(false);
-    setIsClosing(true);
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = setTimeout(() => {
-      closeTimerRef.current = null;
-      setIsClosing(false);
-      onClose();
-    }, CLOSE_MS);
-  }, [onClose]);
-
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     };
   }, []);
 
-  useEffect(() => {
-    if (!isMounted) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        handleClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isMounted, handleClose]);
-
-  if (!isMounted || !displayedEvent || !displayedComic) return null;
+  function handleClose() {
+    if (closeTimer.current) return;
+    setCoverOpen(false);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    closeTimer.current = setTimeout(onClose, reduced ? 0 : CLOSE_MS);
+  }
 
   const duration = coverOpen ? OPEN_MS : CLOSE_MS;
   const coverEase = coverOpen
@@ -111,11 +93,11 @@ export function OpenComicBookModal({
   const bookEase = "cubic-bezier(0.33, 1, 0.68, 1)";
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${displayedEvent.title} event details`}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 lg:p-8 select-none"
+    <dialog
+      ref={dialogRef}
+      onCancel={(e) => { e.preventDefault(); handleClose(); }}
+      aria-label={`${event.title} event details`}
+      className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none open:flex items-center justify-center p-3 sm:p-6 lg:p-8 select-none"
       style={{ backgroundColor: "rgba(0, 0, 0, 0.95)" }}
       onClick={handleClose}
     >
@@ -141,7 +123,7 @@ export function OpenComicBookModal({
           style={{
             perspective: "2400px",
             perspectiveOrigin: "50% 45%",
-            height: "clamp(320px, min(calc(100dvh - 150px), 88vw), 660px)",
+            height: "min(100dvh - 112px, max(520px, 88vw), 660px)",
           }}
         >
           <div
@@ -198,17 +180,7 @@ export function OpenComicBookModal({
                     "linear-gradient(to right, rgba(28, 25, 23, 0.3), transparent)",
                 }}
               />
-              <div className="relative flex h-full flex-col">
-                {rightPageChildren ?? (
-                  <div className="my-auto flex flex-col gap-3 overflow-y-auto text-[#1C1917] sm:gap-6">
-                    <h2 className="text-lg font-black leading-tight sm:text-3xl">{displayedEvent.title}</h2>
-                    <p className="text-xs font-medium sm:text-lg">{displayedEvent.shortDescription}</p>
-                    <p className="text-xs font-bold sm:text-base">{FESTIVAL_DATES}<br />{FESTIVAL_CAMPUS}</p>
-                    <Link className="bg-[#FFCC00] border-2 border-black p-2 text-center text-xs font-bold sm:text-base"
-                      href={`/events/${displayedEvent.slug}`}>View event details →</Link>
-                  </div>
-                )}
-              </div>
+              <EventDetails event={event} />
             </section>
 
             {/* The leaf is the front cover AND the left page: the left page is
@@ -243,10 +215,8 @@ export function OpenComicBookModal({
                   }}
                 />
                 <div className="relative flex h-full flex-col">
-                  {leftPageChildren ?? (
-                    <Image className="object-cover rounded-lg" fill unoptimized
-                      src={eventArt(displayedEvent.slug).artwork} alt="" />
-                  )}
+                  <Image className="object-cover rounded-lg" fill unoptimized
+                      src={eventArt(event.slug).artwork} alt="" />
                 </div>
               </section>
 
@@ -277,16 +247,16 @@ export function OpenComicBookModal({
                   }}
                 />
                 <div className="relative flex h-full flex-col justify-between p-4 sm:p-6 md:p-8">
-                  <span className="w-fit whitespace-nowrap border-2 border-[#1C1917] bg-[#FFCC00] px-2 py-1 text-[9px] font-black uppercase tracking-wider text-[#1C1917] shadow-[3px_3px_0px_#1C1917] sm:px-2.5 sm:text-xs">
+                  <span className="w-fit border-2 border-[#1C1917] bg-[#FFCC00] px-2 py-1 text-[9px] font-black uppercase tracking-wider text-[#1C1917] shadow-[3px_3px_0px_#1C1917] sm:px-2.5 sm:text-xs">
                     YUVAAN &apos;27 • ISSUE #
-                    {displayedComic.issueNumber.toString().padStart(2, "0")}
+                    {issueNumber.toString().padStart(2, "0")}
                   </span>
                   <div className="text-center">
                     <h2 className="mb-2 text-xl font-black uppercase leading-[0.95] tracking-wide text-[#FFFDF7] [text-shadow:3px_3px_0_#1C1917] sm:text-3xl md:text-4xl">
-                      {displayedEvent.title}
+                      {event.title}
                     </h2>
                     <p className="inline-block border border-[#FFCC00] bg-[#1C1917] px-3 py-1 text-[9px] font-black uppercase tracking-widest text-[#FFCC00] shadow-[2px_2px_0px_#000] sm:text-xs">
-                      {displayedComic.burstText}
+                      {event.category}
                     </p>
                   </div>
                   <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-white sm:text-xs">
@@ -306,6 +276,6 @@ export function OpenComicBookModal({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

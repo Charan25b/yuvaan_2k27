@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { selectEventBook } from "@/components/events/EventBook";
 import { FESTIVAL_CAMPUS, FESTIVAL_DATES, type EventItem } from "@/lib/data/festivalData";
 import { eventArt } from "@/lib/data/eventArt";
 import styles from "./CrystalEvents.module.css";
@@ -78,7 +78,7 @@ export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
   const frameId = useId();
   const active = offset === 0;
   const distance = Math.abs(offset);
-  const href = `/events/${event.slug}`;
+  const openBook = () => selectEventBook(event.slug);
   const colors = { "--accent": accent, "--gem": gem, "--base": base, "--slot": slot } as CSSProperties;
 
   return (
@@ -88,10 +88,12 @@ export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
       <div className={styles.shadow} aria-hidden="true" />
       <svg aria-hidden="true" className={styles.reflection} viewBox="0 0 460 560" preserveAspectRatio="none">
         <path fill="var(--base)" d="M24 442H436V492L392 536H68L24 492Z" />
-        <path fill="var(--accent)" d="M78 462H400L382 516H60Z" />
         <use href={`#${frameId}-rim`} />
       </svg>
-      {!active && <button className={styles.select} aria-label={`Show ${event.title}`} tabIndex={-1} onClick={select} />}
+      <button type="button" className={styles.select}
+        aria-label={active ? `Open ${event.title} book` : `Show ${event.title}`}
+        aria-haspopup={active ? "dialog" : undefined}
+        tabIndex={active ? 0 : -1} onClick={active ? openBook : select} />
       <div className={styles.float}>
         <div className={styles.crystal}>
           <div className={styles.edges} aria-hidden="true">
@@ -102,9 +104,7 @@ export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
             <div className={styles.tags}><span>{event.category}</span><span>{event.day ?? "Yuvaan ’27"}</span></div>
             <div className={styles.copy}>
               <h3 className={styles.title} data-long={event.title.length > 15}>
-                <Link href={href} tabIndex={active ? 0 : -1} draggable={false}>
-                  {event.title}
-                </Link>
+                {event.title}
               </h3>
               <p>{event.shortDescription}</p>
               <dl className={styles.facts}>
@@ -113,9 +113,6 @@ export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
                 {event.teamSize && <div><dt>Team size</dt><dd>{event.teamSize}</dd></div>}
                 {event.registrationStatus && <div><dt>Registration</dt><dd>{event.registrationStatus}</dd></div>}
               </dl>
-              <Link className={styles.rulebook} href={href} tabIndex={active ? 0 : -1} draggable={false}>
-                {event.rules?.length ? "Read Event Rulebook" : "View Event Details"} <span aria-hidden="true">→</span>
-              </Link>
             </div>
           </div>
           <CrystalFacets id={frameId} />

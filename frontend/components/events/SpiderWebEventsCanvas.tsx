@@ -10,7 +10,7 @@ import {
 import { generateWebChains } from "./layoutGenerator";
 import { drawWebStrands, drawComicCard } from "./canvasRenderer";
 import { findCardAtPoint } from "./hitTesting";
-import { OpenComicBookModal } from "./OpenComicBookModal";
+import { EventBook, selectEventBook } from "./EventBook";
 import { useEventCanvas } from "./useEventCanvas";
 
 interface SpiderWebEventsCanvasProps {
@@ -18,15 +18,7 @@ interface SpiderWebEventsCanvasProps {
 }
 
 export function SpiderWebEventsCanvas({ events }: SpiderWebEventsCanvasProps) {
-  const {
-    canvasRef,
-    viewportWidth,
-    shuffleCount,
-    selectedEvent,
-    setSelectedEvent,
-    selectedComicData,
-    setSelectedComicData,
-  } = useEventCanvas();
+  const { canvasRef, viewportWidth, shuffleCount } = useEventCanvas();
 
   const hoveredEventIdRef = useRef<string | null>(null);
 
@@ -287,8 +279,7 @@ export function SpiderWebEventsCanvas({ events }: SpiderWebEventsCanvasProps) {
         duration < 320 &&
         activeDragCard
       ) {
-        setSelectedEvent(activeDragCard.comic.event);
-        setSelectedComicData(activeDragCard.comic);
+        selectEventBook(activeDragCard.comic.event.slug);
       }
 
       resetDrag();
@@ -337,7 +328,7 @@ export function SpiderWebEventsCanvas({ events }: SpiderWebEventsCanvasProps) {
         cancelAnimationFrame(frameId);
       }
     };
-  }, [events, viewportWidth, shuffleCount, canvasRef, setSelectedEvent, setSelectedComicData]);
+  }, [events, viewportWidth, shuffleCount, canvasRef]);
 
   return (
     <div className="relative w-full p-0 m-0 overflow-x-hidden flex justify-center select-none">
@@ -346,15 +337,7 @@ export function SpiderWebEventsCanvas({ events }: SpiderWebEventsCanvasProps) {
         className="cursor-grab active:cursor-grabbing block touch-pan-y"
       />
 
-      <OpenComicBookModal
-        isOpen={Boolean(selectedEvent && selectedComicData)}
-        event={selectedEvent}
-        comicData={selectedComicData}
-        onClose={() => {
-          setSelectedEvent(null);
-          setSelectedComicData(null);
-        }}
-      />
+      <EventBook events={events} />
     </div>
   );
 }

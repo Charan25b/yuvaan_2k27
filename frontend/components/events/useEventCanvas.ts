@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ComicBookData } from "./types";
 
 export function useEventCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -9,14 +8,6 @@ export function useEventCanvas() {
     typeof window !== "undefined" ? window.innerWidth : 0
   );
   const [shuffleCount, setShuffleCount] = useState(0);
-  const [selectedEvent, setSelectedEvent] = useState<import("@/lib/data/festivalData").EventItem | null>(null);
-  const [selectedComicData, setSelectedComicData] = useState<ComicBookData | null>(null);
-
-  const isModalOpenRef = useRef(false);
-
-  useEffect(() => {
-    isModalOpenRef.current = Boolean(selectedEvent && selectedComicData);
-  }, [selectedEvent, selectedComicData]);
 
   useEffect(() => {
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -33,7 +24,7 @@ export function useEventCanvas() {
         (e.key === "r" || e.key === "R") &&
         !e.ctrlKey &&
         !e.metaKey &&
-        !isModalOpenRef.current
+        !document.querySelector("dialog[open]")
       ) {
         const target = e.target as HTMLElement | null;
         if (
@@ -62,10 +53,5 @@ export function useEventCanvas() {
     canvasRef,
     viewportWidth,
     shuffleCount,
-    selectedEvent,
-    setSelectedEvent,
-    selectedComicData,
-    setSelectedComicData,
-    isModalOpenRef,
   };
 }
