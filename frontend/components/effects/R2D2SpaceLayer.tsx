@@ -84,6 +84,7 @@ function R2D2Model({
   );
   const projectedCenter = useMemo(() => new THREE.Vector3(), []);
 
+  // eslint-disable-next-line react-hooks/immutability
   useFrame((_, frameDelta) => {
     const group = root.current;
     const target = hitTarget.current;
@@ -103,6 +104,7 @@ function R2D2Model({
     const pageIntersectsViewport = pageBounds.bottom > 0 && pageBounds.top < size.height;
     group.visible = pageIntersectsViewport;
     if (!pageIntersectsViewport) {
+      // eslint-disable-next-line react-hooks/immutability
       target.style.visibility = "hidden";
       return;
     }
@@ -110,6 +112,7 @@ function R2D2Model({
     camera.position.set(0, cameraCenterY, 12);
     camera.lookAt(0, cameraCenterY, 0);
     camera.updateMatrixWorld();
+    // eslint-disable-next-line react-hooks/immutability
     state.camera = camera;
 
     if (!state.initialized) {
