@@ -246,7 +246,6 @@ small,
     19% 46px, 15% 52px, 11% 39px, 7% 50px, 4% 42px, 0 53px);
 }
 
-.comic-home [data-home-section="events"],
 .comic-home [data-home-section="quest"] {
   --tear-outer: var(--tear-outer-b);
   --tear-inner: var(--tear-inner-b);
@@ -285,7 +284,17 @@ small,
   pointer-events: none;
   clip-path: var(--tear-inner);
 }
-.comic-home [data-home-section]::before { z-index: 5; background: #fff; }
+/* A single inked gutter separates the hero and the events panel. */
+.comic-home [data-home-section="events"] {
+  margin-top: -9px;
+  clip-path: polygon(0 9px, 100% 0, 100% 100%, 0 100%);
+}
+.comic-home [data-home-section="events"]::before {
+  height: 16px;
+  background: #100b0c;
+  clip-path: polygon(0 9px, 100% 0, 100% 6px, 0 100%);
+}
+.comic-home [data-home-section="events"]::after { content: none; }
 
 .comic-home [data-home-section="intro"] {
   padding-top: 120px;
@@ -337,7 +346,6 @@ small,
   background-size: 17px 17px;
 }
 
-.comic-home [data-home-section="events"] h2,
 .comic-home [data-home-section="schedule"] h2,
 .comic-home [data-home-section="gallery"] h2,
 .comic-home [data-home-section="factions"] h2,
@@ -402,7 +410,6 @@ small,
   background-size: 14px 14px;
 }
 
-.comic-home [data-home-section="events"] h2,
 .comic-home [data-home-section="events"] p,
 .comic-home [data-home-section="gallery"] h2,
 .comic-home [data-home-section="gallery"] p { color: #fff; }
@@ -711,45 +718,6 @@ a[class*="bg-[#121110]"]:hover {
   width: 100%;
   max-width: none;
 }
-.comic-home [data-home-section="events"] .home-section-heading > h2 {
-  font: 400 clamp(30px, 4.2vw, 52px) / 1 var(--font-bangers), Impact, sans-serif;
-  letter-spacing: .025em;
-  color: #ffd43b;
-  -webkit-text-stroke: .085em #142039;
-  text-shadow: .055em .075em #142039;
-  text-wrap: balance;
-}
-
-@media (max-width: 639px) {
-  .comic-home [data-home-section="events"] .home-section-heading > h2 {
-    font-size: clamp(23px, 7vw, 34px);
-  }
-  .events-heading > a {
-    padding: 9px 10px;
-    font: 400 clamp(14px, 4vw, 18px)/1.15 var(--font-bangers), Impact, sans-serif;
-    letter-spacing: .035em;
-    min-height: 42px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Mirror the entry when the section returns from above the viewport. */
-  .events-heading { --slide: min(18vw, 160px); }
-  .events-heading > a { --slide: max(-18vw, -160px); }
-
-  .events-heading > * {
-    translate: calc(var(--slide) * var(--scroll-offset, 0)) 0;
-    opacity: calc(1 - max(var(--scroll-offset, 0), calc(-1 * var(--scroll-offset, 0))));
-    transition-property: background-color, color, box-shadow;
-  }
-
-  .events-heading > a:focus-visible {
-    opacity: 1 !important;
-    translate: none !important;
-    transition: none !important;
-  }
-}
-
 .comic-home [data-home-section="quest"] .home-section-heading > h2,
 .comic-home [data-home-section="gallery"] .home-section-heading > h2 { color: #f2ae30; }
 .comic-home [data-home-section="factions"] .home-section-heading > h2 {
