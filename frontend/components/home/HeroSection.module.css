@@ -6,6 +6,10 @@
   position: relative;
   isolation: isolate;
   --header-height: 96px;
+}
+
+.stage {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,6 +92,7 @@
     radial-gradient(ellipse at center, #14203914, #1420397a 82%);
 }
 
+.burst,
 .edition { display: none; }
 
 .copy {
@@ -134,6 +139,140 @@
   fill: #ffd43b;
   stroke-width: 10;
   text-shadow: 6px 7px #142039, 9px 10px #142039;
+}
+
+@media (prefers-reduced-motion: no-preference) and (width > 680px) {
+  /* Keep the bubble in frame for one full panel reveal. */
+  .hero {
+    height: calc(100dvh + 100svh - 2 * var(--header-height));
+  }
+
+  .stage {
+    position: sticky;
+    top: var(--header-height);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    animation: bubble-pop 660ms ease-out both, breathe 4s 660ms ease-in-out infinite;
+  }
+
+  .hero[data-intro="words"] .title text {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: word-pop 340ms ease-out 190ms backwards;
+  }
+
+  .hero[data-intro="words"] .title text:nth-of-type(2) { animation-delay: 400ms; }
+  .hero[data-intro="words"] .title text:nth-of-type(3) { animation-delay: 620ms; }
+  .hero[data-intro="words"] .title text:nth-of-type(4) { animation-delay: 920ms; }
+
+  /* A ring of inked speed lines flashes behind the cloud on impact. */
+  .title::before {
+    content: "";
+    position: absolute;
+    inset: -22% -15%;
+    background: repeating-conic-gradient(
+      #ffd43b 0deg 1.4deg, transparent 1.5deg 8deg,
+      #f6f0df 8deg 8.7deg, transparent 8.8deg 18deg
+    );
+    mask-image: radial-gradient(ellipse closest-side, transparent 58%, black 73%, transparent 100%);
+    animation: impact 380ms 165ms ease-out both;
+  }
+
+  .edition {
+    transition: opacity 240ms ease, translate 240ms ease;
+  }
+
+  .hero[data-exited] .edition {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+
+  .hero[data-exited] .title {
+    animation: bubble-exit 360ms ease-in both, breathe 4s 660ms ease-in-out infinite;
+  }
+
+  .hero[data-exited] .title::before {
+    animation: exit-flash 290ms ease-out both;
+  }
+
+  .hero[data-running="false"] .title,
+  .hero[data-running="false"] .title::before {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 680px) {
+  .title {
+    animation: bubble-pop 660ms ease-out both;
+  }
+
+  .hero[data-exited] .title {
+    animation: bubble-exit 240ms ease-in both;
+  }
+
+  .burst {
+    display: block;
+    position: absolute;
+    top: 75%;
+    width: min(86%, 46dvh, 380px);
+    font-family: var(--font-bangers), Impact, sans-serif;
+    letter-spacing: 1px;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-50%) rotate(-12deg) scale(.5);
+    transition: opacity 140ms, transform 180ms, visibility 180ms;
+  }
+
+  .hero[data-exited] .burst {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(-50%) rotate(-6deg) scale(1);
+    transition: opacity 120ms 110ms, transform 300ms 90ms cubic-bezier(.18, 1.5, .4, 1);
+  }
+}
+
+@keyframes word-pop {
+  from { opacity: 0; transform: translateY(16px) scale(.4) rotate(-6deg); }
+  45% { opacity: 1; transform: scale(1.09) rotate(1deg); }
+  72% { transform: scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bubble-pop {
+  0% { scale: .12; rotate: -12deg; opacity: 0; }
+  24% { opacity: 1; }
+  43% { scale: 1.055 1.075; rotate: 2deg; }
+  65% { scale: .97 .95; rotate: -1deg; }
+  83% { scale: 1.012; rotate: .4deg; }
+  100% { scale: 1; rotate: 0deg; opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: translateY(-.6%) scale(1.022); }
+}
+
+@keyframes impact {
+  from { scale: .65; opacity: 0; }
+  28% { opacity: 1; }
+  to { scale: 1.12; opacity: 0; }
+}
+
+@keyframes bubble-exit {
+  0% { scale: 1; rotate: 0deg; opacity: 1; }
+  30% { scale: 1.025 .96; rotate: -2deg; }
+  70% { opacity: 1; }
+  100% { scale: .08; rotate: 10deg; opacity: 0; }
+}
+
+@keyframes exit-flash {
+  from { scale: 1; opacity: 0; }
+  35% { opacity: .9; }
+  to { scale: .45; opacity: 0; }
 }
 
 @keyframes comic-panels {
@@ -191,7 +330,7 @@
     color: #142039;
     border: 3px solid #090909;
     box-shadow: 4px 4px #090909;
-    font: 400 clamp(18px, 5.6vw, 28px) / 1.1 var(--font-bangers), Impact, sans-serif;
+    font: 400 clamp(15px, 5vw, 28px) / 1.1 var(--font-bangers), Impact, sans-serif;
     letter-spacing: .04em;
   }
 

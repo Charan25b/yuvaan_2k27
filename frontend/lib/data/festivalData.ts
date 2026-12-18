@@ -13,6 +13,9 @@ export interface EventItem {
   registrationStatus: "Open" | "Closing Soon" | "Invite Only";
 }
 
+export const FESTIVAL_DATES = "20–21 March 2027";
+export const FESTIVAL_CAMPUS = "IIIT Guwahati";
+
 export interface ScheduleItem {
   id: string;
   time: string;

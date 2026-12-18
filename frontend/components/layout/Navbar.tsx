@@ -87,7 +87,7 @@ export function Navbar() {
       <div id="mobile-navigation" className={styles.drawer} hidden={!menuOpen}>
         <nav aria-label="Mobile navigation">{links}</nav>
         <a href="/game-world" className={styles.gameButton} onClick={close}>{gameEntryContent}</a>
-        <p className={styles.caption}>FEBRUARY 2027 · IIIT GUWAHATI</p>
+        <p className={styles.caption}>20–21 MARCH 2027 · IIIT GUWAHATI</p>
       </div>
     </header>
   );
