@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { type CSSProperties, useEffect, useRef, useState, type PointerEvent } from "react";
 import type { EventItem } from "@/lib/data/festivalData";
 import { eventArt } from "@/lib/data/eventArt";
 import { CrystalEventCard } from "./CrystalEventCard";
@@ -8,8 +8,11 @@ function CarouselNavigation({ step }: { step: (delta: number) => void }) {
   return ([-1, 1] as const).map((dir) => (
     <button key={dir} className={dir < 0 ? styles.prev : styles.next}
       aria-label={dir < 0 ? "Previous event" : "Next event"} onClick={() => step(dir)}>
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-        <path transform={dir < 0 ? "rotate(180 16 16)" : undefined} fill="currentColor" d="M1 12H17L11 3H18L31 16 18 29H11L17 20H1Z" />
+      <svg viewBox="0 0 64 48" aria-hidden="true">
+        <path d="M2 24 17 3H61L52 24 61 45H17Z" fill="var(--ink)" stroke="currentColor" strokeWidth="2" />
+        <path fill="currentColor" d="M2 24 17 3H61L22 9Z M2 24 22 39 17 45Z M52 24 61 45 49 38Z" />
+        <path fill="white" opacity=".55" d="M2 24 17 3 22 9Z M17 45 22 39 61 45Z M61 3 52 24 49 10Z" />
+        <path fill="#fff5dc" d="M19 24 36 12H45L33 24 45 36H36Z" />
       </svg>
     </button>
   ));
@@ -29,14 +32,19 @@ function CrystalPagination({ events, index, select }: {
 }
 
 export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
-  const [index, setIndex] = useState(0);
+  // An unbounded position lets the arc cross the last/first seam in either direction.
+  const [position, setPosition] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ start: number; id: number } | null>(null);
   const suppressClick = useRef(false);
   const count = events.length;
+  const index = ((position % count) + count) % count;
+  const half = Math.floor(count / 2);
+  const offsetOf = (i: number) => (i - index + half + count) % count - half;
+  const { accent, gem } = eventArt(events[index].slug);
 
   function step(delta: number) {
-    setIndex((i) => (i + delta + count) % count);
+    setPosition((value) => value + delta);
   }
 
   useEffect(() => {
@@ -59,12 +67,12 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
       if (!snapped && Math.abs(total) >= 32) {
         snapped = true;
         const direction = Math.sign(total);
-        setIndex((i) => (i + direction + count) % count);
+        setPosition((value) => value + direction);
       }
     }
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
-  }, [count]);
+  }, []);
 
   function move(event: PointerEvent<HTMLDivElement>) {
     const gesture = drag.current;
@@ -76,8 +84,8 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     if (suppressClick.current) {
-      const offset = 200 * Math.tanh(dx / 260);
-      event.currentTarget.style.setProperty("--drag", `${offset}px`);
+      const offset = Math.tanh(dx / 300);
+      event.currentTarget.style.setProperty("--drag", String(offset));
     }
   }
 
@@ -92,7 +100,7 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
   }
 
   return (
-    <div className={styles.carousel} tabIndex={0} role="region"
+    <div className={styles.carousel} style={{ "--light": accent, "--ambient": gem } as CSSProperties} tabIndex={0} role="region"
       aria-label="Festival events" aria-roledescription="carousel"
       onKeyDown={(event) => {
         if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -102,7 +110,9 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
         step(event.key === "ArrowRight" ? 1 : -1);
       }}>
       <span className="sr-only" aria-live="polite">{events[index].title}, {index + 1} of {count}</span>
+      <div className={styles.platform} aria-hidden="true" />
       <div className={styles.stage} ref={stage}
+        style={{ "--target": position, "--count": count } as CSSProperties}
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
           suppressClick.current = false;
@@ -116,19 +126,14 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
             event.stopPropagation();
           }
         }}>
-        {/* Wrap each offset to the shortest distance around the carousel. */}
-        {events.map((event, i) => {
-          const half = Math.floor(count / 2);
-          const offset = (i - index + half + count) % count - half;
-          return (
-            <CrystalEventCard key={event.id} event={event} offset={offset} select={() => setIndex(i)} />
-          );
-        })}
-        <div className={styles.platform} style={{ color: eventArt(events[index].slug).accent }} />
+        {events.map((event, i) => (
+          <CrystalEventCard key={event.id} event={event} slot={i} offset={offsetOf(i)}
+            select={() => step(offsetOf(i))} />
+        ))}
       </div>
       <div className={styles.controls}>
         <CarouselNavigation step={step} />
-        <CrystalPagination events={events} index={index} select={setIndex} />
+        <CrystalPagination events={events} index={index} select={(i) => step(offsetOf(i))} />
       </div>
     </div>
   );
