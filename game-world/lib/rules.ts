@@ -51,6 +51,7 @@ export function allowance(now: number, launch: number) {
 }
 
 export type Player = {
+  avatar: string | null;
   handle: string;
   name: string;
   college: string;

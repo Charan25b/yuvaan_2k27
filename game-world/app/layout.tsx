@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./pages.css";
 
 export const metadata: Metadata = {
   title: "Yuvaan 2027 | The Game World",

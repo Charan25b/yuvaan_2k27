@@ -55,6 +55,7 @@ export function Badge({
   children,
   ...props
 }: BadgeProps) {
+  void comicStamp;
   // STRICTLY STATIC: NO HOVER ANIMATIONS, NO TILTS
   return (
     <span

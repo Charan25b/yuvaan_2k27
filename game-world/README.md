@@ -13,7 +13,7 @@ npm run db:local
 npm run dev -- --hostname 127.0.0.1
 ```
 
-The local URL is http://127.0.0.1:5173/. Run db:local once for a new local database. It applies the initial SQL file to ignored Wrangler state. Subsequent launches only need the dev command. Use npm start for a built worker preview. Only the development server simulates ChatGPT sign-in on loopback. This test account is shared across local browser sessions.
+The local URL is http://127.0.0.1:5173/. Run db:local once for a new local database. It applies both migrations to ignored Wrangler state. If you already have the original database, run `npm run db:avatars` once instead. This adds the avatars table without changing existing players, scores or inventory. Subsequent launches only need the dev command. Use npm start for a built worker preview. Only the development server simulates ChatGPT sign-in on loopback. This test account is shared across local browser sessions.
 
 To test festival entry, run npm run dev in the sibling frontend directory on port 3000. Both Game Site Entry buttons open port 5173 in development. To connect a deployed game host, set NEXT_PUBLIC_GAME_WORLD_URL on the festival frontend to the complete game URL before building. Without that variable the original announcement remains in public builds. The festival and game sites can be released separately.
 
@@ -35,7 +35,7 @@ In development, join via My Profile, then open Campus Quest. The demo poster lin
 - lib/rules.ts controls provisional credit amounts, multipliers, official caps, characters, and preview rewards. lib/engine.ts contains the tick-based simulation used in the browser and on the server. app/Arcade.tsx draws the games, app/Portal.tsx handles the dashboard and dialogs, app/globals.css sets breakpoints and colors, and ART.md describes the original artwork.
 - app/api/world/route.ts calculates scores by replaying input events for one-use sessions. The wallet sums credited point awards minus spending. Official points use the cap at round start and are independent of the wallet. Rankings include ties. Statistics count completed server rounds. Signed-out practice is local only.
 - The production runtime requires a trusted identity gateway that injects the authenticated ChatGPT headers. Use the Sites runtime or replace this adapter with verified server sessions before hosting elsewhere. The existing festival backend uses a different account and credit model. The preview has its own accounts and database.
-- Add new DB migrations with npm run db:generate. Never change applied migrations. The hosting manifest declares the DB binding. A hosted deployment uses a database separate from the local one.
+- Add new DB migrations with npm run db:generate. Never change applied migrations. The hosting manifest declares the DB binding. A hosted deployment uses a database separate from the local one. Apply `drizzle/0001_avatars.sql` to existing hosted databases before rolling out profile pictures.
 
 ## Before a public competition
 
