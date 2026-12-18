@@ -7,6 +7,7 @@ import { sessionMiddleware } from "./config/session.js";
 
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { dashboardApi, dashboardPages } from "./modules/dashboard/dashboard.routes.js";
 import { eventsRouter } from "./modules/events/events.routes.js";
 import { eventCategoriesRouter } from "./modules/event-categories/event-categories.routes.js";
 import { eventRegistrationsRouter } from "./modules/event-registrations/event-registrations.routes.js";
@@ -19,6 +20,7 @@ import { teamsRouter } from "./modules/teams/teams.routes.js";
 import { galleryRouter } from "./modules/gallery/gallery.routes.js";
 import { merchandiseRouter } from "./modules/merchandise/merchandise.routes.js";
 import { announcementsRouter } from "./modules/announcements/announcements.routes.js";
+import { contactInquiriesRouter } from "./modules/contact-inquiries/contact-inquiries.routes.js";
 
 const app = express();
 
@@ -67,6 +69,8 @@ app.use(pinoHttp());
 app.use(sessionMiddleware);
 
 app.use("/api/v1/auth", authRouter);
+app.use("/admin", dashboardPages);
+app.use("/api/v1/admin/dashboard", dashboardApi);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/events", eventsRouter);
 app.use("/api/v1/event-categories", eventCategoriesRouter);
@@ -80,6 +84,7 @@ app.use("/api/v1/teams", teamsRouter);
 app.use("/api/v1/gallery", galleryRouter);
 app.use("/api/v1/merchandise", merchandiseRouter);
 app.use("/api/v1/announcements", announcementsRouter);
+app.use("/api/v1/contact-inquiries", contactInquiriesRouter);
 
 
 app.get("/api/v1/health", async (_req, res) => {

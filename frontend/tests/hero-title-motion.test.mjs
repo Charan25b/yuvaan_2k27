@@ -29,42 +29,65 @@ function mount({ enabled = true, mobile = false } = {}) {
   const tree = exports.HeroSection(); cleanup = effect();
   return {
     values, listeners, frames, document, hero, tree,
-    settle() { for (let i = 0; i < 70 && frames.size; i++) { time += 16; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(time)); } },
-    scroll(y) { window.scrollY = y; listeners.get('scroll')?.(); this.settle(); },
+    tick() {
+      time += 16;
+      const pending = [...frames.values()];
+      frames.clear();
+      pending.forEach(fn => fn(time));
+    },
+    settle() { for (let i = 0; i < 70 && frames.size; i++) this.tick(); },
+    scrollTarget(y) { window.scrollY = y; listeners.get('scroll')?.(); },
+    scroll(y) { this.scrollTarget(y); this.settle(); },
     dispose() { cleanup?.(); },
   };
 }
 
-test('scrolling grows YUVAAN and shrinks ENTER THE; reverse scroll restores both', () => {
-  const app = mount(); app.settle();
-  assert.equal(Number(app.values.get('--brand-scale')), 1);
-  app.scroll(250);
-  assert.ok(Number(app.values.get('--brand-scale')) > 1.09);
-  assert.ok(Number(app.values.get('--prelude-scale')) < .91);
-  assert.ok(Number(app.values.get('--verse-scale')) < .91);
-  assert.ok(parseFloat(app.values.get('--satellite-y')) > 20);
-  assert.ok(Math.abs(Number(app.values.get('--brand-scale')) - (1 + .22 * 250 / 800 / .65)) < .001, 'YUVAAN keeps its existing zoom');
-  assert.deepEqual([...app.values.keys()].sort(), ['--brand-scale', '--comic-scale', '--comic-y', '--prelude-scale', '--satellite-y', '--verse-scale']);
-  assert.ok(Number(app.values.get('--comic-scale')) < 1.4);
-  assert.ok(parseFloat(app.values.get('--comic-y')) > 20);
+test('scroll reveals the outer rails and reversing restores the initial layout', () => {
+  const app = mount();
+  function assertReveal(expected) {
+    assert.equal(Number(app.values.get('--reveal')), expected);
+  }
+  app.settle();
+  assertReveal(0);
+  app.scroll(200);
+  assertReveal(0.15625);
+  app.scroll(800);
+  assertReveal(1);
   app.scroll(0);
-  assert.ok(Math.abs(Number(app.values.get('--brand-scale')) - 1) < .001);
-  assert.ok(Math.abs(Number(app.values.get('--prelude-scale')) - 1) < .001);
-  assert.ok(Math.abs(Number(app.values.get('--verse-scale')) - 1) < .001);
-  assert.ok(parseFloat(app.values.get('--satellite-y')) < .1);
+  assertReveal(0);
   assert.equal(app.hero.dataset.running, 'true');
-  assert.ok(Math.abs(Number(app.values.get('--comic-scale')) - 1.44) < .001);
-  assert.ok(parseFloat(app.values.get('--comic-y')) < .1);
   app.dispose();
-  assert.equal(app.values.size, 0); assert.equal(app.frames.size, 0); assert.equal(app.listeners.size, 0);
+  assert.equal(app.values.size, 0);
+  assert.equal(app.frames.size, 0);
+  assert.equal(app.listeners.size, 0);
 });
 
-test('mobile scales stay bounded and no pause button is rendered', () => {
-  const app = mount({ mobile: true }); app.scroll(500);
-  assert.ok(Number(app.values.get('--brand-scale')) <= 1.14);
-  assert.ok(Number(app.values.get('--prelude-scale')) >= .82);
-  assert.ok(Number(app.values.get('--verse-scale')) >= .82);
-  assert.ok(parseFloat(app.values.get('--satellite-y')) <= 24);
+test('a scroll jump eases over multiple frames and reverses without overshoot', () => {
+  const app = mount();
+  const reveal = () => Number(app.values.get('--reveal'));
+  app.settle();
+  app.scrollTarget(800);
+  app.tick();
+  const first = reveal();
+  assert.ok(first > 0 && first < 1);
+  app.tick();
+  const second = reveal();
+  assert.ok(second > first && second < 1);
+  app.scrollTarget(0);
+  app.tick();
+  assert.ok(reveal() > 0 && reveal() < second);
+  app.settle();
+  assert.equal(reveal(), 0);
+  assert.equal(app.frames.size, 0);
+  app.dispose();
+});
+
+test('mobile rail reveal clamps at both ends and the hero has no pause button', () => {
+  const app = mount({ mobile: true });
+  app.scroll(1200);
+  assert.equal(app.values.get('--reveal'), '1');
+  app.scroll(-100);
+  assert.equal(app.values.get('--reveal'), '0');
   const nodes = [];
   const visit = node => { if (!node || typeof node !== 'object') return; nodes.push(node.type); const children = node.props?.children; (Array.isArray(children) ? children : [children]).forEach(visit); };
   visit(app.tree); assert.equal(nodes.includes('button'), false);

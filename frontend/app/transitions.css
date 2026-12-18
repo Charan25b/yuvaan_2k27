@@ -1,0 +1,51 @@
+/* Keep navigation stationary while the page beneath it changes. */
+body > header {
+  view-transition-name: site-header;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateX(min(4vw, 48px)); }
+}
+
+@keyframes page-exit {
+  to { opacity: 0; transform: translateX(max(-2vw, -24px)); }
+}
+
+::view-transition-new(.page) {
+  animation: page-enter 340ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+::view-transition-old(.page) {
+  animation: page-exit 240ms ease-out both;
+}
+
+@supports not (view-transition-name: page) {
+  .page-content {
+    animation: page-enter 340ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
