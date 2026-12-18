@@ -1,11 +1,5 @@
-import { chatGPTSignInPath, chatGPTSignOutPath } from "./chatgpt-auth";
-import Portal from "./Portal";
+import GamePage from "./GamePage";
 
 export default function Page() {
-  return (
-    <Portal
-      login={chatGPTSignInPath("/?join=1")}
-      logout={chatGPTSignOutPath()}
-    />
-  );
+  return <GamePage page="Home" />;
 }
