@@ -261,6 +261,11 @@
 }
 .slot[data-distance="0"] .crystal { --x: var(--mx, 0); --y: var(--my, 0); }
 .facets { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* Side cards select on the artwork, but their visible details links stay live. */
+.slot:not([data-distance="0"]) .float { pointer-events: none; }
+.slot:is([data-distance="1"],[data-distance="2"]) .rulebook { pointer-events: auto; }
+.slot[data-distance="1"] .face { filter: blur(1px); }
+.slot[data-distance="2"] .face { filter: blur(1.6px); }
 .face {
   transition: filter var(--snap);
   clip-path: polygon(5% 12%, 14.6% 4%, 85.4% 4%, 95% 12%, 95% 88%, 85.4% 96%, 14.6% 96%, 5% 88%);

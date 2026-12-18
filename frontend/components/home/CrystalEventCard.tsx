@@ -91,7 +91,8 @@ export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
         <path fill="var(--accent)" d="M78 462H400L382 516H60Z" />
         <use href={`#${frameId}-rim`} />
       </svg>
-      <div className={styles.float} inert={!active}>
+      {!active && <button className={styles.select} aria-label={`Show ${event.title}`} tabIndex={-1} onClick={select} />}
+      <div className={styles.float}>
         <div className={styles.crystal}>
           <div className={styles.edges} aria-hidden="true">
             {Array.from({ length: 8 }, (_, i) => <i key={i} />)}
@@ -120,7 +121,6 @@ export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
           <CrystalFacets id={frameId} />
         </div>
       </div>
-      {!active && <button className={styles.select} aria-label={`Show ${event.title}`} tabIndex={-1} onClick={select} />}
     </article>
   );
 }
