@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import type { EventItem } from "@/lib/data/festivalData";
+import { eventArt } from "@/lib/data/eventArt";
+import { CrystalEventCard } from "./CrystalEventCard";
+import styles from "./CrystalEvents.module.css";
+
+function CarouselNavigation({ step }: { step: (delta: number) => void }) {
+  return ([-1, 1] as const).map((dir) => (
+    <button key={dir} className={dir < 0 ? styles.prev : styles.next}
+      aria-label={dir < 0 ? "Previous event" : "Next event"} onClick={() => step(dir)}>
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <path transform={dir < 0 ? "rotate(180 16 16)" : undefined} fill="currentColor" d="M1 12H17L11 3H18L31 16 18 29H11L17 20H1Z" />
+      </svg>
+    </button>
+  ));
+}
+
+function CrystalPagination({ events, index, select }: {
+  events: EventItem[]; index: number; select: (i: number) => void;
+}) {
+  return (
+    <div className={styles.pagination}>
+      {events.map((event, i) => (
+        <button key={event.id} aria-label={`Show ${event.title}`} aria-current={i === index}
+          onClick={() => select(i)} />
+      ))}
+    </div>
+  );
+}
+
+export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
+  const [index, setIndex] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ start: number; id: number } | null>(null);
+  const suppressClick = useRef(false);
+  const count = events.length;
+
+  function step(delta: number) {
+    setIndex((i) => (i + delta + count) % count);
+  }
+
+  useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    // Trackpad momentum sends many wheel events for one swipe.
+    let total = 0;
+    let last = 0;
+    let snapped = false;
+    function wheel(event: WheelEvent) {
+      const horizontal = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+      if (event.ctrlKey || !horizontal || (!event.shiftKey && Math.abs(horizontal) <= Math.abs(event.deltaY))) return;
+      event.preventDefault();
+      if (event.timeStamp - last > 160 || Math.sign(horizontal) !== Math.sign(total)) {
+        total = 0;
+        snapped = false;
+      }
+      last = event.timeStamp;
+      total += horizontal * (event.deltaMode === 1 ? 16 : 1);
+      if (!snapped && Math.abs(total) >= 32) {
+        snapped = true;
+        const direction = Math.sign(total);
+        setIndex((i) => (i + direction + count) % count);
+      }
+    }
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, [count]);
+
+  function move(event: PointerEvent<HTMLDivElement>) {
+    const gesture = drag.current;
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.start;
+    if (!suppressClick.current && Math.abs(dx) > 7) {
+      suppressClick.current = true;
+      event.currentTarget.dataset.dragging = "true";
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (suppressClick.current) {
+      const offset = 200 * Math.tanh(dx / 260);
+      event.currentTarget.style.setProperty("--drag", `${offset}px`);
+    }
+  }
+
+  function finish(event: PointerEvent<HTMLDivElement>) {
+    const gesture = drag.current;
+    if (!gesture || gesture.id !== event.pointerId) return;
+    drag.current = null;
+    delete event.currentTarget.dataset.dragging;
+    event.currentTarget.style.removeProperty("--drag");
+    const dx = event.clientX - gesture.start;
+    if (event.type === "pointerup" && Math.abs(dx) > 38) step(-Math.sign(dx));
+  }
+
+  return (
+    <div className={styles.carousel} tabIndex={0} role="region"
+      aria-label="Festival events" aria-roledescription="carousel"
+      onKeyDown={(event) => {
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        event.currentTarget.focus({ preventScroll: true });
+        step(event.key === "ArrowRight" ? 1 : -1);
+      }}>
+      <span className="sr-only" aria-live="polite">{events[index].title}, {index + 1} of {count}</span>
+      <div className={styles.stage} ref={stage}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          suppressClick.current = false;
+          drag.current = { start: event.clientX, id: event.pointerId };
+        }}
+        onPointerMove={move} onPointerUp={finish} onPointerCancel={finish}
+        onPointerLeave={finish}
+        onClickCapture={(event) => {
+          if (suppressClick.current && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}>
+        {/* Wrap each offset to the shortest distance around the carousel. */}
+        {events.map((event, i) => {
+          const half = Math.floor(count / 2);
+          const offset = (i - index + half + count) % count - half;
+          return (
+            <CrystalEventCard key={event.id} event={event} offset={offset} select={() => setIndex(i)} />
+          );
+        })}
+        <div className={styles.platform} style={{ color: eventArt(events[index].slug).accent }} />
+      </div>
+      <div className={styles.controls}>
+        <CarouselNavigation step={step} />
+        <CrystalPagination events={events} index={index} select={setIndex} />
+      </div>
+    </div>
+  );
+}
