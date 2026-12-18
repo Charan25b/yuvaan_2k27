@@ -1,20 +1,24 @@
-import React from "react";
+"use client";
+
+import { useScrollReveal } from "@/components/effects/useScrollReveal";
+import styles from "./Footer.module.css";
 import Link from "next/link";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 
 export function Footer() {
   const currentYear = 2027;
+  const footer = useScrollReveal();
 
   return (
-    <footer className="mt-auto bg-[var(--color-cream-canvas)] text-[var(--color-text-dark)] relative overflow-hidden">
+    <footer ref={footer} className={`${styles.footer} mt-auto bg-[var(--color-cream-canvas)] text-[var(--color-text-dark)] relative overflow-hidden`}>
       {/* Subtle halftone background */}
       <div className="absolute inset-0 comic-dots-subtle pointer-events-none opacity-40" />
 
       <Container className="relative z-10 py-8 lg:py-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.3fr_1.3fr_1.5fr_1.5fr_1.8fr] gap-x-6 gap-y-8">
+        <div className={`${styles.columns} grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.3fr_1.3fr_1.5fr_1.5fr_1.8fr] gap-x-6 gap-y-8`}>
           {/* Festival identity */}
-          <div className="md:col-span-2 xl:col-span-2 xl:mt-10">
+          <div data-reveal-part="" className="md:col-span-2 xl:col-span-2 xl:mt-10">
             <Link href="/" className="flex items-center gap-3">
               <span className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-lg border border-[#142039] bg-white">
                 <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" className="h-full w-full object-contain" />
@@ -31,7 +35,7 @@ export function Footer() {
           </div>
 
           {/* Column 1: Festival Program */}
-          <div className="flex flex-col gap-3">
+          <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-ember)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-ember)]" />
               <h4 className="text-xs font-black tracking-wider text-[var(--color-text-dark)] uppercase">
@@ -63,7 +67,7 @@ export function Footer() {
           </div>
 
           {/* Column 2: Community & Media */}
-          <div className="flex flex-col gap-3">
+          <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-cyan)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-cyan)]" />
               <h4 className="text-xs font-black tracking-wider text-[var(--color-text-dark)] uppercase">
@@ -90,7 +94,7 @@ export function Footer() {
           </div>
 
           {/* Campus details */}
-          <div className="flex flex-col gap-3">
+          <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-yellow)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-yellow)]" />
               <h4 className="text-xs font-black tracking-wider text-[var(--color-text-dark)] uppercase">
@@ -110,7 +114,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar styled as comic strip credit */}
-        <div className="mt-8 pt-6 border-t-2 border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-[var(--color-text-muted)]">
+        <div data-reveal-part="" className={`${styles.credits} mt-8 pt-6 border-t-2 border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-[var(--color-text-muted)]`}>
           <p className="flex items-center gap-2">
             <span>&copy; {currentYear} Yuvaan, IIIT Guwahati.</span>
           </p>
