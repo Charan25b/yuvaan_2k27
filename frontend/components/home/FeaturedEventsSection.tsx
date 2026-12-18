@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useScrollReveal } from "@/components/effects/useScrollReveal";
 import { Container } from "@/components/ui/Container";
@@ -41,6 +42,37 @@ function EventsHeading() {
 
 export function FeaturedEventsSection() {
   const section = useScrollReveal();
+
+  useEffect(() => {
+    const events = section.current;
+    if (!events) return;
+    const header = document.querySelector("header");
+    let lastStop = -Infinity;
+
+    // A wheel burst can jump past a native touch snap in one tick.
+    const stopAtEvents = (event: WheelEvent) => {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (event.deltaY < 0) {
+        lastStop = -Infinity;
+        return;
+      }
+      if (event.timeStamp - lastStop < 160) {
+        event.preventDefault();
+        lastStop = event.timeStamp;
+        return;
+      }
+      const remaining = events.getBoundingClientRect().top - (header?.offsetHeight ?? 0);
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+      if (remaining <= 1 || event.deltaY * unit < remaining) return;
+      event.preventDefault();
+      lastStop = event.timeStamp;
+      const smooth = remaining > 100 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top: remaining, behavior: smooth ? "smooth" : "instant" });
+    };
+
+    window.addEventListener("wheel", stopAtEvents, { passive: false });
+    return () => window.removeEventListener("wheel", stopAtEvents);
+  }, [section]);
 
   return (
     <section ref={section} data-home-section="events" className={styles.section} aria-label="Featured Festival Events">

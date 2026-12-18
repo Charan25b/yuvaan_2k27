@@ -1,9 +1,19 @@
+/* Native flings stop at Events. Wheel gestures are handled by FeaturedEventsSection. */
+@media (any-pointer: coarse) {
+  :global(html):has(.section) { scroll-snap-type: y proximity; scroll-padding-top: 96px; }
+}
+@media (any-pointer: coarse) and (max-width: 1099px) {
+  :global(html):has(.section) { scroll-padding-top: 82px; }
+}
+
 .section {
   padding: 23px 0 10px;
   min-height: calc(100dvh - 96px);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
   overflow: clip;
   --ink: #100e22;
   --display: var(--font-bangers), Impact, sans-serif;
@@ -148,21 +158,6 @@
     opacity: calc(1 - .8 * var(--hidden));
   }
   .reveal:not(:has(:focus-visible)) .carousel {
-    scale: calc(1 - .09 * var(--hidden));
-    opacity: calc(1 - var(--hidden));
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .slot[data-distance="1"] { --stagger: .18; }
-  .slot[data-distance="2"] { --stagger: .35; }
-  .reveal:not(:has(:focus-visible)) .float {
-    translate: calc(var(--side) * -10% * var(--hidden)) calc(24px * var(--scroll-offset, 0));
-    scale: calc(1 - var(--hidden) * var(--stagger, 0) * .25);
-  }
-}
-
-.carousel {
     scale: calc(1 - .09 * var(--hidden));
     opacity: calc(1 - var(--hidden));
   }
