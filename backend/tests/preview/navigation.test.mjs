@@ -9,21 +9,22 @@ test('the published event appears in the listing and opens by client navigation'
   const page = await browser.newPage();
   const bookUrl = '/?event=preview-soundcheck';
   const title = 'Preview Soundcheck';
-  await page.addInitScript(() => {
-    const original = CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
-      if (text === 'PREVIEW SOUNDCHECK') window.drewPublishedTitle = true;
-      return original.call(this, text, ...args);
-    };
-  });
-  const canvasPage = await page.goto(origin + '/events');
-  assert.equal(canvasPage.status(), 200);
-  await page.waitForFunction(() => window.drewPublishedTitle);
+  const directory = await page.goto(origin + '/events');
+  assert.equal(directory.status(), 200);
+  const issue = page.getByRole('button', { name: 'Open ' + title + ' book', exact: true });
+  await issue.waitFor();
+  assert.ok((await issue.innerText()).toLowerCase().includes(title.toLowerCase()));
+  await issue.press('Enter');
+  await page.waitForURL(origin + '/events?event=preview-soundcheck');
+  await page.getByRole('dialog', { name: title + ' event details' }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.waitForURL(origin + '/events');
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-haspopup') === 'dialog');
+  assert.equal(await issue.evaluate(button => button === document.activeElement), true);
   await page.goto(origin);
-  const card = page.getByRole('button', { name: 'Open ' + title + ' book', exact: true });
-  await card.waitFor();
+  await issue.waitFor();
   await page.evaluate(() => { window.previewNavigationMarker = true; });
-  await card.click();
+  await issue.click();
   await page.waitForURL(origin + bookUrl);
   const book = page.getByRole('dialog', { name: title + ' event details' });
   await book.getByRole('heading', { name: title, exact: true }).waitFor();
