@@ -5,6 +5,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
+  display: flow-root;
   color: #fff1cc;
   background: linear-gradient(#14080722, #170e0988), url('/vault/rafters.webp') center bottom / 100% 193% no-repeat, #1d100c;
   padding-bottom: clamp(195px, 21vw, 370px);
@@ -27,54 +28,11 @@
   background: url('/vault/floor.webp') center bottom / 100% 100% no-repeat;
   mask-image: linear-gradient(transparent, black 43%);
 }
-.heading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: var(--beam);
-  position: relative;
-  z-index: 1;
-  padding-top: 12px;
-  font-family: var(--comic);
-}
-.heading h1 {
-  position: relative;
-  isolation: isolate;
-  rotate: -4deg;
-  font: 400 clamp(48px, 5.6vw, 72px)/1 var(--comic);
-  padding: .25em .75em;
-  color: #ffda22;
-  letter-spacing: .025em;
-  -webkit-text-stroke: .115em #130c09;
-  paint-order: stroke fill;
-  text-shadow: .055em .07em #130c09;
-}
-.heading h1 span { display: block; transform: skew(-5deg); }
-.heading svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(2px 4px #0d0806);
-  z-index: -1;
-}
-.heading p {
-  background: #ffedbd;
-  color: #201209;
-  padding: .33em .95em;
-  margin-left: -.72em;
-  rotate: -2deg;
-  transform: skew(-10deg);
-  border: 3px solid #150c07;
-  box-shadow: 4px 4px #130c09;
-  font: 400 clamp(18px, 1.9vw, 27px)/1 var(--comic);
-  letter-spacing: .045em;
-}
 .collection {
   position: relative;
   clip-path: inset(-14px -60vw -120px);
   width: min(76%, 996px);
-  margin: 0 auto;
+  margin: var(--beam) auto 0;
   padding-top: clamp(116px, 9vw, 138px);
 }
 .webs {
@@ -88,6 +46,8 @@
   stroke: #fbe5bfc4;
   pointer-events: none;
 }
+/* Server-rendered shooters have no beam coordinates until layout is measured. */
+.webs [data-shooter]:not([transform]) { visibility: hidden; }
 .webs [data-shooter] { filter: drop-shadow(1px 3px 1px #100806aa); }
 .mount:nth-child(3n+1) [data-corner="br"]::after,
 .mount:nth-child(3n+2) [data-corner="tl"]::after,
@@ -266,13 +226,23 @@
   .books { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 639px) {
-  .attic { --beam: 88px; --room: 560px; padding-bottom: 150px; }
-  .attic { background-size: auto, 125% 195%, auto; }
-  .attic::before { background-size: 150% var(--room); background-position: 10% top; }
+  .attic {
+    --room: max(760px, 100lvh + 68px);
+    --beam: calc(var(--room) * .11);
+    padding-bottom: 150px;
+    background: #22110b;
+  }
+  /* Let the beam scroll away with the shooter, then hold the wall behind the chain. */
+  .attic::before {
+    position: sticky;
+    display: block;
+    top: -68px;
+    bottom: auto;
+    margin-bottom: calc(-1 * var(--room));
+    background: url('/vault/attic-mobile.webp') center top / 100% 100% no-repeat;
+    mask-image: none;
+  }
   .attic::after { height: 196px; }
-  .heading { padding-top: 0; }
-  .heading h1 { font-size: clamp(36px, 10vw, 48px); padding-inline: .56em; }
-  .heading p { font-size: clamp(14px, 3.8vw, 19px); padding: .4em .58em; border-width: 2px; }
   .collection { width: min(68%, 288px); padding-top: 112px; }
   .books { grid-template-columns: minmax(0, 1fr); gap: 85px; }
 }

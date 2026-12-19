@@ -91,6 +91,7 @@ function weave(books: Corners[], anchors: Point[], elapsed: number) {
 }
 
 // Nozzle centres in the transparent 900 × 300 prop sheet.
+const shooterSheet = "/vault/shooters.webp";
 const outlets = [147, 451, 752];
 const nozzleY = 43;
 
@@ -99,7 +100,7 @@ function Shooters() {
     <g key={x} data-shooter="">
       <svg x="-44" y="-14" width="88" height="60"
         viewBox={`${x - 147} 51 294 200`} overflow="hidden">
-        <image href="/vault/shooters.webp" width="900" height="300" />
+        <image href={shooterSheet} width="900" height="300" />
       </svg>
     </g>
   ));
@@ -126,6 +127,15 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
     let links: Link[] = [];
     let launching = !reduced.matches;
     let launchTime: number | undefined;
+    const sheet = new Image();
+    sheet.src = shooterSheet;
+    let ready = sheet.complete;
+    if (!ready) {
+      sheet.onload = sheet.onerror = () => {
+        ready = true;
+        schedule();
+      };
+    }
     let frame = 0;
     let last = 0;
 
@@ -158,7 +168,7 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
         });
       }
       // Start on a painted frame so hydration time cannot skip the shot.
-      if (launching && !initial) launchTime ??= time;
+      if (launching && ready && !initial) launchTime ??= time;
       const elapsed = launching && !reduced.matches && !pointer ? time - (launchTime ?? time) : Infinity;
       const releaseAt = flight + (anchors.length - 1) * stagger + 65;
       if (launching) {
@@ -187,9 +197,11 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
       const previous = states.map(state => ({ ...state.position }));
       const moving = grab || states.some(({ position, velocity }) =>
         Math.hypot(position.x, position.y, velocity.x, velocity.y) > .3);
-      if (elapsed >= releaseAt && moving && (!reduced.matches || grab)) {
-        simulate(states, books, links, grab, dt, {
-          left: 10 - origin.left, right: document.documentElement.clientWidth - origin.left - 10,
+      if (moving && (!reduced.matches || grab)) {
+        simulate(states, books, links, grab, elapsed < releaseAt ? 0 : dt, {
+          // Reserve the full beam width so a swinging corner cannot clip any nozzle.
+          top: nozzleY + 18,
+          left: 12 - origin.left, right: document.documentElement.clientWidth - origin.left - 16,
           bottom: origin.height + 100,
         });
       } else if (elapsed >= releaseAt) {
@@ -212,7 +224,7 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
       last = 0;
       const settling = moving && (!reduced.matches || grab) && (!grab || states.some((state, i) =>
         Math.hypot(state.position.x - previous[i].x, state.position.y - previous[i].y) > .02));
-      if (launching || settling ||
+      if ((launching ? ready : settling) ||
           list.getAnimations({ subtree: true }).some(a => a.playState === "running")) {
         last = time;
         schedule();
@@ -285,6 +297,7 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
         mount.style.rotate = "";
         delete mount.dataset.held;
       });
+      sheet.onload = sheet.onerror = null;
       resize.disconnect();
       cancelAnimationFrame(frame);
       changes.forEach(name => list.removeEventListener(name, schedule));

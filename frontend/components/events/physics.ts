@@ -8,6 +8,7 @@ export function body(): Body {
   return { position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
 }
 
+const clearance = 15; // Page edges, binding and the inset corner markers.
 const axes = ["x", "y"] as const;
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
 const edges = [[0, 1], [1, 3], [3, 2], [2, 0]];
@@ -15,6 +16,13 @@ const edges = [[0, 1], [1, 3], [3, 2], [2, 0]];
 // Separating axis test on the actual projected covers, including hover and tilt.
 // Return the shortest push from A to B. Allow space for the exposed page edges.
 function contact(a: Corners, b: Corners) {
+  // Reject distant covers before testing all eight projected edges.
+  for (const axis of axes) {
+    const a0 = a[0][axis], a1 = a[1][axis], a2 = a[2][axis], a3 = a[3][axis];
+    const b0 = b[0][axis], b1 = b[1][axis], b2 = b[2][axis], b3 = b[3][axis];
+    if (Math.max(a0, a1, a2, a3) + clearance <= Math.min(b0, b1, b2, b3) ||
+        Math.max(b0, b1, b2, b3) + clearance <= Math.min(a0, a1, a2, a3)) return null;
+  }
   let depth = Infinity;
   let normal = { x: 0, y: 0 };
   for (const quad of [a, b]) {
@@ -26,8 +34,8 @@ function contact(a: Corners, b: Corners) {
       const axis = { x: -dy / length, y: dx / length };
       const pa = a.map(p => dot(p, axis));
       const pb = b.map(p => dot(p, axis));
-      const forward = Math.max(...pa) - Math.min(...pb) + 9;
-      const back = Math.max(...pb) - Math.min(...pa) + 9;
+      const forward = Math.max(...pa) - Math.min(...pb) + clearance;
+      const back = Math.max(...pb) - Math.min(...pa) + clearance;
       const overlap = Math.min(forward, back);
       if (overlap <= 0) return null;
       if (overlap < depth) {
@@ -56,10 +64,11 @@ export function suspension(centers: number[], columns: number): Link[] {
 }
 
 export function simulate(states: Body[], books: Corners[], links: Link[], grab: Grab | null,
-  seconds: number, bounds: { left: number; right: number; bottom: number }) {
+  seconds: number, bounds: { left: number; right: number; top: number; bottom: number }) {
   const gravity = 2900;
   // Small steps keep the stiffest, most heavily loaded top strands stable.
-  const steps = Math.ceil(seconds * Math.max(180, (links[0]?.load ?? 1) * 60));
+  // At zero elapsed time, project the opening poses into the available space.
+  const steps = Math.max(1, Math.ceil(seconds * Math.max(180, (links[0]?.load ?? 1) * 60)));
   const dt = seconds / steps;
   for (let step = 0; step < steps; step++) {
     const acceleration = states.map(({ velocity }) => ({
@@ -97,8 +106,9 @@ export function simulate(states: Body[], books: Corners[], links: Link[], grab: 
       }
     });
 
-    // Resolve chains of contacts, sharing the impulse unless one book is held.
-    for (let pass = 0; pass < 4; pass++) {
+    // Give the held book priority on first contact. Share subsequent corrections
+    // so a pinned neighbor can stop the drag instead of being crushed against a wall.
+    for (let pass = 0; pass < 12; pass++) {
       let touched = false;
       for (let i = 0; i < books.length; i++) {
         for (let j = i + 1; j < books.length; j++) {
@@ -106,7 +116,7 @@ export function simulate(states: Body[], books: Corners[], links: Link[], grab: 
           if (!hit) continue;
           touched = true;
           const a = states[i], b = states[j];
-          const weight = i === grab?.index ? 0 : j === grab?.index ? 1 : .5;
+          const weight = pass > 0 ? .5 : i === grab?.index ? 0 : j === grab?.index ? 1 : .5;
           const speed = Math.max(0, dot(a.velocity, hit.normal) - dot(b.velocity, hit.normal));
           for (const axis of axes) {
             const push = (hit.depth + .01) * hit.normal[axis];
@@ -119,7 +129,7 @@ export function simulate(states: Body[], books: Corners[], links: Link[], grab: 
         }
         for (const axis of axes) {
           const values = books[i].map(p => p[axis]);
-          const min = axis === "x" ? bounds.left : -Infinity;
+          const min = axis === "x" ? bounds.left : bounds.top;
           const max = axis === "x" ? bounds.right : bounds.bottom;
           const shift = Math.max(0, min - Math.min(...values)) + Math.min(0, max - Math.max(...values));
           if (shift) {
