@@ -77,6 +77,18 @@
   margin: 0 auto;
   padding-top: clamp(116px, 9vw, 138px);
 }
+.webs {
+  z-index: 2;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fbe5bfc4;
+  pointer-events: none;
+}
+.webs [data-shooter] { filter: drop-shadow(1px 3px 1px #100806aa); }
 .mount:nth-child(3n+1) [data-corner="br"]::after,
 .mount:nth-child(3n+2) [data-corner="tl"]::after,
 .mount:nth-child(3n) [data-corner="br"]::after {
@@ -132,6 +144,9 @@
   transform: translateY(-6px) translateZ(54px);
   box-shadow: 2px 2px #473527, 3px 3px #e0c495, 4px 4px #453022,
     6px 6px #c09d6a, 7px 7px #120c09, 14px 27px 27px #060303e0;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .books:not([data-ready]) { visibility: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .issue { transition: transform .32s cubic-bezier(.22,.72,.22,1), box-shadow .32s; }

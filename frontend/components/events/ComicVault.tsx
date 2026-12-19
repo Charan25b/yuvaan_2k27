@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useRef } from "react";
 import type { EventItem } from "@/lib/data/festivalData";
 import { eventArt } from "@/lib/data/eventArt";
 import { EventBook, selectEventBook } from "./EventBook";
+import { WebNetwork } from "./WebNetwork";
 import styles from "./ComicVault.module.css";
 
 const poses = [
@@ -48,6 +49,7 @@ function ComicBook({ event, index }: { event: EventItem; index: number }) {
 }
 
 export function ComicVault({ events }: { events: EventItem[] }) {
+  const grid = useRef<HTMLUListElement>(null);
   return (
     <>
       <div className={styles.attic}>
@@ -62,9 +64,10 @@ export function ComicVault({ events }: { events: EventItem[] }) {
           <p>The Yuvaan Comic Vault</p>
         </div>
         <div className={styles.collection}>
-          <ul className={styles.books} aria-label="Event comics">
+          <ul ref={grid} className={styles.books} aria-label="Event comics">
             {events.map((event, index) => <ComicBook event={event} index={index} key={event.id} />)}
           </ul>
+          <WebNetwork grid={grid} count={events.length} />
         </div>
       </div>
       <EventBook events={events} />
