@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { eventArt } from "@/lib/data/eventArt";
@@ -62,7 +62,7 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
   const [coverOpen, setCoverOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current!;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
