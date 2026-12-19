@@ -887,11 +887,17 @@ a[class*="bg-[#121110]"]:hover {
   pointer-events: none;
 }
 
-.trail-cursor-active,
-.trail-cursor-active body,
-.trail-cursor-active body * {
+/* Native modal dialogs sit above the custom cursor in the browser's top layer. */
+.trail-cursor-active:not(:has(dialog:modal)),
+.trail-cursor-active:not(:has(dialog:modal)) body * {
   cursor: none !important;
 }
+
+body:has(dialog:modal) :is(.trail-cursor, .pointer-trails) {
+  visibility: hidden;
+}
+
+dialog:modal :is(button, a[href]) { cursor: pointer; }
 
 .trail-cursor {
   position: fixed;

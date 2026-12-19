@@ -15,7 +15,7 @@ export const MARKER_SETTINGS = {
 type Point = { x: number; y: number };
 type InkPoint = Point & { born: number; width: number; color: string; stroke: number; life: number };
 type Mode = "desktop" | "touch";
-const interactive = "a, button, input, select, textarea, nav, header, [contenteditable='true'], [role='dialog'], [data-no-trail]";
+const interactive = "a, button, input, select, textarea, nav, header, dialog, [contenteditable='true'], [role='dialog'], [data-no-trail]";
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
 function inkColor(distance: number) {
