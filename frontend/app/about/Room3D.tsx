@@ -157,6 +157,15 @@ function Room({target,interactive,reduced,onSelect,onReady}:Omit<Props,"onUnavai
   const {camera,size,gl}=useThree();
   const narrow=size.width/size.height<1.05;
   useEffect(()=>{if(!interactive)gl.domElement.style.cursor="";},[interactive,gl]);
+  useEffect(()=>{
+    if(!(camera instanceof THREE.PerspectiveCamera)||!size.height||!size.width)return;
+    const vertical=Math.tan(THREE.MathUtils.degToRad(28));
+    const aspect=size.width/size.height;
+    const overviewDistance=aspect<1.05?8.8:6.45;
+    const horizontal=5.6/overviewDistance/aspect;
+    camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.max(vertical,horizontal)));
+    camera.updateProjectionMatrix();
+  },[camera,size.width,size.height]);
   const focus=useRef(new THREE.Vector3(0,1.6,-1.4));
   const pos=useMemo(()=>new THREE.Vector3(),[]);
   const look=useMemo(()=>new THREE.Vector3(),[]);
@@ -189,12 +198,12 @@ function Room({target,interactive,reduced,onSelect,onReady}:Omit<Props,"onUnavai
     <directionalLight position={[-4.5,4.3,1.8]} intensity={2.05} color="#fff3dc" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-normalBias={.025}/>
     <pointLight position={[2.6,3.3,-2.0]} intensity={15} distance={7} color="#f5d4aa"/>
     <pointLight position={[0,3.1,.5]} intensity={12} distance={5} color="#fff3df"/>
-    <Box pos={[0,-.1,.3]} size={[10.0,.20,8.8]} texture={textures.wood} color="#b0a18a"/>
-    {Array.from({length:23},(_,i)=><Box key={i} pos={[-4.79+i*.435,.002,.3]} size={[.012,.004,8.8]} color="#675d4f"/>)}
-    <Box pos={[0,4.75,-.04]} size={[10.3,.12,8.2]} color="#918e80" />
+    <Box pos={[0,-.1,narrow?3:.3]} size={[10.0,.20,narrow?14.2:8.8]} texture={textures.wood} color="#b0a18a"/>
+    {Array.from({length:23},(_,i)=><Box key={i} pos={[-4.79+i*.435,.002,narrow?3:.3]} size={[.012,.004,narrow?14.2:8.8]} color="#675d4f"/>)}
+    <Box pos={[0,4.75,narrow?2.96:-.04]} size={[10.3,.12,narrow?14.2:8.2]} color="#918e80" />
     <Box pos={[0,2.3,-4.06]} size={[10.2,4.8,.17]} color="#afafa0" texture={textures.wall}/>
-    <Box pos={[-5.06,2.3,.02]} size={[.18,4.8,8.25]} color="#c1bfb0" texture={textures.wall}/>
-    <Box pos={[5.06,2.3,-.92]} size={[.18,4.8,6.35]} color="#c1bfb0" texture={textures.wall}/>
+    <Box pos={[-5.06,2.3,narrow?3:.02]} size={[.18,4.8,narrow?14.21:8.25]} color="#c1bfb0" texture={textures.wall}/>
+    <Box pos={[5.06,2.3,narrow?3:-.92]} size={[.18,4.8,narrow?14.19:6.35]} color="#c1bfb0" texture={textures.wall}/>
     <Box pos={[0,.13,-3.93]} size={[10,.24,.065]} color="#7c7769"/>
     <Box pos={[-4.92,.12,.02]} size={[.06,.24,8]} color="#7c7769"/>
     <WindowPanel/>
