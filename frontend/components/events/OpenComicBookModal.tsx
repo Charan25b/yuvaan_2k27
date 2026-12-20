@@ -28,9 +28,9 @@ function EventDetails({ event, number }: { event: EventItem; number: string }) {
   return (
     <section className={styles.page}>
       <div aria-hidden="true" className={styles.wear} />
+      <Masthead number={number} />
       <div className={styles.reader} tabIndex={0} aria-label="Event information">
         <div className={styles.mobileArt}>
-          <Masthead number={number} />
           <div className={styles.panel} />
         </div>
         <div className={styles.copy}>
@@ -78,12 +78,14 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
 
     // Measure the closed book before moving it back to the selected issue.
     const cover = coverRef.current!.getBoundingClientRect();
-    if (origin?.width && origin.height) {
+    if (cover.width && cover.height && origin?.width && origin.height) {
       dialog.style.setProperty("--dx", (origin.x + origin.width / 2 - cover.x - cover.width / 2) + "px");
       dialog.style.setProperty("--dy", (origin.y + origin.height / 2 - cover.y - cover.height / 2) + "px");
       dialog.style.setProperty("--zoom", String(Math.min(1, origin.width / cover.width, origin.height / cover.height)));
     }
     dialog.dataset.phase = "closed";
+    // Commit the starting pose before sliding the page or turning the cover.
+    dialog.getBoundingClientRect();
     const frame = requestAnimationFrame(() => {
       if (dialog.dataset.phase === "closed") dialog.dataset.phase = "open";
     });
