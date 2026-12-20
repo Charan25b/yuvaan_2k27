@@ -19,7 +19,7 @@ test('edit an imported event, observe it in a second desk and publish its new UR
     await tab.getByText('Live', {exact: true}).waitFor();
   }
   const record = (page, title) => page.getByRole('row').filter({ has: page.getByRole('cell', {name: title, exact: true}) });
-  // The preceding import test leaves ev-1 with this editorial change.
+  // The preceding import test leaves fashion-show with this editorial change.
   await record(editor, 'Edited title').getByRole('button', { name: 'Open' }).click();
   await editor.getByRole('button', { name: 'Edit details' }).click();
   const title = 'Preview Soundcheck';

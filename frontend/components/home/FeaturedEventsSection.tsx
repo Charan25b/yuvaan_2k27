@@ -1,147 +1,100 @@
-import React from "react";
-import Link from "next/link";
-import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { EVENTS_DATA } from "@/lib/data/festivalData";
+"use client";
 
-const categoryStyles: Record<
-  string,
-  {
-    bgTint: "peach" | "blush" | "cyan" | "gold" | "violet" | "mint";
-    accentStrip: "ember" | "orange" | "yellow" | "cyan" | "violet" | "gold";
-    badgeVariant: "blush" | "cyan" | "violet" | "gold" | "emerald";
-    dayTilt: string;
-  }
-> = {
-  Cultural: {
-    bgTint: "blush",
-    accentStrip: "ember",
-    badgeVariant: "blush",
-    dayTilt: "tilt-box-1",
-  },
-  Technical: {
-    bgTint: "cyan",
-    accentStrip: "cyan",
-    badgeVariant: "cyan",
-    dayTilt: "tilt-box-2",
-  },
-  "Gaming & Esports": {
-    bgTint: "violet",
-    accentStrip: "violet",
-    badgeVariant: "violet",
-    dayTilt: "tilt-box-3",
-  },
-  "Literary & Arts": {
-    bgTint: "gold",
-    accentStrip: "gold",
-    badgeVariant: "gold",
-    dayTilt: "tilt-box-4",
-  },
-  Workshops: {
-    bgTint: "mint",
-    accentStrip: "yellow",
-    badgeVariant: "emerald",
-    dayTilt: "tilt-box-1",
-  },
-};
+import { useEffect } from "react";
+import Link from "next/link";
+import { EventBook } from "@/components/events/EventBook";
+import { useScrollReveal } from "@/components/effects/useScrollReveal";
+import { Container } from "@/components/ui/Container";
+import { EVENTS_DATA } from "@/lib/data/festivalData";
+import { CrystalEventCarousel } from "./CrystalEventCarousel";
+import styles from "./CrystalEvents.module.css";
+
+function EventsHeading() {
+  return (
+    <Container className="w-full">
+      <div className={styles.heading}>
+        <h2 className={styles.splash}>
+          <svg viewBox="0 0 620 104" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <pattern id="events-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.45" />
+                <circle cx="6" cy="6" r="1.45" />
+              </pattern>
+              <path id="events-panel" d="M10 20 81 23 54 6 181 19 501 13 556 4 541 17 611 10 585 41 613 38 566 70 586 83 480 78 508 96 389 83 96 89 31 100 47 82 7 86 32 54 14 55 36 41Z" />
+            </defs>
+            <use href="#events-panel" fill="#e42222" stroke="#100b0c" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+            <use href="#events-panel" fill="url(#events-dots)" opacity=".25" />
+            <path fill="#ff4c28" d="M42 39 164 22 540 19 517 37 190 58 33 75Z" />
+            <path fill="#970c1a" d="M266 81 526 55 570 68 492 70 544 74Z" />
+            <path d="M8 70 45 43 37 55ZM549 58 592 44 581 53ZM88 79 220 75 122 83Z" />
+          </svg>
+          <span>Featured Festival Events</span>
+        </h2>
+        <Link href="/events" className={styles.allEvents}>
+          View All Events
+          <svg viewBox="0 0 32 24" aria-hidden="true">
+            <path fill="currentColor" d="M1 9H19L13 2H20L31 12 20 22H13L19 15H1Z" />
+          </svg>
+        </Link>
+      </div>
+    </Container>
+  );
+}
 
 export function FeaturedEventsSection() {
-  const featured = EVENTS_DATA.slice(0, 3);
+  const section = useScrollReveal();
+
+  useEffect(() => {
+    const events = section.current;
+    if (!events) return;
+    const header = document.querySelector("header");
+    let lastStop = -Infinity;
+
+    // A wheel burst can jump past a native touch snap in one tick.
+    const stopAtEvents = (event: WheelEvent) => {
+      if (document.querySelector("dialog[open]") || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (event.deltaY < 0) {
+        lastStop = -Infinity;
+        return;
+      }
+      if (event.timeStamp - lastStop < 160) {
+        event.preventDefault();
+        lastStop = event.timeStamp;
+        return;
+      }
+      const remaining = events.getBoundingClientRect().top - (header?.offsetHeight ?? 0);
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+      if (remaining <= 1 || event.deltaY * unit < remaining) return;
+      event.preventDefault();
+      lastStop = event.timeStamp;
+      const smooth = remaining > 100 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top: remaining, behavior: smooth ? "smooth" : "instant" });
+    };
+
+    window.addEventListener("wheel", stopAtEvents, { passive: false });
+    return () => window.removeEventListener("wheel", stopAtEvents);
+  }, [section]);
+
+  if (!EVENTS_DATA.length) return null;
 
   return (
-    <section data-home-section="events" className="py-16 sm:py-24 relative overflow-hidden">
-      <Container>
-        <div className="flex flex-col gap-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b-2 border-[var(--color-border-dark)] pb-6">
-            <SectionHeading
-              title="Featured Festival Events"
-              description="Explore highlighted tracks across various fields. Detailed rulebooks, eligibility criteria, and schedules are provided on each event page."
-              className="home-section-heading"
-            />
-            <Button href="/events" variant="gold" size="md" className="shrink-0">
-              View All {EVENTS_DATA.length}+ Events &rarr;
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featured.map((ev) => {
-              const style = categoryStyles[ev.category] || {
-                bgTint: "peach" as const,
-                accentStrip: "orange" as const,
-                badgeVariant: "blush" as const,
-                dayTilt: "tilt-box-1",
-              };
-
-              return (
-                <Card
-                  key={ev.id}
-                  variant="comic"
-                  bgTint={style.bgTint}
-                  accentStrip={style.accentStrip}
-                  className="flex flex-col justify-between"
-                >
-                  <CardHeader>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      {/* Tagline: static without hover animation */}
-                      <Badge variant={style.badgeVariant} className="text-xs">
-                        {ev.category}
-                      </Badge>
-                      {/* White small box: Day pill with default tilt & hover animation */}
-                      <div className={`comic-small-box ${style.dayTilt} text-xs font-black px-2.5 py-0.5 rounded-full bg-white border-2 border-[#121110] text-[var(--color-ember)] shadow-[2.5px_2.5px_0px_#121110] select-none`}>
-                        {ev.day}
-                      </div>
-                    </div>
-                    <CardTitle className="text-2xl leading-tight">
-                      <Link
-                        href={`/events/${ev.slug}`}
-                        className="hover:text-[var(--color-ember)] transition-colors"
-                      >
-                        {ev.title}
-                      </Link>
-                    </CardTitle>
-                    <CardDescription className="text-xs sm:text-sm mt-2 line-clamp-3 text-[var(--color-text-dark)] font-medium">
-                      {ev.shortDescription}
-                    </CardDescription>
-                  </CardHeader>
-
-                  <CardContent className="pt-2 mt-auto">
-                    <div className="rounded-xl bg-white/95 p-3.5 border-2 border-[var(--color-border-dark)] text-xs text-[var(--color-text-muted)] space-y-1.5 comic-shadow-sm">
-                      <p className="flex items-center justify-between">
-                        <span className="font-bold text-[var(--color-text-dark)]">Venue:</span>
-                        <span className="font-extrabold text-[var(--color-ember)]">{ev.venue}</span>
-                      </p>
-                      <p className="flex items-center justify-between">
-                        <span className="font-bold text-[var(--color-text-dark)]">Team Size:</span>
-                        <span className="font-semibold text-[var(--color-text-dark)]">{ev.teamSize}</span>
-                      </p>
-                      <p className="flex items-center justify-between">
-                        <span className="font-bold text-[var(--color-text-dark)]">Status:</span>
-                        <span className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wide">
-                          {ev.registrationStatus}
-                        </span>
-                      </p>
-                    </div>
-
-                    <div className="pt-4">
-                      <Button
-                        href={`/events/${ev.slug}`}
-                        variant="primary"
-                        size="sm"
-                        className="w-full justify-center text-xs font-black"
-                      >
-                        Read Event Rulebook &rarr;
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+    <>
+      <section ref={section} data-home-section="events" className={styles.section} aria-label="Featured Festival Events">
+        <div className={styles.sky} aria-hidden="true">
+          <svg className={styles.speedLines} viewBox="0 0 1400 380" preserveAspectRatio="none">
+            <g id="events-rays">
+              <path d="M0 36 527 294 0 53ZM0 94 317 225 0 102ZM138 0 529 259 163 0Z" />
+              <path fill="#ffdf75" d="M0 62 417 248 0 71ZM0 113 267 212 0 124ZM343 0 598 269 362 0Z" />
+            </g>
+            <use href="#events-rays" transform="translate(1400 0) scale(-1 1)" />
+          </svg>
         </div>
-      </Container>
-    </section>
+        <EventsHeading />
+        <div className={styles.reveal}>
+          <CrystalEventCarousel events={EVENTS_DATA} />
+        </div>
+      </section>
+      <EventBook events={EVENTS_DATA} />
+    </>
   );
 }

@@ -1,0 +1,22 @@
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(105deg, #ff4935 0 46%, #ffd43b 46% 64%, #47cff5 64%);
+  transform-origin: left;
+  scale: clamp(0, calc(2 - 2 * var(--scroll-offset, 0)), 1) 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .columns > :nth-child(2) { --stagger: .06; }
+  .columns > :nth-child(3) { --stagger: .12; }
+  .columns > :nth-child(4) { --stagger: .18; }
+  .columns > *, .credits {
+    --hidden: max(var(--scroll-offset, 0), calc(-1 * var(--scroll-offset, 0)));
+  }
+  .columns > :not(:has(:focus-visible)) > *, .credits:not(:has(:focus-visible)) > * {
+    translate: 0 calc(22px * var(--scroll-offset, 0));
+    opacity: calc(1 - var(--hidden) * (1 + var(--stagger, 0)));
+  }
+}

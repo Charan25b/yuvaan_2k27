@@ -30,9 +30,10 @@ export async function snapshot() {
   const files = {
     [shared]: {
       EVENTS_DATA: events.map(e => ({
-        id: e.id, slug: e.slug, title: e.title, category: e.category.name, day: 'Day ' + e.festivalDay,
-        time: e.timeLabel, venue: e.venue ?? '', shortDescription: e.shortDescription ?? e.description,
-        description: e.description, rules: e.rules, teamSize: e.teamSize ?? '', registrationStatus: e.registrationLabel,
+        id: e.id, slug: e.slug, title: e.title, category: e.category.name,
+        day: e.festivalDay == null ? undefined : 'Day ' + e.festivalDay,
+        time: e.timeLabel ?? undefined, venue: e.venue ?? undefined, shortDescription: e.shortDescription ?? e.description,
+        rules: e.rules, teamSize: e.teamSize ?? undefined, registrationStatus: e.registrationLabel ?? undefined,
       })),
       SCHEDULE_DATA: slotsFor('home'),
       FACTIONS_DATA: factions.map(f => ({ name: f.name, element: f.element ?? '', accentBorder: f.color,

@@ -4,12 +4,6 @@ import ts from 'typescript';
 import { literal } from '../read-fixture.mjs';
 
 export async function renderFixtures(dir, files) {
-  // Desktop creates two chains even when fewer than six events are published.
-  const layout = join(dir, 'components/events/layoutGenerator.ts');
-  const source = await readFile(layout, 'utf8');
-  const tail = '...chains.map((c) => c.cards[c.cards.length - 1].restY + cardH / 2 + 350)';
-  if (source.split(tail).length !== 2) throw new Error('Review event canvas height calculation');
-  await writeFile(layout, source.replace(tail, 'cardH, ...chains.flatMap(c => c.cards.slice(-1).map(card => card.restY + cardH / 2 + 350))'));
   for (const [file, values] of Object.entries(files)) {
     const path = join(dir, file);
     let text = await readFile(path, 'utf8');

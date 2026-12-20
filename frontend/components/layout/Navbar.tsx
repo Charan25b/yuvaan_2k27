@@ -9,7 +9,7 @@ import styles from "./Navbar.module.css";
 const navItems = [
   ["Events", "/events"], ["Schedule", "/schedule"],
   ["Merchandise", "/merchandise"], ["Sponsors", "/sponsors"],
-  ["Team", "/team"], ["Gallery", "/gallery"], ["Contact", "/contact"],
+  ["Team", "/team"], ["Gallery", "/gallery"], ["Contact", "/contact"], ["About", "/about"],
 ] as const;
 
 export function Navbar() {
@@ -87,7 +87,7 @@ export function Navbar() {
       <div id="mobile-navigation" className={styles.drawer} hidden={!menuOpen}>
         <nav aria-label="Mobile navigation">{links}</nav>
         <a href="/game-world" className={styles.gameButton} onClick={close}>{gameEntryContent}</a>
-        <p className={styles.caption}>FEBRUARY 2027 · IIIT GUWAHATI</p>
+        <p className={styles.caption}>20–21 MARCH 2027 · IIIT GUWAHATI</p>
       </div>
     </header>
   );

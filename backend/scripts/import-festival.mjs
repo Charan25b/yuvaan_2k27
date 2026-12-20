@@ -33,18 +33,12 @@ function interval(day, label) {
   return { startTime: new Date(base + start * 60000), endTime: new Date(base + end * 60000) };
 }
 
-// Link by reviewed fixture identities. Standalone ceremonies and ambiguous slots
-// keep a null eventId. Each view retains its own time, venue and ordering.
-const homeLinks = {
-  'sch-2': 'ev-2', 'sch-3': 'ev-6', 'sch-4': 'ev-4', 'sch-6': 'ev-2',
-  'sch-7': 'ev-3', 'sch-8': 'ev-8', 'sch-9': 'ev-1', 'sch-10': 'ev-7', 'sch-11': 'ev-5',
-};
-const raceLinks = { 3: 'ev-8', 4: 'ev-1', 6: 'ev-8' };
-
-function programmeSlot(view, item, day, sortOrder, eventId) {
+// The schedule still describes a different lineup. Keep its entries independent
+// until an editor explicitly associates them with the current events.
+function programmeSlot(view, item, day, sortOrder) {
   const { title, category, venue, description, time } = item;
   return { id: view + '-' + item.id, view, title, category, venue, description,
-    timeLabel: time, day, sortOrder, eventId: eventId ?? null };
+    timeLabel: time, day, sortOrder, eventId: null };
 }
 
 function festivalRows() {
@@ -57,15 +51,24 @@ function festivalRows() {
     eventCategory: categories.map(name => ({ id: 'category-' + slug(name), name, slug: slug(name) })),
     event: events.map((item, sortOrder) => {
       const { id, slug: eventSlug, title, shortDescription, description, venue, rules, teamSize } = item;
-      const festivalDay = Number(item.day.replace(/^Day /, ''));
-      return { id, slug: eventSlug, title, shortDescription, description, venue, rules, teamSize,
+      if ((item.day == null) !== (item.time == null)) {
+        throw new Error('Expected both a day and a time or neither for ' + eventSlug);
+      }
+      const festivalDay = item.day == null ? null : Number(item.day.replace(/^Day /, ''));
+      // Drafts require non-null bounds. Use the festival window until a slot
+      // is assigned, leaving the public day and time labels unset.
+      const bounds = festivalDay === null
+        ? { startTime: new Date(midnight), endTime: new Date(midnight + 2 * dayMs) }
+        : interval(festivalDay, item.time);
+      return { id, slug: eventSlug, title, shortDescription, description: description ?? shortDescription,
+        venue, rules, teamSize,
         festivalDay, sortOrder, registrationLabel: item.registrationStatus, timeLabel: item.time,
-        categoryId: 'category-' + slug(item.category), ...interval(festivalDay, item.time) };
+        categoryId: 'category-' + slug(item.category), ...bounds };
     }),
     programmeSlot: [
-      ...shared('SCHEDULE_DATA').map((item, i) => programmeSlot('home', item, item.day, i, homeLinks[item.id])),
+      ...shared('SCHEDULE_DATA').map((item, i) => programmeSlot('home', item, item.day, i)),
       ...Object.entries(race).flatMap(([day, items]) => items.map((item, i) =>
-        programmeSlot('race', item, Number(day), i, raceLinks[item.id]))),
+        programmeSlot('race', item, Number(day), i))),
     ],
     faction: shared('FACTIONS_DATA').map((item, sortOrder) => ({
       id: slug(item.name), slug: slug(item.name), name: item.name, description: item.lore,

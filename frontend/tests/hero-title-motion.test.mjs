@@ -8,7 +8,13 @@ function mount({ enabled = true, mobile = false } = {}) {
   const frames = new Map(), listeners = new Map(), values = new Map();
   let effect, cleanup, next = 0, time = 100;
   const window = { scrollY: 0, addEventListener: (key, fn) => listeners.set(key, fn), removeEventListener: key => listeners.delete(key) };
-  const hero = { offsetHeight: 800, dataset: {}, style: { setProperty: (k, v) => values.set(k, v), removeProperty: k => values.delete(k) }, getBoundingClientRect: () => ({ top: 96 - window.scrollY }) };
+  const stage = { clientHeight: 800 };
+  const hero = {
+    firstElementChild: stage, clientHeight: mobile ? 800 : 1600,
+    dataset: {},
+    style: { setProperty: (k, v) => values.set(k, v), removeProperty: k => values.delete(k) },
+    getBoundingClientRect: () => ({ top: 96 - window.scrollY }),
+  };
   const document = { hidden: false, querySelector: () => ({ offsetHeight: 96 }), addEventListener: window.addEventListener, removeEventListener: window.removeEventListener };
   const exports = {};
   const source = readFileSync(new URL('../components/home/HeroSection.tsx', import.meta.url), 'utf8');
@@ -82,12 +88,16 @@ test('a scroll jump eases over multiple frames and reverses without overshoot', 
   app.dispose();
 });
 
-test('mobile rail reveal clamps at both ends and the hero has no pause button', () => {
+test('mobile exits and re-enters without a pinned reveal or pause button', () => {
   const app = mount({ mobile: true });
-  app.scroll(1200);
-  assert.equal(app.values.get('--reveal'), '1');
+  app.scroll(270);
+  assert.equal(app.hero.dataset.exited, undefined);
+  app.scroll(290);
+  assert.equal(app.hero.dataset.exited, 'true');
+  assert.equal(app.values.has('--reveal'), false);
   app.scroll(-100);
-  assert.equal(app.values.get('--reveal'), '0');
+  assert.equal(app.hero.dataset.exited, undefined);
+  assert.equal(app.values.has('--reveal'), false);
   const nodes = [];
   const visit = node => { if (!node || typeof node !== 'object') return; nodes.push(node.type); const children = node.props?.children; (Array.isArray(children) ? children : [children]).forEach(visit); };
   visit(app.tree); assert.equal(nodes.includes('button'), false);
