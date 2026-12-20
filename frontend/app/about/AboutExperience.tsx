@@ -95,7 +95,6 @@ export default function AboutExperience() {
       {fallback&&phase==="room"&&collection.map(item=><button key={item.id} className={styles.hotspot} style={{left:`${item.fallback[0]}%`,top:`${item.fallback[1]}%`}} onClick={()=>navigate(item)} aria-label={`Open ${item.title}`}><span className={styles.hotspotDot}/><span className={styles.hotspotTip}>{item.title}</span></button>)}
       {!ready&&!fallback&&<div className={styles.loading}>Preparing the studio…</div>}
     </div>
-    {phase==="room"&&<><div className={styles.roomTitle}><span className={styles.smallCaps}>ABOUT YUVAAN / IIIT GUWAHATI</span><h1>The sound room.</h1><p>Every record tells a story. Explore the collection.</p></div><div className={styles.roomInstruction}><span className={styles.hintDot}/> Select an illuminated object to enter its world.</div></>}
     {phase==="approach"&&album&&<div className={styles.approachLabel}><strong>{album.title}</strong><span>{album.artist}</span></div>}
     {phase==="world"&&album&&<div ref={worldRef} className={styles.worldLayer} tabIndex={-1}><Worlds key={album.id} album={album}/></div>}
     {(phase==="approach"||phase==="return")&&<div className={`${styles.curtain} ${phase==="return"?styles.curtainReturn:""}`} aria-hidden="true"/>}

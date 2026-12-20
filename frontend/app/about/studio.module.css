@@ -16,13 +16,8 @@
 .roomLayer > div:has(canvas) {position:absolute!important;inset:0;}
 .roomFallback { background:#33352d url("/about/studio-preview.webp") center center/cover no-repeat; }
 .roomLayer::after { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#10120fb0 0%,transparent 23%,transparent 78%,#10120f9e 100%); }
-.roomTitle { position:absolute;z-index:3;top:clamp(25px,4vh,44px);left:clamp(25px,4vw,65px);pointer-events:none;text-shadow:0 2px 15px #111; }
 .smallCaps { display:block;font-size:11px;letter-spacing:.18em;font-weight:700;text-transform:uppercase; }
-.roomTitle .smallCaps {color:#d0c6b0;}
-.roomTitle h1 { margin:8px 0;font-family:var(--font-barlow),Arial,sans-serif;font-size:clamp(2.8rem,5.0vw,5rem);font-weight:700;letter-spacing:-.055em;line-height:1.02;color:#f7f0e4; }
-.roomTitle p { font-size:clamp(.92rem,1.2vw,1.1rem);margin:0;color:#e5ddcc; }
-.roomInstruction { position:absolute;bottom:90px;left:50%;transform:translateX(-50%);z-index:2;background:#121411d6;border:1px solid #d6b97837;padding:9px 14px;border-radius:30px;font-size:13px;color:#f4e6c9;display:flex;align-items:center;gap:9px;white-space:nowrap; }
-.hintDot,.hotspotDot { width:9px;height:9px;border-radius:50%;background:#f0d9a4;box-shadow:0 0 12px #f3d39c;animation:breathe 2.8s ease-in-out infinite; }
+.hotspotDot { width:9px;height:9px;border-radius:50%;background:#f0d9a4;box-shadow:0 0 12px #f3d39c;animation:breathe 2.8s ease-in-out infinite; }
 @keyframes breathe { 50%{box-shadow:0 0 20px 4px #f3d39c60;opacity:.7;} }
 .objectTooltip {display:grid;gap:2px;white-space:nowrap;padding:8px 12px;background:#151713ed;color:#f7ebd5;border:1px solid #b7a27e;border-radius:5px;text-align:center;box-shadow:0 8px 25px #0006;transform:translateY(-20%);}
 .objectTooltip strong {font-size:14px;}.objectTooltip span{font-size:10px;color:#dbccaf;}
@@ -121,8 +116,8 @@
 
 @media(max-width:1099px){.studio{height:calc(100dvh - 80px)}}
 @media(max-width:700px){
-  .studio{min-height:480px;}.roomTitle{top:24px;left:18px;max-width:90%;}.roomTitle h1{font-size:2.6rem;}.roomTitle p{font-size:.95rem;}
-  .roomInstruction{bottom:84px;font-size:11px;padding:7px 10px;max-width:94%;white-space:normal;}.roomFallback{background-position:center center;}.hotspot{width:25px;height:25px;}
+  .studio{min-height:480px;}
+  .roomFallback{background-position:center center;}.hotspot{width:25px;height:25px;}
   .collectionControls{bottom:12px;left:10px;}.collectionButton{padding:12px;gap:7px;}.discIcon{width:17px;height:17px;}.collectionCount{padding-left:6px;}
   .player{bottom:12px;right:10px;gap:8px;padding:8px;}.playButton{width:30px;height:30px;}.trackInfo{min-width:83px;max-width:115px;}.trackInfo strong{font-size:12px;}.trackInfo span{font-size:8px;}.volume input{width:40px;}
   .backButton{top:12px;left:12px;padding:9px 12px;}.prismSvg{height:calc(100% - 110px);margin-top:-15px;}.prismHint{bottom:70px;max-width:92%;left:16px;}.prismHint p{font-size:11px;}
