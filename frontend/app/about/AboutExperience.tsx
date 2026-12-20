@@ -105,7 +105,7 @@ export default function AboutExperience() {
       <button ref={collectionButton} className={styles.collectionButton} onClick={()=>setCollectionOpen(!collectionOpen)} aria-expanded={collectionOpen} aria-controls="studio-collection"><span className={styles.discIcon}/> <span>Collection</span> <span className={styles.collectionCount}>{visited.length}/{collection.length}</span></button>
       {collectionOpen&&<div className={styles.collectionDrawer} id="studio-collection" aria-label="Studio collection">
         <div className={styles.collectionHeader}><strong>Choose a record</strong><button aria-label="Close collection" onClick={()=>{setCollectionOpen(false);collectionButton.current?.focus();}}>×</button></div>
-        {collection.map(item=><button key={item.id} className={styles.collectionItem} onClick={()=>navigate(item)}><span className={styles.albumSwatch} style={{background:item.color}}/><span><strong>{item.title}</strong><small>{item.artist} · {item.chapter}</small></span><span className={styles.visited}>{visited.includes(item.id)?"✓":"↗"}</span></button>)}
+        {collection.map(item=><button key={item.id} className={styles.collectionItem} onClick={()=>navigate(item)}><span className={styles.albumSwatch} style={{backgroundColor:item.color,backgroundImage:item.artwork?`url(${item.artwork})`:undefined}}/><span><strong>{item.title}</strong><small>{item.artist} · {item.chapter}</small></span><span className={styles.visited}>{visited.includes(item.id)?"✓":"↗"}</span></button>)}
       </div>}
     </div>}
 

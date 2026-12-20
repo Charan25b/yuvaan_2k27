@@ -40,7 +40,7 @@
 .collectionHeader button{font-size:25px;line-height:1;color:#ddd1ba;}
 .collectionItem{width:100%;display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:9px;padding:9px 5px;text-align:left;border-top:1px solid #ffffff18;}
 .collectionItem:hover,.collectionItem:focus-visible{background:#79735e36;}
-.albumSwatch{width:30px;height:30px;display:block;box-shadow:inset 0 0 0 3px #0002;}
+.albumSwatch{width:30px;height:30px;display:block;background-size:cover;background-position:center;box-shadow:inset 0 0 0 3px #0002;}
 .collectionItem strong,.collectionItem small{display:block;}.collectionItem strong{font-size:14px;}.collectionItem small{font-size:11px;color:#b6b0a3;}.visited{color:#d2b785;font-size:14px;}
 .player{z-index:35;position:absolute;right:clamp(14px,3vw,42px);bottom:20px;display:flex;gap:12px;align-items:center;padding:10px 13px;color:#f4e9d5;background:#171a17f2;border:1px solid #e1d4b450;border-radius:6px;box-shadow:0 6px 30px #0007;}
 .playButton{width:37px;height:37px;border-radius:50%;background:#dcccaa;display:grid;place-items:center;flex-shrink:0;}.playButton:hover{background:#f7e6bf;}

@@ -38,7 +38,20 @@ function Cover({ album, width, height, flat = false }: {album:Album;width:number
     c.fillText(line,22,y,w-44);
     c.font="12px Arial"; c.fillStyle=album.color;c.fillText("YUVAAN / LISTENING COPY",22,h-13,w-44);
   }),[album]);
-  useEffect(()=>{if(album.artwork){new THREE.TextureLoader().load(album.artwork,image=>{const canvas=texture.image;canvas.getContext("2d")?.drawImage(image.image,0,0,canvas.width,canvas.height);texture.needsUpdate=true;image.dispose();});}return ()=>texture.dispose();},[album.artwork,texture]);
+  useEffect(()=>{
+    let active=true;
+    if(album.artwork){
+      new THREE.TextureLoader().load(album.artwork,image=>{
+        if(active){
+          const canvas=texture.image;
+          canvas.getContext("2d")?.drawImage(image.image,0,0,canvas.width,canvas.height);
+          texture.needsUpdate=true;
+        }
+        image.dispose();
+      });
+    }
+    return ()=>{active=false;texture.dispose();};
+  },[album.artwork,texture]);
   return <mesh position={flat?[0,.022,0]:[0,0,.052]} rotation={flat?[-Math.PI/2,0,0]:[0,0,0]}><planeGeometry args={[width,height]}/><meshStandardMaterial map={texture} roughness={.72} emissive="#ffffff" emissiveMap={texture} emissiveIntensity={.12}/></mesh>;
 }
 
@@ -49,6 +62,8 @@ function PortalObject({album,onSelect,interactive,selected}: {album:Album;onSele
   const group=useRef<THREE.Group>(null);
   const isRecord=album.format==="record", isNotebook=album.format==="notebook", isTicket=album.format==="ticket", isCassette=album.format==="cassette";
   const size:Point=isRecord?[.76,.76,.058]:isTicket?[.48,.32,.036]:isNotebook?[.58,.46,.065]:isCassette?[.51,.34,.065]:[.48,.48,.06];
+  const coverHeight=size[1]*(isCassette?.56:.94);
+  const coverWidth=album.artwork?Math.min(size[0]*.94,coverHeight):size[0]*.94;
   const rotation:Point=isRecord?[-.12,0,album.id==="pink-floyd"?.12:-.07]:[-.96,0,(collection.indexOf(album)%3-1)*.12];
   useFrame(({clock},dt)=>{
     const t=clock.elapsedTime;
@@ -62,7 +77,7 @@ function PortalObject({album,onSelect,interactive,selected}: {album:Album;onSele
     <group ref={group}>
       <mesh castShadow receiveShadow><boxGeometry args={[size[0]+.025,size[1]+.025,size[2]]}/><meshStandardMaterial color="#c7ba9d" emissive="#f5dfad" emissiveIntensity={.45} roughness={.7} ref={edge}/></mesh>
       <Box pos={[0,0,.014]} size={size} color={isCassette?"#353733":"#44413c"}/>
-      <group position={isCassette?[0,.064,0]:[0,0,0]}><Cover album={album} width={size[0]*.94} height={size[1]*(isCassette?.56:.94)}/></group>
+      <group position={isCassette?[0,.064,0]:[0,0,0]}><Cover album={album} width={coverWidth} height={coverHeight}/></group>
       {isCassette&&<group position={[0,-.081,.058]}><Box size={[.31,.087,.008]} color="#222321"/>{[-.10,.10].map(x=><group key={x}><Cylinder pos={[x,0,.012]} radius={.032} height={.012} color="#c9c3b1" rotation={[Math.PI/2,0,0]}/><Cylinder pos={[x,0,.019]} radius={.013} height={.006} color="#272a25" rotation={[Math.PI/2,0,0]}/></group>)}</group>}
       {isRecord&&<group position={[.21,.015,-.044]}><Cylinder radius={.36} height={.016} rotation={[Math.PI/2,0,0]} color="#161717"/><Cylinder pos={[0,0,.012]} radius={.12} height={.007} rotation={[Math.PI/2,0,0]} color={album.color}/></group>}
       <mesh position={[0,0,.055]} visible={false}><boxGeometry args={[size[0]+.12,size[1]+.13,.12]}/><meshBasicMaterial/></mesh>
