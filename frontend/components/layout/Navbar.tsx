@@ -14,6 +14,10 @@ const navItems = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const activeHref = navItems.find(([, href]) =>
+    pathname === href || pathname.startsWith(`${href}/`)
+  )?.[1];
+  const theme = activeHref?.slice(1) ?? "home";
   const [openPath, setOpenPath] = useState<string | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -45,7 +49,7 @@ export function Navbar() {
 
   const links = navItems.map(([label, href]) => (
     <Link key={href} href={href} onClick={close}
-      aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}>
+      aria-current={activeHref === href ? "page" : undefined}>
       {label}<span className={styles.linkArrow} aria-hidden="true">↗</span>
     </Link>
   ));
@@ -60,12 +64,12 @@ export function Navbar() {
   );
 
   return (
-    <header ref={header} className={styles.header}
+    <header ref={header} className={styles.header} data-theme={theme}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) close();
       }}>
       <div className={styles.bar}>
-        <Link href="/" onClick={close} className={styles.brand} aria-label="YUVAAN 2027 — IIIT Guwahati home">
+        <Link href="/" onClick={close} className={styles.brand} aria-current={pathname === "/" ? "page" : undefined} aria-label="YUVAAN 2027 — IIIT Guwahati home">
           <span className={styles.homeLogo}>
             <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" />
           </span>
