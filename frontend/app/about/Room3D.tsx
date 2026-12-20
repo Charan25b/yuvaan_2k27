@@ -10,7 +10,7 @@ import styles from "./studio.module.css";
 
 type Props = { paused: boolean; target: Album | null; interactive: boolean; reduced: boolean; onSelect: (album: Album) => void; onReady: () => void; onUnavailable: () => void };
 
-function Cover({ album, width, height, flat = false }: {album:Album;width:number;height:number;flat?:boolean}) {
+function Cover({ album, width, height, depth = .052 }: {album:Album;width:number;height:number;depth?:number}) {
   const texture = useMemo(()=>makeTexture((c,w,h)=>{
     c.fillStyle=album.world==="night"?"#252033":album.world==="prism"?"#181c20":album.world==="currents"?"#4e4858":album.world==="rock"?"#4b4237":album.world==="roots"?"#7a4b33":"#434844";
     c.fillRect(0,0,w,h);
@@ -52,7 +52,11 @@ function Cover({ album, width, height, flat = false }: {album:Album;width:number
     }
     return ()=>{active=false;texture.dispose();};
   },[album.artwork,texture]);
-  return <mesh position={flat?[0,.022,0]:[0,0,.052]} rotation={flat?[-Math.PI/2,0,0]:[0,0,0]}><planeGeometry args={[width,height]}/><meshStandardMaterial map={texture} roughness={.72} emissive="#ffffff" emissiveMap={texture} emissiveIntensity={.12}/></mesh>;
+  const glossy=album.format==="cassette";
+  return <mesh position={[0,0,depth]}>
+    <planeGeometry args={[width,height]}/>
+    <meshPhysicalMaterial map={texture} roughness={glossy?.28:.65} clearcoat={glossy?.85:0} clearcoatRoughness={.18} emissive="#ffffff" emissiveMap={texture} emissiveIntensity={album.format==="record"?.04:.12}/>
+  </mesh>;
 }
 
 function PortalObject({album,onSelect,interactive,selected}: {album:Album;onSelect:(album:Album)=>void;interactive:boolean;selected:boolean}) {
@@ -61,25 +65,48 @@ function PortalObject({album,onSelect,interactive,selected}: {album:Album;onSele
   const edge=useRef<THREE.MeshStandardMaterial>(null);
   const group=useRef<THREE.Group>(null);
   const isRecord=album.format==="record", isNotebook=album.format==="notebook", isTicket=album.format==="ticket", isCassette=album.format==="cassette";
-  const size:Point=isRecord?[.76,.76,.058]:isTicket?[.48,.32,.036]:isNotebook?[.58,.46,.065]:isCassette?[.51,.34,.065]:[.48,.48,.06];
-  const coverHeight=size[1]*(isCassette?.56:.94);
-  const coverWidth=album.artwork?Math.min(size[0]*.94,coverHeight):size[0]*.94;
-  const rotation:Point=isRecord?[-.12,0,album.id==="pink-floyd"?.12:-.07]:[-.96,0,(collection.indexOf(album)%3-1)*.12];
+  const size:Point=isRecord?[.76,.76,.026]:isTicket?[.48,.32,.036]:isNotebook?[.58,.46,.065]:isCassette?[.51,.34,.065]:[.48,.48,.06];
+  const scale=isRecord||isCassette?1.8:1;
+  const coverHeight=size[1]*(isRecord?1:isCassette?.56:.94);
+  const coverWidth=isRecord?size[0]:album.artwork?Math.min(size[0]*.94,coverHeight):size[0]*.94;
+  const rotation:Point=album.rotation??[-.96,0,(collection.indexOf(album)%3-1)*.12];
   useFrame(({clock},dt)=>{
     const t=clock.elapsedTime;
     if(edge.current) edge.current.emissiveIntensity=THREE.MathUtils.damp(edge.current.emissiveIntensity,hover?1.5:.36+.14*Math.sin(t*2+collection.indexOf(album)),6,dt);
     if(group.current) {group.current.position.y=THREE.MathUtils.damp(group.current.position.y,selected?.17:hover?.06:0,7,dt);group.current.position.z=THREE.MathUtils.damp(group.current.position.z,selected?.20:0,5,dt);}
   });
   const handle=(event:ThreeEvent<MouseEvent>)=>{event.stopPropagation();if(interactive)onSelect(album);};
-  return <group position={album.position} rotation={rotation} onClick={handle}
+  return <group position={album.position} rotation={rotation} scale={scale} onClick={handle}
     onPointerOver={e=>{e.stopPropagation();if(interactive){setHover(true);canvas.style.cursor="pointer";}}}
     onPointerOut={()=>{setHover(false);canvas.style.cursor="";}}>
     <group ref={group}>
-      <mesh castShadow receiveShadow><boxGeometry args={[size[0]+.025,size[1]+.025,size[2]]}/><meshStandardMaterial color="#c7ba9d" emissive="#f5dfad" emissiveIntensity={.45} roughness={.7} ref={edge}/></mesh>
-      <Box pos={[0,0,.014]} size={size} color={isCassette?"#353733":"#44413c"}/>
-      <group position={isCassette?[0,.064,0]:[0,0,0]}><Cover album={album} width={coverWidth} height={coverHeight}/></group>
-      {isCassette&&<group position={[0,-.081,.058]}><Box size={[.31,.087,.008]} color="#222321"/>{[-.10,.10].map(x=><group key={x}><Cylinder pos={[x,0,.012]} radius={.032} height={.012} color="#c9c3b1" rotation={[Math.PI/2,0,0]}/><Cylinder pos={[x,0,.019]} radius={.013} height={.006} color="#272a25" rotation={[Math.PI/2,0,0]}/></group>)}</group>}
-      {isRecord&&<group position={[.21,.015,-.044]}><Cylinder radius={.36} height={.016} rotation={[Math.PI/2,0,0]} color="#161717"/><Cylinder pos={[0,0,.012]} radius={.12} height={.007} rotation={[Math.PI/2,0,0]} color={album.color}/></group>}
+      {!isRecord&&<mesh castShadow receiveShadow>
+        <boxGeometry args={[size[0]+.025,size[1]+.025,size[2]]}/>
+        <meshStandardMaterial color={isCassette?"#b3ada0":"#c7ba9d"} emissive="#f5dfad" emissiveIntensity={.45} roughness={isCassette?.23:.7} metalness={isCassette?.45:0} ref={edge}/>
+      </mesh>}
+      {isCassette?<mesh position={[0,0,.014]} castShadow receiveShadow>
+        <boxGeometry args={size}/>
+        <meshPhysicalMaterial color="#353733" roughness={.19} metalness={.24} clearcoat={1} clearcoatRoughness={.1}/>
+      </mesh>:<Box pos={[0,0,.014]} size={size} color={isRecord?"#34322e":"#44413c"} roughness={.75}/>}
+      <group position={isCassette?[0,.064,0]:[0,0,0]}><Cover album={album} width={coverWidth} height={coverHeight} depth={isRecord?.028:.052}/></group>
+      {isCassette&&<>
+        <Box pos={[0,.151,.053]} size={[.46,.013,.012]} color="#c1b9a8" metal={.75} roughness={.2}/>
+        <Box pos={[0,-.15,.053]} size={[.46,.013,.012]} color="#8c8980" metal={.75} roughness={.23}/>
+        <group position={[0,-.081,.058]}>
+          <Box size={[.35,.092,.008]} color="#202421" roughness={.16}/>
+          {[-.10,.10].map(x=><group key={x}><Cylinder pos={[x,0,.012]} radius={.034} height={.012} color="#c9c3b1" metal={.7} rotation={[Math.PI/2,0,0]}/><Cylinder pos={[x,0,.019]} radius={.016} height={.006} color="#272a25" rotation={[Math.PI/2,0,0]}/></group>)}
+        </group>
+        {[-.217,.217].flatMap(x=>[-.12,.12].map(y=><Cylinder key={`${x}-${y}`} pos={[x,y,.057]} radius={.012} height={.008} color="#b5b8b2" metal={.85} rotation={[Math.PI/2,0,0]}/>))}
+      </>}
+      {isRecord&&<group position={[album.position[0]<0?.26:-.26,0,-.022]}>
+        <mesh rotation={[Math.PI/2,0,0]} castShadow receiveShadow>
+          <cylinderGeometry args={[.365,.365,.012,80]}/>
+          <meshStandardMaterial color="#171819" roughness={.24}/>
+        </mesh>
+        {Array.from({length:12},(_,i)=><mesh key={i} position={[0,0,.007]}><ringGeometry args={[.14+i*.018,.1415+i*.018,80]}/><meshStandardMaterial color="#353535" roughness={.28} metalness={.2}/></mesh>)}
+        <Cylinder pos={[0,0,.008]} radius={.11} height={.006} rotation={[Math.PI/2,0,0]} color={album.color}/>
+        <Cylinder pos={[0,0,.012]} radius={.012} height={.003} rotation={[Math.PI/2,0,0]} color="#0e0f0f"/>
+      </group>}
       <mesh position={[0,0,.055]} visible={false}><boxGeometry args={[size[0]+.12,size[1]+.13,.12]}/><meshBasicMaterial/></mesh>
       {hover&&interactive&&<Html center position={[0,size[1]/2+.18,.15]} distanceFactor={5} zIndexRange={[15,0]} style={{pointerEvents:"none"}}><div className={styles.objectTooltip}><strong>{album.title}</strong><span>{album.artist} · {album.chapter}</span></div></Html>}
     </group>
@@ -128,6 +155,7 @@ function WindowPanel() {
 function Room({target,interactive,reduced,onSelect,onReady}:Omit<Props,"onUnavailable">) {
   const textures=useTextures();
   const {camera,size,gl}=useThree();
+  const narrow=size.width/size.height<1.05;
   useEffect(()=>{if(!interactive)gl.domElement.style.cursor="";},[interactive,gl]);
   const focus=useRef(new THREE.Vector3(0,1.6,-1.4));
   const pos=useMemo(()=>new THREE.Vector3(),[]);
@@ -136,9 +164,14 @@ function Room({target,interactive,reduced,onSelect,onReady}:Omit<Props,"onUnavai
   const selected=target?.position;
   useFrame(({pointer},dt)=>{
     if(!ready.current){ready.current=true;onReady();}
-    const narrow=size.width/size.height<1.05;
     if(selected){
-      pos.set(selected[0]*.83,selected[1]+.72,selected[2]+2.10);
+      if(target?.rotation){
+        const [pitch,yaw]=target.rotation;
+        const distance=target.format==="record"?2.8:2.1;
+        pos.set(selected[0]+Math.sin(yaw)*distance,selected[1]+Math.max(.4,-Math.sin(pitch)*Math.cos(yaw)*distance),selected[2]+Math.cos(pitch)*Math.cos(yaw)*distance);
+      }else{
+        pos.set(selected[0]*.83,selected[1]+.72,selected[2]+2.10);
+      }
       look.set(...selected);
     } else {
       pos.set(reduced?0:pointer.x*.24,2.63+(reduced?0:pointer.y*.11),narrow?8.8:6.45);
@@ -155,6 +188,7 @@ function Room({target,interactive,reduced,onSelect,onReady}:Omit<Props,"onUnavai
     <hemisphereLight args={["#dce5e6","#665342",1.35]}/>
     <directionalLight position={[-4.5,4.3,1.8]} intensity={2.05} color="#fff3dc" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-normalBias={.025}/>
     <pointLight position={[2.6,3.3,-2.0]} intensity={15} distance={7} color="#f5d4aa"/>
+    <pointLight position={[0,3.1,.5]} intensity={12} distance={5} color="#fff3df"/>
     <Box pos={[0,-.1,.3]} size={[10.0,.20,8.8]} texture={textures.wood} color="#b0a18a"/>
     {Array.from({length:23},(_,i)=><Box key={i} pos={[-4.79+i*.435,.002,.3]} size={[.012,.004,8.8]} color="#675d4f"/>)}
     <Box pos={[0,4.75,-.04]} size={[10.3,.12,8.2]} color="#918e80" />
@@ -175,6 +209,18 @@ function Room({target,interactive,reduced,onSelect,onReady}:Omit<Props,"onUnavai
     <Box pos={[2.08,1.62,-2.68]} size={[.84,.087,.59]} color="#626664" metal={.3}/><Box pos={[2.07,1.674,-2.68]} size={[.76,.018,.50]} color="#424642"/>
     <Keyboard pos={[3.35,1.68,-2.64]} width={1.0}/>
     <ShelfRecords pos={[-2.55,1.57,-2.65]} count={9}/>
+    {collection.filter(album=>album.format==="record").map(album=>{
+      const [x,y,z]=album.position;
+      const side=Math.sign(x);
+      return <group key={album.id}>
+        <Box pos={[side*4.48,y-.73,z-.15]} size={[.98,.09,1.7]} color="#92734f" texture={textures.wood}/>
+        <Box pos={[side*4.92,y-.86,z-.15]} size={[.1,.25,1.42]} color="#69553e" texture={textures.wood}/>
+      </group>;
+    })}
+    {collection.filter(album=>album.format==="cassette"&&album.position[0]<-4).map(album=><Box key={album.id} pos={[-4.90,album.position[1],album.position[2]]} size={[.12,.36,.42]} color="#49443b" texture={textures.wood}/>)}
+    {collection.filter(album=>album.format==="cassette"&&album.position[1]<1).map(album=><Box key={album.id} pos={[album.position[0],.08,album.position[2]-.18]} size={[.67,.16,.28]} color="#403a32" texture={textures.wood} rotation={[0,album.rotation?.[1]??0,0]}/>)}
+    <Box pos={[0,1.602,-1.92]} size={[1.05,.055,.48]} color="#49423a" texture={textures.wood} roughness={.52}/>
+    <Box pos={[0,1.634,-1.72]} size={[1.05,.035,.065]} color="#7c6950" texture={textures.wood}/>
     {collection.map(album=><PortalObject key={album.id} album={album} interactive={interactive} selected={target?.id===album.id} onSelect={onSelect}/>)}
     <group position={[-2.15,1.6,-1.84]}><Cylinder radius={.105} height={.21} color="#d7c8a8"/><Cylinder pos={[0,.108,0]} radius={.084} height={.009} color="#604331"/><mesh position={[.10,0,0]} rotation={[0,Math.PI/2,0]}><torusGeometry args={[.061,.014,8,20]}/><meshStandardMaterial color="#d7c8a8"/></mesh></group>
     <Paper pos={[-2.15,1.581,-1.73]} rotation={.34}/>
@@ -205,7 +251,7 @@ function Room({target,interactive,reduced,onSelect,onReady}:Omit<Props,"onUnavai
     <group position={[4.45,0,-3.38]}><Box pos={[0,1.95,0]} size={[.95,3.9,.46]} color="#483f34" texture={textures.wood}/>{[.3,1.2,2.05,2.95,3.65].map(y=><Box key={y} pos={[0,y,.03]} size={[1,.085,.55]} texture={textures.wood} color="#b69973"/>)}<ShelfRecords pos={[-.38,1.25,.09]} count={11}/><ShelfRecords pos={[-.38,2.98,.09]} count={11}/>{[-.22,.19].map((x,i)=><group key={x} position={[x,2.25,.20]}><Cylinder radius={i?.17:.14} top={i?.15:.125} height={.34} color={i?"#aaa196":"#987148"}/><Cylinder pos={[0,.18,0]} radius={i?.14:.12} height={.025} color="#ebe0c5"/><Cylinder pos={[0,.199,0]} radius={i?.068:.052} height={.01} color="#312e29"/></group>)}</group>
     <group position={[-1.37,3.08,-3.87]}><Box size={[5.2,.09,.50]} texture={textures.wood} color="#9a8160"/><ShelfRecords pos={[-2.45,.045,.01]} count={14}/><ShelfRecords pos={[-.95,.045,.01]} count={14}/><ShelfRecords pos={[.55,.045,.01]} count={15}/></group>
     {[-1.50,.2,1.9].map((x,i)=><group key={x} position={[x,4.10,-3.89]}><Box size={[.87,1.02,.055]} color="#5f4e3b"/><Box pos={[0,0,.04]} size={[.78,.92,.018]} color={["#7e7770","#323939","#b5a48b"][i]}/><mesh position={[0,0,.055]}><ringGeometry args={[.18,.185,40]}/><meshBasicMaterial color="#d1bd99"/></mesh><Box pos={[0,-.28,.055]} size={[.5,.013,.01]} color="#d3bfa1"/></group>)}
-    <group position={[-3.8,1.65,-2.55]}><Stand a={[0,0,0]} b={[0,.74,0]} radius={.017}/><Stand a={[0,.74,0]} b={[.28,1.05,.03]} radius={.016}/><Cylinder pos={[.28,1.05,.03]} radius={.075} height={.22} color="#d4c6ad" rotation={[0,0,-.62]} metal={.3}/><Box pos={[.28,1.18,.03]} size={[.27,.05,.27]} color="#b8aa86"/></group>
+    <group position={[-3.13,1.65,-3.04]}><Stand a={[0,0,0]} b={[0,.74,0]} radius={.017}/><Stand a={[0,.74,0]} b={[.28,1.05,.03]} radius={.016}/><Cylinder pos={[.28,1.05,.03]} radius={.075} height={.22} color="#d4c6ad" rotation={[0,0,-.62]} metal={.3}/><Box pos={[.28,1.18,.03]} size={[.27,.05,.27]} color="#b8aa86"/></group>
   </>;
 }
 export default function Room3D(props:Props) {
