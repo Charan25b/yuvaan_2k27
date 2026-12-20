@@ -1,35 +1,16 @@
 # Yuvaan: The Sound Room
 
-The standalone /about experience is a real-time React Three Fiber studio. It keeps the existing site header and all unrelated pages intact. About is last in desktop and mobile navigation.
+Standalone /about experience built with React Three Fiber. About remains last in the header. The original project outside the About page and its navigation entry is not modified.
 
-## Navigation
+- Three enlarged right-wall vinyl displays arranged in a triangle: Pink Floyd, Arctic Monkeys and Tame Impala. The turntable opens their collection.
+- Cassette deck: Linkin Park and Nirvana. CD player: Kanye West and Daft Punk. MP3 player: Chase Atlantic and The Weeknd. Phone: Olivia Rodrigo and TV Girl.
+- FM radio: five fictional Indian music stations (classics, Bollywood, indie, hip-hop and Northeast). CRT: five cultural channels.
+- The notebook on the chair introduces cultural expression; concert pass unlocks the finale.
+- The prism opens with a black frame, thin light beam, triangular outline and a white ray that separates into six spectral colours within the glass; the emerging spectrum opens into an interactive YUVAAN acrostic.
+- Clickable objects, camera approach, fullscreen chapters, return animation, keyboard-accessible collection, persistent visit history, reduced motion, and fallback navigation.
 
-Select vinyl records on the right wall, cassette tapes on the left wall, floor and desk, or the notebook, turntable and concert pass. Each object performs a camera approach and opens a distinct, non-scrolling world. Back to studio reverses the camera. The collection button is an accessible alternative to direct 3D picking and tracks visits for the current page session. URLs such as /about#pink-floyd can be linked directly.
+Official album covers are stored as local WebP images in `public/about/artwork` and used on the physical media, portable player displays and collection list. The Olivia Rodrigo entry uses GUTS (spilled), whose cover obscures her face. Original instrumental loops are included. Radio frequencies are fictional chapter selectors. The room uses lightweight procedural meshes.
 
-The original room concept render is served only during loading or when WebGL is unavailable. In fallback mode labelled hotspots and the collection remain functional. The live room uses procedural 3D meshes, textures and lighting, not a flat photo.
+Cover sources (Apple Music): [Pink Floyd](https://music.apple.com/us/album/the-dark-side-of-the-moon/1065973699), [Arctic Monkeys](https://music.apple.com/us/album/am/663097964), [Tame Impala](https://music.apple.com/us/album/currents/1440838039), [Linkin Park](https://music.apple.com/us/album/hybrid-theory/528436018), [Nirvana](https://music.apple.com/us/album/in-utero-20th-anniversary-edition/1440858699), [Kanye West](https://music.apple.com/us/album/graduation/1442845779), [Daft Punk](https://music.apple.com/us/album/discovery/697194953), [Chase Atlantic](https://music.apple.com/us/album/chase-atlantic/1290755604), [The Weeknd](https://music.apple.com/us/album/house-of-balloons-original/1558941834), [Olivia Rodrigo](https://music.apple.com/us/album/guts-spilled/1736994853), [TV Girl](https://music.apple.com/us/album/who-really-cares/1623924742).
 
-## Artwork and music
-
-The six featured albums use cover artwork from their Apple Music listings, stored as 512 × 512 WebP images in `public/about/artwork`. The `artwork` field in `collection.ts` connects each file to its physical sleeve and collection thumbnail. The studio notebook, roots cassette and concert pass use original procedural textures.
-
-| Album | Artwork source |
-| --- | --- |
-| Pink Floyd — The Dark Side of the Moon | [Apple Music](https://music.apple.com/us/album/the-dark-side-of-the-moon/1065973699) |
-| Linkin Park — Meteora | [Apple Music](https://music.apple.com/us/album/meteora/528435845) |
-| Bring Me the Horizon — Sempiternal | [Apple Music](https://music.apple.com/us/album/sempiternal/598282638) |
-| Tame Impala — Currents | [Apple Music](https://music.apple.com/us/album/currents/1440838039) |
-| Chase Atlantic — Chase Atlantic | [Apple Music](https://music.apple.com/us/album/chase-atlantic/1290755604) |
-| The Weeknd — House of Balloons | [Apple Music](https://music.apple.com/us/album/house-of-balloons-original/1558941834) |
-
-The original six starter instrumental loops are in public/about/audio. Replace these files with recordings that you have the rights to distribute and synchronize. Playback is opt-in, with volume and automatic chapter crossfades.
-
-## Run
-
-From frontend:
-
-    npm ci
-    npm run dev
-
-Visit http://localhost:3000/about.
-
-The Three.js scene is deliberately a lightweight stylized starter environment. Future production assets can replace the procedural props in StudioProps.tsx with optimized, licensed GLB models.
+From frontend: npm ci, npm run dev, open http://localhost:3000/about.
