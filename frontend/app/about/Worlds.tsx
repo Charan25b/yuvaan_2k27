@@ -103,10 +103,10 @@ const currents = [
   {name:"The arena",title:"Games & competition",body:"Bring your competitive side to playful and creative challenges."},
   {name:"The crowd",title:"Community",body:"Meet people from different interests and share the experience."},
 ];
-function CurrentsWorld() {
+function CurrentsWorld({album}:{album:Album}) {
   const [choice,setChoice]=useState(0);
-  return <section className={styles.currentsWorld}><div className={styles.waveField} aria-hidden="true">{Array.from({length:20},(_,i)=><i key={i} style={{"--i":i} as CSSProperties}/>)}</div>
-    <div className={styles.currentsContent}><div className={styles.currentsCopy}><span className={styles.smallCaps}>Tame Impala / Currents</span><h1>Find your<br/><em>frequency.</em></h1><h2>{currents[choice].title}</h2><p>{currents[choice].body}</p><Link href="/events" className={styles.worldLink}>Explore events ↗</Link></div>
+  return <section className={styles.currentsWorld} data-artist={album.id}><div className={styles.waveField} aria-hidden="true">{Array.from({length:20},(_,i)=><i key={i} style={{"--i":i} as CSSProperties}/>)}</div>
+    <div className={styles.currentsContent}><div className={styles.currentsCopy}><span className={styles.smallCaps}>{album.artist} / {album.title}</span><h1>Find your<br/><em>frequency.</em></h1><h2>{currents[choice].title}</h2><p>{currents[choice].body}</p><Link href="/events" className={styles.worldLink}>Explore events ↗</Link></div>
     <div className={styles.orbSystem}><div className={styles.chromeOrb}/>{currents.map((item,i)=><button className={styles.orbitButton} style={{"--i":i} as CSSProperties} key={item.name} aria-pressed={choice===i} onClick={()=>setChoice(i)}>{item.name}</button>)}</div></div>
   </section>;
 }
@@ -125,10 +125,43 @@ function NightWorld({album}:{album:Album}) {
     <div className={styles.signs}>{nightSigns.map((item,i)=><button key={item.name} aria-pressed={sign===i} onClick={()=>setSign(i)}>{item.name}</button>)}</div>
   </section>;
 }
-const roots=[{name:"Assam",body:"The sounds, rhythms and traditions of Assam are part of the place we call home. Yuvaan is a space to appreciate the creativity of Northeast India."},{name:"Indian cinema",body:"Indian cinema and its music give generations shared stories, melodies and ways to celebrate. Bollywood and regional traditions coexist with contemporary expression."},{name:"Indie & folk",body:"From local artists to independent music and folk traditions, our cultural identity is not one sound. It is many."}];
-function RootsWorld() {
-  const [reel,setReel]=useState(0);
-  return <section className={styles.rootsWorld}><div className={styles.rootsCurtain}/><div className={styles.rootsContent}><div className={styles.projector}><div className={styles.reels}>{roots.map((r,i)=><button key={r.name} className={styles.reel} aria-pressed={i===reel} onClick={()=>setReel(i)}><span>{r.name}</span></button>)}</div><div className={styles.projectorBody}/></div><div className={styles.projection}><span className={styles.smallCaps}>Back to our roots</span><h1>{roots[reel].name}</h1><p>{roots[reel].body}</p><div className={styles.projectionMark}>Inspired by the world. Rooted here.</div></div></div></section>;
+const stations=[
+ {freq:"88.4",name:"Radio Classics",artists:"Kishore Kumar · Lata Mangeshkar · Mohammed Rafi",title:"Melodies across generations",body:"The songs we grow up hearing become part of our shared culture. Yuvaan celebrates that connection across generations."},
+ {freq:"92.7",name:"Bollywood FM",artists:"A. R. Rahman · Arijit Singh · Amit Trivedi",title:"A story in every song",body:"Cinema gives music, dance and storytelling a common stage. Bring that same energy to the festival."},
+ {freq:"96.3",name:"Indie India",artists:"The Local Train · Indian Ocean · Prateek Kuhad · When Chai Met Toast",title:"Original voices",body:"Independent music reminds us that creativity begins with a thought, a friend and the courage to share something new."},
+ {freq:"101.1",name:"Desi Underground",artists:"Seedhe Maut · DIVINE · KR$NA",title:"Make yourself heard",body:"Across languages and communities, hip-hop makes room for new perspectives and stories of our own."},
+ {freq:"105.8",name:"Northeast FM",artists:"Zubeen Garg · Papon · Bhupen Hazarika · Soulmate",title:"Sounds of home",body:"From Assam to the wider Northeast, distinctive musical traditions and contemporary artists inspire our festival's cultural identity."},
+];
+function RadioWorld(){
+ const [station,setStation]=useState(0);
+ const current=stations[station];
+ return <section className={styles.radioWorld}><div className={styles.radioBody}><div className={styles.radioSpeaker}/><div className={styles.radioControls}><div className={styles.frequency}><span>FM</span><strong>{current.freq}</strong><span>MHz</span></div><div className={styles.radioDial}><input aria-label="Tune radio station" type="range" min={0} max={4} step={1} value={station} onChange={e=>setStation(Number(e.target.value))}/><div>{stations.map((s,i)=><button key={s.freq} onClick={()=>setStation(i)} aria-pressed={i===station}>{s.freq}</button>)}</div></div><span className={styles.smallCaps}>YUVAAN FM · Fictional stations</span></div></div><div className={styles.radioCopy} key={station}><span className={styles.smallCaps}>{current.name}</span><h1>{current.title}</h1><p>{current.body}</p><small>{current.artists}</small></div></section>;
+}
+const channels=[
+ {name:"Cinema",title:"Stories on screen",body:"Bollywood and regional cinema bring together music, performance, fashion and visual storytelling."},
+ {name:"Rhythm",title:"Culture in motion",body:"Dance and musical traditions connect us through rhythm, movement and celebration."},
+ {name:"Northeast",title:"Rooted in Assam",body:"The languages, sounds and traditions of Northeast India give our cultural festival its sense of place."},
+ {name:"Yuvaan TV",title:"Made by students",body:"Yuvaan is a shared effort: a space to experiment, organise, perform, compete and experience campus culture together."},
+ {name:"Live",title:"The next chapter",body:"Discover what the next edition has in store, from the events to the performances."},
+];
+function RootsWorld(){
+ const [channel,setChannel]=useState(0);const c=channels[channel];
+ return <section className={styles.tvWorld}><div className={styles.crt}><div className={styles.crtScreen}><div className={styles.crtImage} key={channel} data-channel={channel}><span className={styles.smallCaps}>CH 0{channel+1} / {c.name}</span><h1>{c.title}</h1><p>{c.body}</p>{channel===4&&<Link href="/events" className={styles.worldLink}>Explore events ↗</Link>}</div></div><div className={styles.crtButtons}><span>YUVAAN TV</span>{channels.map((ch,i)=><button key={ch.name} aria-pressed={i===channel} onClick={()=>setChannel(i)}><b>{String(i+1).padStart(2,"0")}</b> {ch.name}</button>)}<div className={styles.crtSpeaker}/></div></div></section>;
+}
+const pads=[{name:"Sound",title:"Build a new rhythm",body:"Technology helps us experiment with sound, performance and new ideas."},{name:"Light",title:"Make ideas visible",body:"Art and design transform a performance into an experience."},{name:"Motion",title:"Make it move",body:"Combine imagination and technical skill to create something unexpected."},{name:"Together",title:"Create beyond boundaries",body:"Collaboration brings different skills together on a single stage."}];
+function DigitalWorld(){
+ const [pad,setPad]=useState(0);
+ return <section className={styles.digitalWorld}><div className={styles.digitalCopy}><span className={styles.smallCaps}>Daft Punk / Discovery</span><h1>Digital<br/>dreams.</h1><h2>{pads[pad].title}</h2><p>{pads[pad].body}</p></div><div className={styles.sequencer}><div className={styles.equalizer}>{Array.from({length:20},(_,i)=><i key={i} style={{"--i":i,"--h":`${25+(i*37+pad*17)%70}%`} as CSSProperties}/>)}</div><div className={styles.padGrid}>{pads.map((p,i)=><button key={p.name} aria-pressed={i===pad} onClick={()=>setPad(i)}>{p.name}</button>)}</div></div></section>;
+}
+const generationContent={
+ "olivia-rodrigo":{title:"Be unapologetically you.",sub:"Expression without a filter",items:[["Write it","Not every idea needs to be polished. Start with a thought, a lyric, a sketch or a performance."],["Own it","Yuvaan is a place to put your individuality on stage."],["Share it","The best part of creative expression is finding someone who understands it."]]},
+ "tv-girl":{title:"The moments in between.",sub:"Memories make a festival",items:[["First listens","A new song, a new friend, a new interest — the little things bring us together."],["Shared stories","Culture grows when we trade perspectives and make memories with each other."],["Keep it","The moments that stay with us are not always the ones on the main stage."]]},
+ "kanye":{title:"Make your own path.",sub:"Ambition meets imagination",items:[["Dream","Start with an idea that feels bigger than the classroom."],["Build","Turn that idea into something you can show, perform or share."],["Go further","Use competition and collaboration to challenge your own limits."]]},
+};
+function GenerationWorld({album}:{album:Album}){
+ const [selected,setSelected]=useState(0);
+ const content=generationContent[album.id as keyof typeof generationContent]??generationContent["olivia-rodrigo"];
+ return <section className={styles.generationWorld} data-artist={album.id}><div className={styles.generationTitle}><span className={styles.smallCaps}>{album.artist} / {album.title}</span><h1>{content.title}</h1><p>{content.sub}</p></div><div className={styles.scrapbook}>{content.items.map(([name,body],i)=><button key={name} aria-pressed={selected===i} onClick={()=>setSelected(i)} style={{"--i":i} as CSSProperties}><span className={styles.paperTape}/><strong>{name}</strong>{selected===i?<p>{body}</p>:<span>Open ↗</span>}</button>)}</div></section>;
 }
 function ConcertWorld(){
   const [onStage,setOnStage]=useState(false);
@@ -140,9 +173,12 @@ export default function Worlds({album}:{album:Album}) {
     case "culture":return <CultureWorld/>;
     case "prism":return <PrismWorld/>;
     case "rock":return <RockWorld album={album}/>;
-    case "currents":return <CurrentsWorld/>;
+    case "currents":return <CurrentsWorld album={album}/>;
     case "night":return <NightWorld album={album}/>;
     case "roots":return <RootsWorld/>;
+    case "radio":return <RadioWorld/>;
+    case "digital":return <DigitalWorld/>;
+    case "generation":return <GenerationWorld album={album}/>;
     case "concert":return <ConcertWorld/>;
   }
 }
