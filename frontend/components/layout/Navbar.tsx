@@ -9,7 +9,7 @@ import styles from "./Navbar.module.css";
 const navItems = [
   ["Events", "/events"], ["Schedule", "/schedule"],
   ["Merchandise", "/merchandise"], ["Sponsors", "/sponsors"],
-  ["Team", "/team"], ["Gallery", "/gallery"], ["Contact", "/contact"],
+  ["Team", "/team"], ["Gallery", "/gallery"], ["Contact", "/contact"], ["About", "/about"],
 ] as const;
 
 export function Navbar() {
