@@ -316,3 +316,52 @@
 .consoleScreen{padding:18px}
 .discovery .techDiagram{min-height:55px;margin-bottom:10px}
 @media(max-width:700px){.projectCapture{height:95px}.consoleScreen{padding:12px}.discovery .techDiagram{min-height:42px}}
+
+/* Full-viewport chapters leave room for the studio controls and retain their
+   proportions on short landscape displays and narrow phones. */
+.hybrid,.nirvana,.am,.currents,.graduation,.discovery,.chase,.balloons,.guts,.tvGirl,.radio,.crtWorld,.encore {
+  overflow-x:hidden!important;
+  overscroll-behavior:contain;
+}
+.hybrid > *,.nirvana > *,.currents > *,.discovery > *,.chase > *,.guts > *,.radio > *,.memorySpread > *,.performerArchive > * {
+  min-width:0;
+}
+.hybrid,.nirvana,.currents,.discovery,.guts,.radio,.crtWorld {
+  align-content:safe center;
+}
+.am,.balloons,.tvGirl {
+  justify-content:safe center;
+}
+.encore {
+  overflow-y:auto!important;
+  align-content:safe center;
+}
+@media(min-width:701px){
+  .chase {
+    grid-template-rows:auto auto;
+    align-content:safe center;
+    column-gap:clamp(28px,5vw,80px);
+  }
+  .chase header{align-self:end}
+  .nightWindows{align-self:start}
+  .nightFocus{grid-row:1/3;align-self:center;max-width:680px;justify-self:stretch}
+  .nightPrint img{max-height:min(30dvh,260px)}
+}
+@media(max-height:700px) and (min-width:701px){
+  .hybrid,.nirvana,.am,.currents,.graduation,.discovery,.chase,.balloons,.guts,.tvGirl,.radio,.crtWorld,.encore {
+    padding-block:64px 84px;
+  }
+  .hybrid h1,.nirvana h1,.am h1,.currents h1,.graduation h1,.discovery h1,.chase h1,.balloons h1,.guts h1,.tvGirl h1,.stationCopy h1,.crtProgramme h1,.encore h1 {
+    font-size:clamp(2.5rem,min(5.5vw,9dvh),5rem);
+  }
+  .terraceScene{min-height:240px}
+  .encorePhoto img{max-height:22dvh}
+}
+@media(max-width:700px){
+  .hybrid,.nirvana,.am,.currents,.graduation,.discovery,.chase,.balloons,.guts,.tvGirl,.radio,.crtWorld {
+    align-content:start;
+  }
+  .am,.balloons,.tvGirl {justify-content:flex-start}
+  .chase header{padding-top:0}
+  .nightFocus{min-width:0}
+}

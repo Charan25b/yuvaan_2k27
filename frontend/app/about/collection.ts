@@ -24,6 +24,37 @@ export const collection: Album[] = [
   {id:"encore",artist:"YUVAAN 2027",title:"All-access pass",chapter:"The encore",world:"concert",track:5,color:"#d7c4a0",position:[3.35,2.9,-3.75],fallback:[48,54],format:"ticket"},
 ];
 export const deviceNames:Partial<Record<Format,string>>={record:"Turntable",cassette:"Cassette deck",cd:"CD player",mp3:"MP3 player",phone:"Pocket playlist",radio:"FM radio",tv:"Yuvaan TV"};
+
+// Bright accents from the album artwork and its chapter's palette.
+export const albumGlow:Record<string,string>={
+  culture:"#f2d7a5",
+  "pink-floyd":"#83dfff",
+  "arctic-monkeys":"#f5f5f0",
+  "tame-impala":"#d49bff",
+  "linkin-park":"#ff7569",
+  nirvana:"#ffcb91",
+  kanye:"#c895ff",
+  "daft-punk":"#85e2e5",
+  "chase-atlantic":"#ff648c",
+  weeknd:"#f1f1f1",
+  "olivia-rodrigo":"#c5a3ff",
+  "tv-girl":"#ff9bbd",
+  "indian-radio":"#ffc779",
+  roots:"#9fe2c9",
+  encore:"#ff839e",
+};
+
+export const deviceGlow:Record<Format,string>={
+  record:"#d8ecff",
+  cassette:"#ff9975",
+  cd:"#85e2e5",
+  mp3:"#ff648c",
+  phone:"#d6a4f7",
+  radio:albumGlow["indian-radio"],
+  tv:albumGlow.roots,
+  notebook:albumGlow.culture,
+  ticket:albumGlow.encore,
+};
 export const spectrum = [
   {letter:"Y",color:"#ed3538",text:"Youth is the beginning of every possibility."},
   {letter:"U",color:"#f28839",text:"United by our differences, connected through culture."},

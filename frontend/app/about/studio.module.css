@@ -1,14 +1,48 @@
 .studio {
   position:relative;
-  height:calc(100dvh - 94px);
-  min-height:480px;
+  flex:1;
+  width:100%;
+  min-height:0;
   overflow:hidden;
   isolation:isolate;
   background:#171916;
   color:#f5eee3;
   font-family:var(--font-barlow),Arial,sans-serif;
 }
-:global(body):has(.studio) > :global(footer) { display:none; }
+/* Cached pages remain in the DOM. Use the active header theme to limit the
+   full-screen layout to the visible About route. */
+:global(body):has(> :global(header[data-theme="about"])) {
+  --studio-nav-height:96px;
+  height:100dvh;
+  overflow:hidden;
+}
+:global(body):has(> :global(header[data-theme="about"])) > :global(footer) { display:none; }
+:global(body):has(> :global(header[data-theme="about"])) > :global(main),
+:global(body):has(> :global(header[data-theme="about"])) :global(.page-content) {
+  display:flex;
+  flex-direction:column;
+  flex:1 1 0;
+  min-height:0;
+  min-width:0;
+}
+:global(body) > :global(header[data-theme="about"]) {
+  flex-shrink:0;
+  height:var(--studio-nav-height);
+  transition:height .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s;
+}
+:global(body):has(.studio[data-immersive="true"]) > :global(header[data-theme="about"]) {
+  height:0;
+  border-bottom-width:0;
+  transform:translateY(calc(-1 * var(--studio-nav-height)));
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:height .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s .42s;
+}
+@media(max-width:1099px){:global(body):has(> :global(header[data-theme="about"])){--studio-nav-height:82px}}
+@media(prefers-reduced-motion:reduce){
+  :global(body) > :global(header[data-theme="about"]){transition:none!important}
+}
 .studio button { cursor:pointer!important; }
 .studio :is(button,a,input,[role="button"]):focus-visible { outline:2px solid #f4dda8; outline-offset:4px; }
 .roomLayer,.roomFallback,.worldLayer { position:absolute;inset:0; }
@@ -19,15 +53,10 @@
 .smallCaps { display:block;font-size:11px;letter-spacing:.18em;font-weight:700;text-transform:uppercase; }
 .hotspotDot { width:9px;height:9px;border-radius:50%;background:#f0d9a4;box-shadow:0 0 12px #f3d39c;animation:breathe 2.8s ease-in-out infinite; }
 @keyframes breathe { 50%{box-shadow:0 0 20px 4px #f3d39c60;opacity:.7;} }
-.tooltipWrapper {pointer-events:none;}
-.objectTooltip {display:grid;gap:2px;white-space:nowrap;padding:8px 12px;background:#151713ed;color:#f7ebd5;border:1px solid #b7a27e;border-radius:5px;text-align:center;box-shadow:0 8px 25px #0006;transform:translateY(-20%);}
-.objectTooltip strong {font-size:14px;}.objectTooltip span{font-size:10px;color:#dbccaf;}
 .loading {position:absolute;bottom:22%;left:50%;transform:translateX(-50%);padding:10px 18px;background:#141612d9;border-radius:5px;font-size:14px;z-index:2;}
 .hotspot {position:absolute;z-index:4;transform:translate(-50%,-50%);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1818129c;border:1px solid #e8d5a9;box-shadow:0 0 14px #ffd79630;}
 .hotspot[data-format="record"] {width:clamp(25px,5.5vw,80px);height:auto;aspect-ratio:1;border-radius:3px;background-size:cover;background-position:center;border-color:#c6a573;box-shadow:0 0 16px #ffd79655;}
 .hotspot[data-format="record"]:hover,.hotspot[data-format="record"]:focus-visible {box-shadow:0 0 21px #ffd7969c;}
-.hotspotTip {display:none;position:absolute;top:42px;white-space:nowrap;background:#161714e8;padding:4px 9px;font-size:12px;}
-.hotspot:hover .hotspotTip,.hotspot:focus-visible .hotspotTip{display:block;}
 .collectionControls {position:absolute;left:clamp(14px,3vw,42px);bottom:20px;z-index:30;}
 .collectionButton,.backButton {display:flex;gap:12px;align-items:center;background:#181a17f0;border:1px solid #e2d6bf55;border-radius:6px;color:#f4ecdb;padding:14px 18px;font-weight:600;box-shadow:0 5px 20px #0004;transition:background .2s;}
 .collectionButton:hover,.backButton:hover{background:#35382d;}
@@ -53,7 +82,7 @@
 @keyframes raise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 
 .prismWorld{background:#000;display:grid;place-items:center;}
-.prismSvg{width:100%;height:calc(100% - 120px);max-width:1500px;overflow:visible;display:block;transform:translateY(-36px);}
+.prismSvg{width:100%;height:calc(100% - 150px);max-width:1600px;overflow:visible;display:block;transform:translateY(-10px);}
 .spectralBand{cursor:pointer!important;outline:0;}
 .spectralBand polygon{transition:opacity .25s,filter .2s;}
 .spectralBand:hover polygon{filter:brightness(1.08);}
@@ -73,9 +102,8 @@
 .notebookInner p{font-size:clamp(1.05rem,1.8vw,1.45rem);line-height:1.55;}
 .pageControls{display:flex;justify-content:space-between;align-items:center;margin-top:40px;font-size:14px;font-weight:600;}
 .pageControls button{border-bottom:1px solid currentColor;padding-block:7px;}.pageControls button:disabled{opacity:.24;cursor:default!important;}
-@media(max-width:1099px){.studio{height:calc(100dvh - 80px)}}
+
 @media(max-width:700px){
-  .studio{min-height:480px}
   .roomFallback{background-position:center center}
   .collectionButton{padding:12px;gap:7px}.discIcon{width:17px;height:17px}.collectionCount{padding-left:6px}
   .player{bottom:12px;right:10px;gap:8px;padding:8px}.playButton{width:30px;height:30px}.trackInfo{min-width:83px;max-width:115px}.trackInfo strong{font-size:12px}.trackInfo span{font-size:8px}.volume input{width:40px}
@@ -96,9 +124,6 @@
 .notebookOverlay{position:absolute;inset:0;display:grid;place-items:center;background:#14161086;padding:55px 20px 85px;overflow:auto}
 .notebookOverlay .notebook{width:min(620px,100%);min-height:0}
 .prismSkip{position:absolute;top:20px;right:clamp(15px,3vw,42px);z-index:7;font-size:12px;padding:10px 14px;border:1px solid #494949;background:#080808;color:#ddd}
-.roomTitle{position:absolute;top:24px;left:clamp(16px,3vw,42px);pointer-events:none;text-shadow:0 2px 12px #141713;color:#f8f1de;z-index:2}
-.roomTitle h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(26px,3.2vw,45px);line-height:1.05}
-.roomTitle p{font-size:13px;margin-top:6px;color:#eee7d5}
 .fallbackMessage{position:absolute;left:25px;bottom:92px;max-width:290px;background:#171a17ee;padding:13px 18px;color:#f5eee3;z-index:3}
 .playbackCaption{position:absolute;bottom:105px;left:clamp(16px,3vw,42px);z-index:8;display:grid;gap:4px;background:#111512dc;padding:12px 16px;border-left:2px solid #b9aa8d;animation:worldEnter .4s ease}
 .playbackCaption strong{font-size:21px}.playbackCaption span{font-size:12px;color:#c9c0ac}
@@ -113,7 +138,7 @@
 @keyframes revealFilm{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes revealPage{from{clip-path:polygon(0 0,0 0,0 0)}to{clip-path:polygon(0 0,200% 0,0 200%)}}
 @keyframes revealScreen{from{clip-path:inset(50% 50%)}to{clip-path:inset(0)}}
-@media(max-width:700px){.roomTitle{top:17px;max-width:82%}.roomTitle p{font-size:11px}.skipButton{top:12px;right:12px;font-size:12px;padding:9px 12px}.playbackCaption{bottom:75px}}
+@media(max-width:700px){.skipButton{top:12px;right:12px;font-size:12px;padding:9px 12px}.playbackCaption{bottom:75px}}
 @media(prefers-reduced-motion:reduce){.studio *{animation:none!important;transition:none!important}}
 .worldLayer[data-returning="true"]{animation:worldReturn .65s ease-in forwards!important;pointer-events:none}
 @keyframes worldReturn{from{clip-path:inset(0);opacity:1}to{clip-path:inset(50% 50%);opacity:0}}

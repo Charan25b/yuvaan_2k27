@@ -121,14 +121,14 @@ export default function AboutExperience() {
     window.addEventListener("keydown",listener);return ()=>window.removeEventListener("keydown",listener);
   },[collectionOpen,phase,toStudio]);
 
-  return <div className={styles.studio} data-native-cursor data-phase={phase} data-ready={ready} data-fallback={fallback}>
+  return <div className={styles.studio} data-native-cursor data-phase={phase} data-immersive={phase!=="room"||collectionOpen} data-ready={ready} data-fallback={fallback}>
     <div className={styles.roomLayer} aria-hidden={phase==="world"&&album?.format!=="notebook"}>
       <div className={styles.roomFallback}/>
       {webGL===true&&!fallback&&<SceneBoundary onError={onUnavailable}><Room paused={phase==="world"&&ready} returning={phase==="return"} target={phase!=="room"?album:null} interactive={phase==="room"&&!collectionOpen} reduced={reduced} onSelect={navigate} onDevice={onDevice} onReady={onReady} onUnavailable={onUnavailable} /></SceneBoundary>}
       {fallback&&phase==="room"&&<div className={styles.fallbackMessage}>Explore every record and device through the collection.</div>}
       {!ready&&!fallback&&<div className={styles.loading}>Preparing the studio…</div>}
     </div>
-    {phase==="room"&&<header className={styles.roomTitle}><h1>The Sound Room</h1><p>Choose a record, tape or device to explore Yuvaan.</p></header>}
+    {phase==="room"&&<h1 className={styles.srOnly}>About Yuvaan</h1>}
     {phase==="approach"&&album&&<><div className={styles.playbackCaption}><strong>{album.title}</strong><span>{album.artist}</span></div><button className={styles.skipButton} onClick={skip}>Skip playback →</button></>}
     {album&&(phase==="world"||((phase==="return"||phase==="approach")&&revealing))&&<div ref={worldRef} className={styles.worldLayer} data-world={album.id} data-returning={phase==="return"} inert={phase!=="world"} tabIndex={-1}><Worlds key={album.id} album={album} onClose={toStudio}/></div>}
     {(phase==="world"||phase==="approach")&&<button className={styles.backButton} onClick={toStudio}>← Back to studio</button>}

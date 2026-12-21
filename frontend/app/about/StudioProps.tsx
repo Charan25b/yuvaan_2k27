@@ -2,12 +2,22 @@
 
 import { useMemo, useEffect, type ReactNode } from "react";
 import * as THREE from "three";
+import { Outlines } from "@react-three/drei";
 import type { Point } from "./collection";
 
-export function Box({ pos = [0,0,0], size, color = "#57544e", rotation = [0,0,0], metal = 0, roughness = .75, texture, glow = false }: { pos?: Point; size: Point; color?: string; rotation?: Point; metal?: number; roughness?: number; texture?: THREE.Texture; glow?: boolean }) {
+// Screen-space silhouettes follow the actual mesh and stay narrow as the camera moves.
+export function PickableEdge({active,color}:{active:boolean;color:string}) {
+  return <>
+    <Outlines thickness={active?5:4} color={color} opacity={active?.2:.12} transparent toneMapped={false}/>
+    <Outlines thickness={active?2:1.5} color={color} opacity={active?1:.85} transparent toneMapped={false}/>
+  </>;
+}
+
+export function Box({ pos = [0,0,0], size, color = "#57544e", rotation = [0,0,0], metal = 0, roughness = .75, texture, glow = false, highlighted = false, edgeColor }: { pos?: Point; size: Point; color?: string; rotation?: Point; metal?: number; roughness?: number; texture?: THREE.Texture; glow?: boolean; highlighted?:boolean; edgeColor?:string }) {
   return <mesh position={pos} rotation={rotation} castShadow receiveShadow>
     <boxGeometry args={size}/>
     <meshStandardMaterial color={color} metalness={metal} roughness={roughness} map={texture} emissive={glow ? color : "#000000"} emissiveIntensity={glow ? .55 : 0}/>
+    {edgeColor&&<PickableEdge active={highlighted} color={edgeColor}/>}
   </mesh>;
 }
 export function Cylinder({ pos = [0,0,0], radius, height, color = "#33332e", rotation = [0,0,0], metal = 0, top, segments = 24 }: { pos?: Point; radius: number; height: number; color?: string; rotation?: Point; metal?: number; top?: number; segments?: number }) {

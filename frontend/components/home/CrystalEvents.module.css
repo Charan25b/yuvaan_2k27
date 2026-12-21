@@ -1,9 +1,9 @@
 /* Native flings stop at Events. Wheel gestures are handled by FeaturedEventsSection. */
 @media (any-pointer: coarse) {
-  :global(html):has(.section) { scroll-snap-type: y proximity; scroll-padding-top: 96px; }
+  :global(html):has(> :global(body) > :global(header[data-theme="home"])) { scroll-snap-type: y proximity; scroll-padding-top: 96px; }
 }
 @media (any-pointer: coarse) and (max-width: 1099px) {
-  :global(html):has(.section) { scroll-padding-top: 82px; }
+  :global(html):has(> :global(body) > :global(header[data-theme="home"])) { scroll-padding-top: 82px; }
 }
 
 .section {
