@@ -1,16 +1,18 @@
-# Yuvaan: The Sound Room
+# Yuvaan — The Sound Room
 
-Standalone /about experience built with React Three Fiber. About remains last in the header. The original project outside the About page and its navigation entry is not modified.
+Standalone /about experience built with React Three Fiber. About remains the final ordinary header link. The room preserves the three approved vinyl-display positions, with separate cassette/CD cabinets, portable media beside the lounge chair, a radio shelf, CRT stand, desk notebook and hanging pass.
 
-- Three enlarged right-wall vinyl displays arranged in a triangle: Pink Floyd, Arctic Monkeys and Tame Impala. The turntable opens their collection.
-- Cassette deck: Linkin Park and Nirvana. CD player: Kanye West and Daft Punk. MP3 player: Chase Atlantic and The Weeknd. Phone: Olivia Rodrigo and TV Girl.
-- FM radio: five fictional Indian music stations (classics, Bollywood, indie, hip-hop and Northeast). CRT: five cultural channels.
-- The notebook on the chair introduces cultural expression; concert pass unlocks the finale.
-- The prism opens with a black frame, thin light beam, triangular outline and a white ray that separates into six spectral colours within the glass; the emerging spectrum opens into an interactive YUVAAN acrostic.
-- Clickable objects, camera approach, fullscreen chapters, return animation, keyboard-accessible collection, persistent visit history, reduced motion, and fallback navigation.
+## Chapters and playback
 
-Official album covers are stored as local WebP images in `public/about/artwork` and used on the physical media, portable player displays and collection list. The Olivia Rodrigo entry uses GUTS (spilled), whose cover obscures her face. Original instrumental loops are included. Radio frequencies are fictional chapter selectors. The room uses lightweight procedural meshes.
+The collection retains the original hash IDs, includes a grouped keyboard-accessible picker, and supports direct links, Back to Studio, Escape, skip, reduced motion, history and a non-WebGL fallback. Vinyl, cassette, CD, player screens, radio and CRT have physical playback mechanisms in the same scene. The separate album worlds are loaded on demand and use individual compositions, historical content and controls.
 
-Cover sources (Apple Music): [Pink Floyd](https://music.apple.com/us/album/the-dark-side-of-the-moon/1065973699), [Arctic Monkeys](https://music.apple.com/us/album/am/663097964), [Tame Impala](https://music.apple.com/us/album/currents/1440838039), [Linkin Park](https://music.apple.com/us/album/hybrid-theory/528436018), [Nirvana](https://music.apple.com/us/album/in-utero-20th-anniversary-edition/1440858699), [Kanye West](https://music.apple.com/us/album/graduation/1442845779), [Daft Punk](https://music.apple.com/us/album/discovery/697194953), [Chase Atlantic](https://music.apple.com/us/album/chase-atlantic/1290755604), [The Weeknd](https://music.apple.com/us/album/house-of-balloons-original/1558941834), [Olivia Rodrigo](https://music.apple.com/us/album/guts-spilled/1736994853), [TV Girl](https://music.apple.com/us/album/who-really-cares/1623924742).
+The soundtrack is opt-in and identified as original studio instrumental loops stored locally. It does not play the named albums.
 
-From frontend: npm ci, npm run dev, open http://localhost:3000/about.
+## Content and asset provenance
+
+- Historical content is grounded in official IIIT Guwahati reports, campus life and user-confirmed corrections. The 2025 archive includes images captured on 1 and 2 March. The user confirmed that the main 2026 festival did not take place.
+- The public/about/archive directory contains selected, locally optimised, organiser-approved photographs from IIITG reports and the three supplied Drive ZIPs. Every visible photo has an edition/date, factual caption and source credit. The local source manifest and independent design notes are in design-research/ at the repository root.
+- The public/about/materials directory contains Poly Haven CC0 glTF assets (cassette player by Oday Abuzaeed, Television 02 by Benny Weimer, Mid Century Lounge Chair by Kuutti Siitonen), Wood Table 001, Concrete Wall 008, Metal Plate and Studio Small 03 HDRI. The night-window atmospheric photo is by Milada Vigerova, Pexels.
+- Existing local album sleeve artwork remains in the collection. Archive photographs are authenticated festival imagery. Stage diagrams and original illustrations are editorial interpretations.
+
+Run from frontend with the existing npm run dev and open /about.

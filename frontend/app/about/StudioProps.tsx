@@ -38,6 +38,8 @@ export function useTextures() {
       for(let i=0;i<500;i++){ const y=rnd()*h; c.strokeStyle=i%3?"rgba(58,35,18,.14)":"rgba(232,197,143,.18)";c.lineWidth=.5+rnd()*2; c.beginPath();c.moveTo(0,y); c.bezierCurveTo(w*.3,y+8*rnd(),w*.8,y-10*rnd(),w,y);c.stroke(); }
       for(let i=0;i<2200;i++){c.fillStyle="rgba(46,27,14,.08)";c.fillRect(rnd()*w,rnd()*h,2+rnd()*20,1);}
     });
+    const floor=makeTexture((c,w,h)=>c.drawImage(wood.image,0,0,w,h),1024,1024);
+    floor.wrapS=floor.wrapT=THREE.RepeatWrapping;floor.repeat.set(2.2,2.2);
     const wall=makeTexture((c,w,h)=>{
       c.fillStyle="#adb0a4";c.fillRect(0,0,w,h);
       for(let i=0;i<13000;i++){c.fillStyle=i%2?"rgba(66,70,58,.035)":"rgba(255,255,240,.05)";c.fillRect(rnd()*w,rnd()*h,2,2);}
@@ -50,9 +52,27 @@ export function useTextures() {
       for(let i=0;i<16000;i++){c.fillStyle=i%2?"rgba(0,0,0,.04)":"rgba(255,255,255,.04)";c.fillRect(rnd()*w,rnd()*h,2,1);}
     },512,768);
     const grille=makeTexture((c,w,h)=>{c.fillStyle="#383732";c.fillRect(0,0,w,h);for(let y=0;y<h;y+=5)for(let x=0;x<w;x+=5){c.fillStyle=(x+y)%2?"#6c6960":"#292925";c.fillRect(x,y,3,3);}},128,128);
-    return {wood,wall,rug,grille};
+    return {wood,floor,wall,rug,grille};
   },[]);
-  useEffect(()=>()=>Object.values(textures).forEach(t=>t.dispose()),[textures]);
+  useEffect(()=>{
+    let cancelled=false;
+    const loader=new THREE.TextureLoader();
+    const maps=[
+      ["/about/materials/wood_table_001.jpg",textures.wood,"brightness(1.65) saturate(.72)"],
+      ["/about/materials/wood_floor_worn.jpg",textures.floor,"saturate(.78)"],
+      ["/about/materials/painted_plaster_wall.jpg",textures.wall,"saturate(.65)"],
+    ] as const;
+    maps.forEach(([path,texture,filter])=>loader.load(path,map=>{
+      if(!cancelled){
+        const canvas=texture.image as HTMLCanvasElement;
+        const ctx=canvas.getContext("2d");
+        if(ctx){ctx.filter=filter;ctx.drawImage(map.image,0,0,canvas.width,canvas.height);ctx.filter="none";}
+        texture.needsUpdate=true;
+      }
+      map.dispose();
+    }));
+    return ()=>{cancelled=true;Object.values(textures).forEach(t=>t.dispose());};
+  },[textures]);
   return textures;
 }
 export type Textures=ReturnType<typeof useTextures>;
