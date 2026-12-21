@@ -198,15 +198,8 @@
   font-family: var(--font-barlow), sans-serif;
 }
 .carousel:focus-visible, .carousel :focus-visible { outline: 3px solid #fff49b; }
-/* Interpolate one angle for the whole deck, including during a swipe. */
-@property --deck-position {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
 .stage {
-  --deck-position: calc(var(--target) - var(--drag, 0));
+  --deck-position: var(--target);
   --radius-x: calc(var(--w) * 2.4);
   --radius-z: calc(var(--w) * 4.3);
   --reach: 118px;
@@ -218,9 +211,8 @@
   touch-action: pan-y pinch-zoom;
   user-select: none;
   cursor: grab;
-  transition: --deck-position var(--snap);
 }
-.stage[data-dragging] { cursor: grabbing; transition: none; }
+.stage[data-dragging] { cursor: grabbing; }
 
 .slot {
   /* Wrap at the back. X and Z trace an ellipse in the horizontal plane. */
@@ -329,6 +321,7 @@
   clip-path: var(--cut);
   background: #090618;
   opacity: var(--shade);
+  transition: opacity var(--snap);
 }
 .crystal::after {
   position: absolute;

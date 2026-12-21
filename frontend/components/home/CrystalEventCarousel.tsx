@@ -3,6 +3,7 @@ import type { EventItem } from "@/lib/data/festivalData";
 import { eventArt } from "@/lib/data/eventArt";
 import { CrystalEventCard } from "./CrystalEventCard";
 import styles from "./CrystalEvents.module.css";
+import { useCrystalMotion } from "./crystalMotion";
 
 function CarouselNavigation({ step }: { step: (delta: number) => void }) {
   return ([-1, 1] as const).map((dir) => (
@@ -35,9 +36,10 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
   // An unbounded position lets the arc cross the last/first seam in either direction.
   const [position, setPosition] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ start: number; startY: number; id: number; threshold: number } | null>(null);
+  const drag = useRef<{ start: number; startY: number; id: number; threshold: number; base?: number } | null>(null);
   const suppressClick = useRef(false);
   const count = events.length;
+  const motion = useCrystalMotion(stage, position, count);
   const index = ((position % count) + count) % count;
   const half = Math.floor(count / 2);
   const offsetOf = (i: number) => (i - index + half + count) % count - half;
@@ -81,11 +83,12 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
     if (!suppressClick.current) {
       if (Math.abs(dx) <= gesture.threshold || Math.abs(dx) <= Math.abs(event.clientY - gesture.startY)) return;
       suppressClick.current = true;
+      gesture.base = motion.beginDrag();
       event.currentTarget.dataset.dragging = "true";
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     const offset = Math.tanh(dx / 300);
-    event.currentTarget.style.setProperty("--drag", String(offset));
+    motion.moveDrag((gesture.base ?? position) - offset);
   }
 
   function finish(event: PointerEvent<HTMLDivElement>) {
@@ -93,9 +96,9 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
     if (!gesture || gesture.id !== event.pointerId) return;
     drag.current = null;
     delete event.currentTarget.dataset.dragging;
-    event.currentTarget.style.removeProperty("--drag");
     const dx = event.clientX - gesture.start;
     if (suppressClick.current && event.type === "pointerup" && Math.abs(dx) > 38) step(-Math.sign(dx));
+    else if (suppressClick.current) motion.snapTo(position);
   }
 
   return (
