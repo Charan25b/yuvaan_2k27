@@ -1,35 +1,18 @@
-# Yuvaan: The Sound Room
+# Yuvaan — The Sound Room
 
-The standalone /about experience is a real-time React Three Fiber studio. It keeps the existing site header and all unrelated pages intact. About is last in desktop and mobile navigation.
+Standalone /about experience built with React Three Fiber. About remains the final ordinary header link. The room preserves the three approved vinyl-display positions, with separate cassette/CD cabinets, portable media beside the lounge chair, a radio shelf, CRT stand, desk notebook and hanging pass.
 
-## Navigation
+## Chapters and playback
 
-Select vinyl records on the right wall, cassette tapes on the left wall, floor and desk, or the notebook, turntable and concert pass. Each object performs a camera approach and opens a distinct, non-scrolling world. Back to studio reverses the camera. The collection button is an accessible alternative to direct 3D picking and tracks visits for the current page session. URLs such as /about#pink-floyd can be linked directly.
+The collection retains the original hash IDs, includes a grouped keyboard-accessible picker, and supports direct links, Back to Studio, Escape, skip, reduced motion, history and a non-WebGL fallback. Vinyl, cassette, CD, player screens, radio and CRT have physical playback mechanisms in the same scene. The separate album worlds are loaded on demand and use individual compositions, historical content and controls.
 
-The original room concept render is served only during loading or when WebGL is unavailable. In fallback mode labelled hotspots and the collection remain functional. The live room uses procedural 3D meshes, textures and lighting, not a flat photo.
+The soundtrack is opt-in and identified as original studio instrumental loops stored locally. It does not play the named albums.
 
-## Artwork and music
+## Content and asset provenance
 
-The six featured albums use cover artwork from their Apple Music listings, stored as 512 × 512 WebP images in `public/about/artwork`. The `artwork` field in `collection.ts` connects each file to its physical sleeve and collection thumbnail. The studio notebook, roots cassette and concert pass use original procedural textures.
+- Historical content is grounded in official IIIT Guwahati reports, campus life and user-confirmed corrections. The 2025 archive includes images captured on 1 and 2 March. The user confirmed that the main 2026 festival did not take place.
+- The public/about/archive directory contains selected, locally optimised, organiser-approved photographs from IIITG reports and the three supplied Drive ZIPs. Every visible photo has an edition/date, factual caption and source credit. The local source manifest and independent design notes are in design-research/ at the repository root.
+- The public/about/materials directory contains Poly Haven CC0 glTF assets (cassette player by Oday Abuzaeed, Television 02 by Benny Weimer, Mid Century Lounge Chair by Kuutti Siitonen), Wood Table 001, Concrete Wall 008, Metal Plate and Studio Small 03 HDRI. The night-window atmospheric photo is by Milada Vigerova, Pexels.
+- Existing local album sleeve artwork remains in the collection. Archive photographs are authenticated festival imagery. Stage diagrams and original illustrations are editorial interpretations.
 
-| Album | Artwork source |
-| --- | --- |
-| Pink Floyd — The Dark Side of the Moon | [Apple Music](https://music.apple.com/us/album/the-dark-side-of-the-moon/1065973699) |
-| Linkin Park — Meteora | [Apple Music](https://music.apple.com/us/album/meteora/528435845) |
-| Bring Me the Horizon — Sempiternal | [Apple Music](https://music.apple.com/us/album/sempiternal/598282638) |
-| Tame Impala — Currents | [Apple Music](https://music.apple.com/us/album/currents/1440838039) |
-| Chase Atlantic — Chase Atlantic | [Apple Music](https://music.apple.com/us/album/chase-atlantic/1290755604) |
-| The Weeknd — House of Balloons | [Apple Music](https://music.apple.com/us/album/house-of-balloons-original/1558941834) |
-
-The original six starter instrumental loops are in public/about/audio. Replace these files with recordings that you have the rights to distribute and synchronize. Playback is opt-in, with volume and automatic chapter crossfades.
-
-## Run
-
-From frontend:
-
-    npm ci
-    npm run dev
-
-Visit http://localhost:3000/about.
-
-The Three.js scene is deliberately a lightweight stylized starter environment. Future production assets can replace the procedural props in StudioProps.tsx with optimized, licensed GLB models.
+Run from frontend with the existing npm run dev and open /about.

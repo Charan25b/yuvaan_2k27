@@ -1,0 +1,229 @@
+"use client";
+import {useFrame} from "@react-three/fiber";
+import {useRef,useMemo,useEffect} from "react";
+import * as THREE from "three";
+import {Box,Cylinder,Stand,makeTexture} from "./StudioProps";
+import type {Album,Point} from "./collection";
+import {playerPoint,smooth} from "./playback";
+
+export type PlaybackClock={current:number};
+
+export function VinylDisc({color="#a48f72"}:{color?:string}){
+  const texture=useMemo(()=>makeTexture((c,w,h)=>{
+    const center=w/2;
+    c.fillStyle="#111213";c.fillRect(0,0,w,h);
+    for(let r=70;r<250;r+=2.15){c.strokeStyle=r%5<2?"#38393a":"#202121";c.lineWidth=.8;c.beginPath();c.arc(center,center,r,0,Math.PI*2);c.stroke();}
+    const light=c.createConicGradient(.28,center,center);
+    light.addColorStop(0,"#ffffff00");light.addColorStop(.11,"#ffffff33");light.addColorStop(.2,"#ffffff00");light.addColorStop(.52,"#ffffff00");light.addColorStop(.61,"#ffffff29");light.addColorStop(.72,"#ffffff00");light.addColorStop(1,"#ffffff00");
+    c.fillStyle=light;c.beginPath();c.arc(center,center,250,0,Math.PI*2);c.fill();
+    c.fillStyle=color;c.beginPath();c.arc(center,center,79,0,Math.PI*2);c.fill();
+    c.fillStyle="#252322";c.textAlign="center";c.font="bold 15px Arial";c.fillText("YUVAAN",center,center-24);c.fillRect(center-31,center+18,62,3);c.beginPath();c.arc(center,center,7,0,Math.PI*2);c.fill();
+  }),[color]);
+  useEffect(()=>()=>texture.dispose(),[texture]);
+  return <group>
+    <Cylinder radius={.33} height={.016} color="#111213" segments={96}/>
+    <mesh position={[0,.009,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.33,96]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>
+  </group>
+}
+
+export function CassetteTape({clock,active,color}:{clock:PlaybackClock;active:boolean;color:string}){
+  const left=useRef<THREE.Group>(null),right=useRef<THREE.Group>(null);
+  useFrame(()=>{
+    const time=active?Math.max(0,clock.current-1.85):0;
+    if(left.current)left.current.rotation.z=time*5;
+    if(right.current)right.current.rotation.z=time*7.4;
+  });
+  return <group>
+    <Box size={[.335,.216,.037]} color="#514d41" roughness={.35}/>
+    <Box pos={[0,.015,.021]} size={[.295,.148,.008]} color={color}/>
+    <Box pos={[0,.006,.028]} size={[.244,.076,.009]} color="#1b1d1c" roughness={.24}/>
+    {[-.077,.077].map((x,i)=><group key={x} position={[x,.006,.034]} ref={i===0?left:right}>
+      <mesh><ringGeometry args={[.02,i===0?.036:.031,48]}/><meshStandardMaterial color="#51392b" roughness={.55}/></mesh>
+      <Cylinder radius={.021} height={.008} color="#b9bcb2" rotation={[Math.PI/2,0,0]}/>
+      {Array.from({length:6},(_,j)=><Box key={j} pos={[Math.cos(j*Math.PI/3)*.014,Math.sin(j*Math.PI/3)*.014,.006]} size={[.006,.006,.007]} color="#282b28" rotation={[0,0,j*Math.PI/3]}/>)}
+      <Cylinder radius={.007} height={.012} color="#242625" rotation={[Math.PI/2,0,0]}/>
+      </group>)}
+    <Box pos={[0,-.026,.036]} size={[.17,.007,.003]} color="#6f4833"/>
+    <Box pos={[0,-.074,.023]} size={[.216,.04,.017]} color="#30302b"/>
+    {[-.13,.13].flatMap(x=>[-.082,.082].map(y=><Cylinder key={x+":"+y} pos={[x,y,.026]} radius={.007} height={.004} color="#a3a4a0" metal={.8} rotation={[Math.PI/2,0,0]}/>))}
+  </group>
+}
+
+function CompactDisc(){
+  const texture=useMemo(()=>makeTexture((c,w,h)=>{
+    const center=w/2;
+    const light=c.createConicGradient(0,center,center);
+    for(const [stop,color] of [[0,"#adb9ba"],[.12,"#e1a5d0"],[.22,"#8ed5cb"],[.38,"#eadc90"],[.5,"#87969b"],[.65,"#a899df"],[.85,"#b3deb8"],[1,"#adb9ba"]] as const)light.addColorStop(stop,color);
+    c.fillStyle=light;c.fillRect(0,0,w,h);
+    c.strokeStyle="#dae1df";for(let r=35;r<250;r+=4){c.beginPath();c.arc(center,center,r,0,Math.PI*2);c.stroke();}
+    c.fillStyle="#182120";c.beginPath();c.arc(center,center,26,0,Math.PI*2);c.fill();
+  }),[]);
+  useEffect(()=>()=>texture.dispose(),[texture]);
+  return <mesh rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.025,.18,96]}/><meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide}/></mesh>
+}
+
+export function MediaTransfer({album,clock}:{album:Album;clock:PlaybackClock}){
+  const carrier=useRef<THREE.Group>(null);
+  const rotor=useRef<THREE.Group>(null);
+  const start=useMemo(()=>{
+    const v=new THREE.Vector3(...album.position);
+    if(album.format==="record"){v.x+=.035;v.z+=.42;}
+    return v;
+  },[album]);
+  const device=playerPoint(album);
+  const destination=useMemo(()=>new THREE.Vector3(
+    device[0]+(album.format==="record"?-.13:album.format==="cassette"?-.17:0),
+    device[1]+(album.format==="record"?.125:album.format==="cassette"?.035:.096),
+    device[2]+(album.format==="cassette"?.29:album.format==="cd"?.25:0)
+  ),[album.format,device]);
+  const q1=useMemo(()=>new THREE.Quaternion().setFromEuler(new THREE.Euler(album.format==="record"?Math.PI/2:0,album.format==="record"?-Math.PI/2+.12:0,0,"YXZ")),[album.format]);
+  const q2=useMemo(()=>new THREE.Quaternion().identity(),[]);
+  const pointRef=useRef(new THREE.Vector3());
+  useFrame(()=>{
+    if(!carrier.current||!rotor.current)return;
+    const t=clock.current;
+    const travel=smooth((t-.58)/1.36);
+    const p=pointRef.current;
+    p.copy(start).lerp(destination,travel);
+    p.y+=Math.sin(travel*Math.PI)*.42;
+    if(album.format==="record")p.x-=Math.sin(travel*Math.PI)*.35;
+    if(album.format==="cassette")p.z+=Math.sin(travel*Math.PI)*.23;
+    if(album.format==="cd")p.z-=smooth((t-1.95)/.55)*.25;
+    carrier.current.position.copy(p);
+    const initialScale=album.format==="record"?1.5:1;
+    carrier.current.scale.setScalar(THREE.MathUtils.lerp(initialScale,1,travel));
+    carrier.current.quaternion.copy(q1).slerp(q2,travel);
+    if(album.format==="cassette"){
+      carrier.current.rotation.set(THREE.MathUtils.lerp(-1.48,0,travel),album.id==="nirvana"?Math.sin(travel*Math.PI)*Math.PI:0,0);
+    }
+    rotor.current.rotation.y=album.format==="cassette"?0:Math.max(0,t-1.95)*(album.format==="cd"?15:3.49);
+  });
+  return <group ref={carrier}><group ref={rotor}>
+    {album.format==="record"?<VinylDisc color={album.color}/>:album.format==="cassette"?<CassetteTape clock={clock} active color={album.color}/>:<CompactDisc/>}
+  </group></group>;
+}
+
+export function CDTray({clock,active}:{clock:PlaybackClock;active:boolean}){
+ const tray=useRef<THREE.Group>(null);
+ useFrame(()=>{if(tray.current)tray.current.position.z=active?.25*smooth((clock.current-.48)/.55)*(1-smooth((clock.current-1.95)/.55)):0;});
+ return <group ref={tray} position={[0,.068,0]}><Box size={[.44,.02,.40]} color="#35383a"/><Cylinder pos={[0,.013,0]} radius={.19} height={.007} color="#202322" segments={64}/><Cylinder pos={[0,.02,0]} radius={.034} height={.016} color="#81827e" metal={.8}/></group>;
+}
+
+export function Tonearm({clock,active}:{clock:PlaybackClock;active:boolean}){
+ const arm=useRef<THREE.Group>(null);
+ useFrame(()=>{if(arm.current){
+   const t=active?clock.current:0;
+   arm.current.rotation.y=THREE.MathUtils.lerp(-.74,.10,smooth((t-1.82)/.65));
+   arm.current.rotation.x=THREE.MathUtils.lerp(-.16,.03,smooth((t-2.48)/.42));
+ }});
+ return <group position={[.35,.20,-.22]} ref={arm}><Stand a={[0,0,0]} b={[-.1,-.025,.32]} color="#d2d1c7" radius={.012}/><Stand a={[-.1,-.025,.32]} b={[-.27,-.052,.27]} color="#c1c0b9" radius={.012}/><Box pos={[-.285,-.065,.265]} size={[.065,.032,.045]} color="#272b2b"/><Stand a={[-.285,-.075,.265]} b={[-.285,-.095,.265]} radius={.003} color="#d9d7cd"/></group>
+}
+
+export function Wheel({clock,active}:{clock:PlaybackClock;active:boolean}){
+ const wheel=useRef<THREE.Group>(null);
+ const button=useRef<THREE.Group>(null);
+ useFrame(()=>{if(wheel.current)wheel.current.rotation.z=active?-Math.PI*1.2*smooth((clock.current-.8)/.8):0;if(button.current){const t=active?clock.current:0;button.current.position.z=.008-.006*Math.sin(Math.PI*smooth((t-1.12)/.36));}});
+ return <group ref={wheel} position={[0,-.075,.027]}><Cylinder radius={.064} height={.012} color="#9c9c95" rotation={[Math.PI/2,0,0]}/><group ref={button} position={[0,0,.008]}><Cylinder radius={.025} height={.011} rotation={[Math.PI/2,0,0]} color="#cecec4"/></group><Box pos={[0,.046,.008]} size={[.018,.005,.003]} color="#343535"/></group>
+}
+export function RadioNeedle({clock,active}:{clock:PlaybackClock;active:boolean}){
+ const needle=useRef<THREE.Group>(null);
+ const knob=useRef<THREE.Group>(null);
+ useFrame(()=>{const t=active?smooth((clock.current-.85)/1.4):0;if(needle.current)needle.current.position.x=.058+t*.174;if(knob.current)knob.current.rotation.z=-t*Math.PI*1.6;});
+ return <><group ref={needle} position={[.058,.11,.20]}><Box size={[.006,.07,.01]} color="#b64e29" glow/></group><group ref={knob} position={[.23,-.06,.20]}><Cylinder radius={.05} height={.04} rotation={[Math.PI/2,0,0]} color="#3e3b32"/><Box pos={[0,.033,.026]} size={[.006,.019,.004]} color="#e8d9bd"/></group></>
+}
+
+export function TVPower({clock,active,position}:{clock:PlaybackClock;active:boolean;position:Point}){
+ const screen=useRef<THREE.Group>(null);
+ const texture=useMemo(()=>makeTexture((c,w,h)=>{
+   c.clearRect(0,0,w,h);
+   c.beginPath();c.roundRect(0,0,w,h,32);c.clip();
+   const phosphor=c.createRadialGradient(w/2,h/2,w*.06,w/2,h/2,w*.62);
+   phosphor.addColorStop(0,"#62766d");phosphor.addColorStop(.75,"#2d3c35");phosphor.addColorStop(1,"#18221e");
+   c.fillStyle=phosphor;c.fillRect(0,0,w,h);
+   for(let y=0;y<h;y+=4){c.fillStyle="#09150f30";c.fillRect(0,y,w,1);}
+   c.fillStyle="#c0d8ca";c.font="bold 23px monospace";c.fillText("CH 01",25,41);c.textAlign="center";c.font="bold 40px monospace";c.fillText("YUVAAN TV",w/2,h*.57);
+ },512,400),[]);
+ useEffect(()=>()=>texture.dispose(),[texture]);
+ useFrame(()=>{if(screen.current){screen.current.visible=active&&clock.current>.95;screen.current.scale.y=.012+.988*smooth((clock.current-1.15)/.85);}});
+ return <group ref={screen} position={position}><mesh><planeGeometry args={[.53,.426]}/><meshBasicMaterial map={texture} toneMapped={false} transparent depthWrite={false}/></mesh></group>
+}
+
+/** An actual player display is painted onto its screen surface. The playback
+ * progress, queue selection and touch feedback belong to the physical prop. */
+export function PlayerScreen({albums,target,phone,clock}:{albums:Album[];target:Album|null;phone:boolean;clock:PlaybackClock}){
+ const images=useRef(new Map<string,HTMLImageElement>());
+ const texture=useMemo(()=>makeTexture((c,w,h)=>{c.fillStyle="#111820";c.fillRect(0,0,w,h);},phone?384:320,phone?672:208),[phone]);
+ const screenMaterial=useRef<THREE.MeshBasicMaterial>(null);
+ const lastFrame=useRef(-1);
+ const lastTarget=useRef<string|null>(null);
+ useEffect(()=>{
+   let cancelled=false;
+   for(const album of albums){
+     if(!album.artwork)continue;
+     const image=new Image();
+     image.onload=()=>{if(!cancelled){images.current.set(album.id,image);lastFrame.current=-1;}};
+     image.src=album.artwork;
+   }
+   return ()=>{cancelled=true;};
+ },[albums]);
+ useEffect(()=>()=>texture.dispose(),[texture]);
+ useFrame(()=>{
+   const frame=target?Math.floor(clock.current*18):0;
+   if(frame===lastFrame.current&&lastTarget.current===(target?.id??null))return;
+   lastFrame.current=frame;lastTarget.current=target?.id??null;
+   const screenTexture=screenMaterial.current?.map;if(!screenTexture)return;
+   const canvas=screenTexture.image as HTMLCanvasElement;
+   const ctx=canvas.getContext("2d");if(!ctx)return;
+   const {width:w,height:h}=canvas;
+   const t=clock.current;
+   const playing=target&&t>1.25;
+   ctx.fillStyle="#111820";ctx.fillRect(0,0,w,h);
+   ctx.fillStyle="#bdc9ca";ctx.font="bold 18px Arial";
+   ctx.fillText("YUVAAN",18,27);
+   ctx.fillStyle="#9ba7a9";ctx.textAlign="right";ctx.font="14px Arial";ctx.fillText("LOCAL LIBRARY",w-18,27);ctx.textAlign="left";
+   const drawArt=(album:Album,x:number,y:number,size:number)=>{
+     const art=images.current.get(album.id);
+     ctx.fillStyle=album.color;ctx.fillRect(x,y,size,size);
+     if(art)ctx.drawImage(art,x,y,size,size);
+   };
+   if(playing){
+     const zoom=smooth((t-1.25)/.65);
+     const size=phone?120+155*zoom:70;
+     const x=phone?(w-size)/2:18,y=phone?80:52;
+     drawArt(target,x,y,size);
+     ctx.fillStyle="#f4f2eb";ctx.font=phone?"bold 27px Arial":"bold 19px Arial";
+     ctx.fillText(target.title,phone?25:102,phone?400:82,phone?w-50:w-116);
+     ctx.fillStyle="#b3bfc2";ctx.font=phone?"19px Arial":"15px Arial";
+     ctx.fillText(target.artist,phone?25:102,phone?432:106,phone?w-50:w-116);
+     ctx.fillStyle="#455057";ctx.fillRect(22,phone?h-116:h-30,w-44,5);
+     ctx.fillStyle="#ece2c8";ctx.fillRect(22,phone?h-116:h-30,(w-44)*(.05+.8*smooth((t-1.35)/2.2)),5);
+     ctx.fillStyle="#ebe3d1";ctx.font=phone?"bold 38px Arial":"bold 19px Arial";ctx.textAlign="center";ctx.fillText("Ⅱ",w/2,phone?h-39:h-42);ctx.textAlign="left";
+   }else{
+     ctx.fillStyle="#f0ebdf";ctx.font=phone?"bold 28px Arial":"bold 17px Arial";ctx.fillText(phone?"Your queue":"Albums",18,phone?69:49);
+     albums.forEach((album,i)=>{
+       const y=(phone?104:61)+i*(phone?160:69);
+       const size=phone?120:56;
+       if(target?.id===album.id){ctx.fillStyle="#3a4549";ctx.fillRect(12,y-5,w-24,size+10);}
+       drawArt(album,18,y,size);
+       ctx.fillStyle="#f0ece3";ctx.font=phone?"bold 24px Arial":"bold 17px Arial";
+       ctx.fillText(album.title,18+size+12,y+(phone?44:22),w-size-53);
+       ctx.fillStyle="#b0b9b7";ctx.font=phone?"18px Arial":"13px Arial";
+       ctx.fillText(album.artist,18+size+12,y+(phone?76:41),w-size-53);
+       if(phone){ctx.fillStyle="#e3dcd0";ctx.font="25px Arial";ctx.fillText("▶",w-50,y+70);}
+     });
+     if(phone&&target&&t>.65){const a=smooth((t-.65)/.55);ctx.strokeStyle=`rgba(230,220,255,${1-a})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(w-40,174+albums.findIndex(a=>a.id===target.id)*160,12+35*a,0,Math.PI*2);ctx.stroke();}
+   }
+   screenTexture.needsUpdate=true;
+ });
+ return <mesh position={[0,phone?0:.09,.037]}><planeGeometry args={[phone?.225:.164,phone?.401:.127]}/><meshBasicMaterial ref={screenMaterial} map={texture} toneMapped={false}/></mesh>
+}
+
+export function DialScale(){
+ const texture=useMemo(()=>makeTexture((c,w,h)=>{
+   c.fillStyle="#b8b08d";c.fillRect(0,0,w,h);c.fillStyle="#35392f";c.font="bold 18px monospace";c.fillText("FM",12,28);
+   for(let i=0;i<31;i++){const x=14+i*(w-28)/30;c.fillRect(x,34,2,i%5===0?20:10);}
+   c.font="bold 13px monospace";["88","92","96","101","106"].forEach((v,i)=>c.fillText(v,12+i*(w-44)/4,72));
+ },256,96),[]);
+ useEffect(()=>()=>texture.dispose(),[texture]);
+ return <mesh position={[.145,.11,.19]}><planeGeometry args={[.22,.083]}/><meshBasicMaterial map={texture}/></mesh>
+}
