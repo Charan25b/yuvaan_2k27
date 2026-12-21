@@ -7,8 +7,10 @@
 }
 
 .section {
+  --nav-height: 96px;
+  --available-height: calc(100dvh - var(--nav-height));
   padding: 23px 0 10px;
-  min-height: calc(100dvh - 96px);
+  min-height: var(--available-height);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -17,6 +19,17 @@
   overflow: clip;
   --ink: #100e22;
   --display: var(--font-bangers), Impact, sans-serif;
+}
+
+/* The last scroll position sits flush with the navigation, including the
+   background behind the inked gutter. */
+:global(.comic-home) .section[data-home-section="events"] { clip-path: none; }
+
+.reveal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .sky, .sky::before, .sky::after {
@@ -189,10 +202,13 @@
 
 .carousel {
   /* The projected front face is ~9% larger than its model. */
-  --h: clamp(350px, calc(84svh - 266px), 464px);
-  --w: clamp(325px, min(30vw, var(--h) * .9), 402px);
+  --h: clamp(300px, calc((var(--available-height) - 231px) / 1.09), max(450px, min(60vw, 1000px)));
+  --w: clamp(290px, min(31vw, var(--h) * .9), 880px);
   --snap: 540ms cubic-bezier(.22,.72,.22,1);
   position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   outline-offset: -5px;
   color: white;
   font-family: var(--font-barlow), sans-serif;
@@ -203,7 +219,8 @@
   --radius-x: calc(var(--w) * 2.4);
   --radius-z: calc(var(--w) * 4.3);
   --reach: 118px;
-  height: calc(var(--h) * 1.09 + 46px);
+  flex: 1 0 auto;
+  min-height: calc(var(--h) * 1.09 + 46px);
   display: grid;
   place-items: center;
   perspective: 1350px;
@@ -428,7 +445,7 @@
     linear-gradient(transparent, #130f23 18%, #090619 100%);
 }
 .controls, .pagination { display: flex; align-items: center; justify-content: center; }
-.controls { height: 44px; }
+.controls { height: 44px; flex-shrink: 0; }
 .prev, .next {
   position: absolute;
   top: calc(50% - 22px);
@@ -443,8 +460,8 @@
   transition: color var(--snap), transform .2s ease;
   cursor: pointer;
 }
-.prev { left: max(2vw, 50% - 830px); }
-.next { right: max(2vw, 50% - 830px); }
+.prev { left: max(2vw, calc(50% - var(--w) * 2.1 + 24px)); }
+.next { right: max(2vw, calc(50% - var(--w) * 2.1 + 24px)); }
 .next svg { transform: scaleX(-1); }
 .prev:hover, .next:hover { color: white; transform: scale(1.08); }
 .pagination button { display: grid; place-items: center; width: 28px; height: 44px; cursor: pointer; }
@@ -463,16 +480,16 @@
 }
 
 @media (min-width: 1680px) and (min-height: 970px) {
-  .carousel { --h: 506px; --w: 438px; }
-  .title { font-size: 42px; }
-  .title[data-long="true"] { font-size: 36px; }
-  .copy p, .facts { font-size: 16px; }
+  .title { font-size: clamp(42px, calc(var(--h) * .085), 57px); }
+  .title[data-long="true"] { font-size: clamp(36px, calc(var(--h) * .07), 48px); }
+  .copy p, .facts { font-size: clamp(16px, calc(var(--h) * .032), 21px); }
 }
 
 /* Keep a single row of three main cards on ultrawide monitors. */
 @media (min-width: 1760px) {
   .stage {
-    max-width: 1760px;
+    max-width: calc(var(--w) * 4.2);
+    width: 100%;
     margin-inline: auto;
     mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent);
   }
@@ -485,17 +502,17 @@
   }
 }
 @media (max-width: 1099px) {
-  .section { min-height: calc(100dvh - 82px); }
+  .section { --nav-height: 82px; }
 }
 @media (max-width: 1100px) {
   .stage { --radius-x: calc(var(--w) * 2.12); }
 }
 @media (max-width: 720px) {
   .carousel {
-    --h: clamp(338px, 86svh - 237px, 408px);
-    --w: min(70vw, var(--h) * .81);
+    --h: clamp(265px, calc((var(--available-height) - 258px) / 1.06), 116vw);
+    --w: min(78vw, var(--h) * .81);
   }
-  .stage { --reach: 72px; height: calc(var(--h) * 1.06 + 38px); }
+  .stage { --reach: 72px; min-height: calc(var(--h) * 1.06 + 38px); }
   .slot { --depth: 18px; }
 
   .prev, .next { width: 44px; height: 44px; }
@@ -518,11 +535,11 @@
   .art { bottom: 42%; }
 }
 @media (max-width: 360px) {
-  .carousel { --w: 73vw; }
+  .carousel { --h: clamp(250px, calc((var(--available-height) - 213px) / 1.06), 116vw); }
 
   .section { padding-block: 19px 4px; }
   .heading .splash { padding-block: .4em; }
-  .stage { height: calc(var(--h) * 1.06 + 24px); }
+  .stage { min-height: calc(var(--h) * 1.06 + 24px); }
   .title[data-long="true"] { font-size: 22px; }
   .tags { font-size: 13px; }
   .tags span { padding-inline: 9px; }
@@ -535,6 +552,32 @@
   .tags { font-size: 14px; }
   .title[data-long="true"] { font-size: min(7vw, 25px); }
 }
+
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .section { flex-direction: row; align-items: center; padding: 12px 12px 6px; gap: 10px; }
+  .section > div:has(> .heading) { flex: 0 0 min(26vw, 260px); width: auto; padding: 0; }
+  .heading { flex-direction: column; gap: 10px; }
+  .heading .splash { width: 100%; font-size: clamp(19px, 3.4vw, 32px); }
+  .allEvents { font-size: clamp(15px, 2vw, 19px); padding-inline: 1em; }
+  .reveal { align-self: stretch; }
+  .carousel {
+    --h: clamp(155px, calc((var(--available-height) - 78px) / 1.09), 350px);
+    --w: calc(var(--h) * .9);
+  }
+  .stage { --reach: 52px; min-height: calc(var(--h) * 1.09 + 20px); }
+  .controls, .pagination button { height: 32px; }
+  .prev, .next { top: calc(50% - 16px); width: 38px; }
+  .prev { left: 0; }
+  .next { right: 0; }
+  .tags { font-size: 10px; }
+  .tags span { padding: 4px 7px; }
+  .copy { inset: 40% 9% 8%; }
+  .title, .title[data-long="true"] { font-size: clamp(17px, calc(var(--h) * .085), 28px); -webkit-text-stroke-width: 2px; }
+  .copy p { font-size: clamp(10px, calc(var(--h) * .045), 13px); }
+  .facts { font-size: 10px; gap: 2px; padding-block: 3px; }
+  .facts dt { font-size: 9px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal, .carousel * { animation: none !important; transition: none !important; }
 }
