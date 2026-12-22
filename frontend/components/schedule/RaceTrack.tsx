@@ -7,12 +7,11 @@ import {
   useState,
 } from "react";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, RefObject } from "react";
 
 import { Canvas, useFrame } from "@react-three/fiber";
 
 import {
-  Html,
   Line,
   useGLTF,
 } from "@react-three/drei";
@@ -338,10 +337,12 @@ function EventMarkers({
   curve,
   events,
   selectedEvent,
+  calloutRefs,
 }: {
   curve: THREE.CatmullRomCurve3;
   events: Event[];
   selectedEvent: number;
+  calloutRefs: RefObject<(HTMLDivElement | null)[]>;
 }) {
   // Offsets [dx, dy, dz] in local curve space around each sector midpoint
   const bannerOffsets: [number, number, number][] = [
@@ -351,30 +352,42 @@ function EventMarkers({
     [13, 0, -2.4],
   ];
 
+  const group = useRef<THREE.Group>(null);
+  const projected = useMemo(() => new THREE.Vector3(), []);
+  const markers = events.slice(0, 4).map((event, index) => {
+    const point = curve.getPointAt((index + 0.5) / 4);
+    const [dx, dy, dz] = bannerOffsets[index];
+    return {
+      event,
+      anchorPoint: new THREE.Vector3(point.x, 0.55, point.z),
+      calloutAnchor: new THREE.Vector3(point.x + dx, 0.55 + dy, point.z + dz),
+    };
+  });
+
+  // The outer React tree owns the labels. Project their positions here so
+  // route caching can hide the canvas without tearing down nested DOM roots.
+  useFrame(({ camera, size }) => {
+    const markerGroup = group.current;
+    if (!markerGroup) return;
+    markerGroup.updateWorldMatrix(true, false);
+    camera.updateMatrixWorld();
+    markers.forEach(({ calloutAnchor }, index) => {
+      const label = calloutRefs.current[index];
+      if (!label) return;
+      projected.copy(calloutAnchor).applyMatrix4(markerGroup.matrixWorld);
+      const distance = projected.distanceTo(camera.position);
+      projected.project(camera);
+      label.style.visibility = projected.z >= -1 && projected.z <= 1 ? "visible" : "hidden";
+      label.style.transform = `translate3d(${(projected.x + 1) * size.width / 2}px, ${(1 - projected.y) * size.height / 2}px, 0) translate(-50%, -50%)`;
+      label.style.zIndex = String(Math.round(100 * (camera.far - distance) / (camera.far - camera.near)));
+    });
+  });
+
   return (
-    <group>
-      {events.slice(0, 4).map((event, index) => {
-        const t = (index + 0.5) / 4;
-
-        const point = curve.getPointAt(t);
-
+    <group ref={group}>
+      {markers.map(({ event, anchorPoint, calloutAnchor }, index) => {
         const color = SECTOR_COLORS[index];
-
         const isActive = selectedEvent === index;
-
-        const [dx, dy, dz] = bannerOffsets[index];
-
-        const anchorPoint = new THREE.Vector3(
-          point.x,
-          0.55,
-          point.z
-        );
-
-        const calloutAnchor = new THREE.Vector3(
-          point.x + dx,
-          0.55 + dy,
-          point.z + dz
-        );
 
         return (
           <group key={event.id}>
@@ -413,9 +426,9 @@ function EventMarkers({
             {isActive && (
               <mesh
                 position={[
-                  point.x,
+                  anchorPoint.x,
                   0.46,
-                  point.z,
+                  anchorPoint.z,
                 ]}
               >
                 <torusGeometry
@@ -429,97 +442,107 @@ function EventMarkers({
                 />
               </mesh>
             )}
-
-            {/* Floating sector banner */}
-
-            <Html
-              position={calloutAnchor}
-              center
-              transform={false}
-              zIndexRange={[100, 0]}
-              style={{
-                pointerEvents: "none",
-              }}
-            >
-              <div
-                className={`sector-callout ${
-                  isActive ? "sector-callout-active" : ""
-                }`}
-                style={
-                  {
-                    "--sector-color": color,
-                    width: "max-content",
-                    minWidth: "160px",
-                    maxWidth: "215px",
-                    padding: "8px 11px",
-                    borderRadius: "10px",
-                    background: isActive
-                      ? "#fffdf8"
-                      : "rgba(255, 250, 240, 0.95)",
-                    border: `1.5px solid ${color}`,
-                    boxShadow: isActive
-                      ? `0 0 0 3px ${color}33, 0 8px 20px rgba(73, 55, 42, 0.18)`
-                      : "0 6px 16px rgba(73, 55, 42, 0.14)",
-                    textAlign: "left",
-                    color: "#25262a",
-                  } as CSSProperties
-                }
-              >
-                <div
-                  className="sector-callout-header"
-                  style={{
-                    display: "inline-block",
-                    padding: "2px 7px",
-                    borderRadius: "5px",
-                    background: color,
-                    color: "#ffffff",
-                    fontSize: "10px",
-                    fontWeight: 900,
-                    letterSpacing: "0.8px",
-                    marginBottom: "4px",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {isActive
-                    ? `NOW • SECTOR 0${index + 1}`
-                    : `SECTOR 0${index + 1}`}
-                </div>
-
-                <div
-                  className="sector-callout-title"
-                  style={{
-                    fontSize: "13px",
-                    fontWeight: 800,
-                    lineHeight: 1.25,
-                    color: "#25262a",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {event.title}
-                </div>
-
-                <div
-                  className="sector-callout-time"
-                  style={{
-                    marginTop: "3px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    fontSize: "11px",
-                    fontWeight: 700,
-                    color: "#72583d",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <span>▦</span>
-                  <span>{event.time}</span>
-                </div>
-              </div>
-            </Html>
           </group>
         );
       })}
     </group>
+  );
+}
+
+function SectorCallouts({ events, selectedEvent, calloutRefs }: {
+  events: Event[];
+  selectedEvent: number;
+  calloutRefs: RefObject<(HTMLDivElement | null)[]>;
+}) {
+  return (
+    <div className="race-callouts" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      {events.slice(0, 4).map((event, index) => {
+        const color = SECTOR_COLORS[index];
+        const isActive = selectedEvent === index;
+        return (
+          <div
+            key={event.id}
+            ref={node => { calloutRefs.current[index] = node; }}
+            style={{ position: "absolute", top: 0, left: 0, visibility: "hidden" }}
+          >
+            <div
+              className={`sector-callout ${
+                isActive ? "sector-callout-active" : ""
+              }`}
+              style={
+                {
+                  "--sector-color": color,
+                  width: "max-content",
+                  minWidth: "160px",
+                  maxWidth: "215px",
+                  padding: "8px 11px",
+                  borderRadius: "10px",
+                  background: isActive
+                    ? "#fffdf8"
+                    : "rgba(255, 250, 240, 0.95)",
+                  border: `1.5px solid ${color}`,
+                  boxShadow: isActive
+                    ? `0 0 0 3px ${color}33, 0 8px 20px rgba(73, 55, 42, 0.18)`
+                    : "0 6px 16px rgba(73, 55, 42, 0.14)",
+                  textAlign: "left",
+                  color: "#25262a",
+                } as CSSProperties
+              }
+            >
+              <div
+                className="sector-callout-header"
+                style={{
+                  display: "inline-block",
+                  padding: "2px 7px",
+                  borderRadius: "5px",
+                  background: color,
+                  color: "#ffffff",
+                  fontSize: "10px",
+                  fontWeight: 900,
+                  letterSpacing: "0.8px",
+                  marginBottom: "4px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {isActive
+                  ? `NOW • SECTOR 0${index + 1}`
+                  : `SECTOR 0${index + 1}`}
+              </div>
+
+              <div
+                className="sector-callout-title"
+                style={{
+                  fontSize: "13px",
+                  fontWeight: 800,
+                  lineHeight: 1.25,
+                  color: "#25262a",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {event.title}
+              </div>
+
+              <div
+                className="sector-callout-time"
+                style={{
+                  marginTop: "3px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  color: "#72583d",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <span>▦</span>
+                <span>{event.time}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -729,6 +752,7 @@ function Circuit({
   onEventChange,
   cameraMode,
   motionEnabled,
+  calloutRefs,
 }: {
   curve: THREE.CatmullRomCurve3 | null;
   events: Event[];
@@ -736,6 +760,7 @@ function Circuit({
   onEventChange: (index: number) => void;
   cameraMode: CameraMode;
   motionEnabled: boolean;
+  calloutRefs: RefObject<(HTMLDivElement | null)[]>;
 }) {
   if (!curve) return null;
 
@@ -773,6 +798,7 @@ function Circuit({
           curve={curve}
           events={events}
           selectedEvent={selectedEvent}
+          calloutRefs={calloutRefs}
         />
 
         <RacingWorld
@@ -805,6 +831,8 @@ export default function RaceTrackScene({
 
   const canvasContainerRef =
     useRef<HTMLDivElement>(null);
+
+  const calloutRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [isVisible, setIsVisible] = useState(true);
 
@@ -993,11 +1021,13 @@ export default function RaceTrackScene({
             selectedEvent={selectedEvent}
             onEventChange={onEventChange}
             cameraMode={cameraMode}
+            calloutRefs={calloutRefs}
             motionEnabled={
               motionEnabled && isVisible
             }
           />
         </Canvas>
+        {curve && <SectorCallouts events={events} selectedEvent={selectedEvent} calloutRefs={calloutRefs} />}
 
         {/* LOADING / ERROR */}
 

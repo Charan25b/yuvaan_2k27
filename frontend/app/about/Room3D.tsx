@@ -1,11 +1,11 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Environment, Html, RoundedBox, useGLTF } from "@react-three/drei";
+import { Environment, RoundedBox, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { collection, type Album, type Point, type Format } from "./collection";
-import { Amp, Box, Cable, Cylinder, Drumkit, Guitar, Keyboard, makeTexture, Monitor, Pedal, Stand, Table, useTextures, Paper, Plant, Headphones } from "./StudioProps";
+import { collection, albumGlow, deviceGlow, type Album, type Point, type Format } from "./collection";
+import { Amp, Box, PickableEdge, Cable, Cylinder, Drumkit, Guitar, Keyboard, makeTexture, Monitor, Pedal, Stand, Table, useTextures, Paper, Plant, Headphones } from "./StudioProps";
 import styles from "./studio.module.css";
 import {CDTray, DialScale, MediaTransfer, PlayerScreen, RadioNeedle, Tonearm, TVPower, Wheel, type PlaybackClock} from "./Playback3D";
 import {PLAYBACK_MS, RETURN_MS, devicePoints, playerPoint, smooth} from "./playback";
@@ -123,30 +123,13 @@ function usePortalInteraction(interactive:boolean, onSelect:()=>void) {
   };
 }
 
-function ObjectGlow({texture,size,hover,position=[0,0,0]}:{texture:THREE.Texture;size:[number,number];hover:boolean;position?:Point}) {
-  return <sprite position={position} scale={[size[0],size[1],1]}>
-    <spriteMaterial map={texture} color="#ffd59a" transparent opacity={hover?.48:.27} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false}/>
-  </sprite>;
-}
-
-function RecordDisplay({album,onSelect,interactive,reduced,glowTexture,selected}: {
-  album:Album;onSelect:(album:Album)=>void;interactive:boolean;reduced:boolean;glowTexture:THREE.Texture;selected:boolean;
+function RecordDisplay({album,onSelect,interactive,selected}: {
+  album:Album;onSelect:(album:Album)=>void;interactive:boolean;selected:boolean;
 }) {
   const {hover,handlers}=usePortalInteraction(interactive,()=>onSelect(album));
-  const record=useRef<THREE.Group>(null);
-  const edge=useRef<THREE.MeshStandardMaterial>(null);
   const sleeveSize=1.08;
 
-  useFrame((_,dt)=>{
-    if(record.current){
-      record.current.position.x=THREE.MathUtils.damp(record.current.position.x,hover&&!reduced?.54:.42,7,dt);
-      if(hover&&!reduced)record.current.rotation.z+=dt*.32;
-    }
-    if(edge.current)edge.current.emissiveIntensity=THREE.MathUtils.damp(edge.current.emissiveIntensity,hover?1.15:.48,6,dt);
-  });
-
   return <group position={album.position} rotation={[0,-Math.PI/2+.12,0]}>
-    <ObjectGlow texture={glowTexture} size={[2.05,1.72]} position={[.18,0,-.07]} hover={hover}/>
     <mesh visible={false} position={[.23,0,.045]} {...handlers}>
       <boxGeometry args={[1.66,1.19,.20]}/>
       <meshBasicMaterial/>
@@ -154,10 +137,10 @@ function RecordDisplay({album,onSelect,interactive,reduced,glowTexture,selected}
     {/* A stained-wood mount and brass lip support the sleeve and exposed vinyl. */}
     <Box pos={[.18,0,-.09]} size={[1.52,1.18,.075]} color="#332c28" roughness={.55}/>
     <Box pos={[.18,-.59,.01]} size={[1.53,.045,.23]} color="#6c523b" roughness={.48}/>
-    <Box pos={[.18,-.565,.13]} size={[1.53,.022,.021]} color="#c6a573" metal={.55} glow/>
+    <Box pos={[.18,-.565,.13]} size={[1.53,.022,.021]} color="#c6a573" metal={.55}/>
 
-    <group ref={record} position={[.42,0,-.015]} visible={!selected}>
-      <mesh rotation={[Math.PI/2,0,0]} castShadow><cylinderGeometry args={[.495,.495,.028,64]}/><meshStandardMaterial color="#141518" roughness={.38} metalness={.26}/></mesh>
+    <group position={[.42,0,-.015]} visible={!selected}>
+      <mesh rotation={[Math.PI/2,0,0]} castShadow><cylinderGeometry args={[.495,.495,.028,64]}/><meshStandardMaterial color="#141518" roughness={.38} metalness={.26}/><PickableEdge active={hover} color={albumGlow[album.id]}/></mesh>
       {Array.from({length:19},(_,i)=><mesh key={i} position={[0,0,.016]}>
         <ringGeometry args={[.18+i*.016,.181+i*.016,64]}/>
         <meshBasicMaterial color={i%3===0?"#565752":"#292a2d"}/>
@@ -169,37 +152,33 @@ function RecordDisplay({album,onSelect,interactive,reduced,glowTexture,selected}
 
     <mesh position={[0,0,.012]} castShadow receiveShadow>
       <boxGeometry args={[sleeveSize+.026,sleeveSize+.026,.047]}/>
-      <meshStandardMaterial ref={edge} color="#7a6d57" emissive="#e7c58e" emissiveIntensity={.48} roughness={.63}/>
+      <meshStandardMaterial color="#7a6d57" roughness={.63}/><PickableEdge active={hover} color={albumGlow[album.id]}/>
     </mesh>
     <Box pos={[0,0,.027]} size={[sleeveSize,sleeveSize,.044]} color="#252422"/>
     <Cover album={album} width={sleeveSize*.975} height={sleeveSize*.975}/>
-    {hover&&<Html wrapperClass={styles.tooltipWrapper} center position={[0,.75,.12]} zIndexRange={[15,0]} style={{pointerEvents:"none"}}><div className={styles.objectTooltip}><strong>{album.title}</strong><span>{album.artist} · {album.chapter}</span></div></Html>}
   </group>;
 }
 
-function PortalObject({album,onSelect,interactive,selected,glowTexture,clock}: {album:Album;onSelect:(album:Album)=>void;interactive:boolean;selected:boolean;glowTexture:THREE.Texture;clock:PlaybackClock}) {
+function PortalObject({album,onSelect,interactive,selected,clock}: {album:Album;onSelect:(album:Album)=>void;interactive:boolean;selected:boolean;clock:PlaybackClock}) {
   const {hover,handlers}=usePortalInteraction(interactive,()=>onSelect(album));
-  const edge=useRef<THREE.MeshStandardMaterial>(null);
   const group=useRef<THREE.Group>(null);
   const scan=useRef<THREE.Group>(null);
   const isNotebook=album.format==="notebook", isTicket=album.format==="ticket", isCassette=album.format==="cassette";
   const size:Point=isTicket?[.48,.32,.036]:isNotebook?[.62,.62,.075]:isCassette?[.33,.22,.045]:[.31,.31,.035];
   const rotation:Point=isTicket?[0,0,-.10]:isNotebook?[-1.5,0,-.25]:[-1.48,0,(collection.indexOf(album)%3-1)*.12];
   useFrame((_,dt)=>{
-    if(edge.current) edge.current.emissiveIntensity=THREE.MathUtils.damp(edge.current.emissiveIntensity,hover?1.2:.65,6,dt);
     if(group.current) {
       const lift=isTicket&&selected?smooth((clock.current-.5)/.65):0;
-      group.current.position.y=THREE.MathUtils.damp(group.current.position.y,selected?.08+lift*.09:hover?.025:0,7,dt);
+      group.current.position.y=THREE.MathUtils.damp(group.current.position.y,selected?.08+lift*.09:0,7,dt);
       group.current.position.z=THREE.MathUtils.damp(group.current.position.z,selected?.08+lift*.24:0,5,dt);
       if(isTicket)group.current.rotation.y=selected?Math.sin(smooth((clock.current-.8)/.85)*Math.PI)*.35:0;
     }
     if(scan.current){scan.current.visible=isTicket&&selected&&clock.current>1.5&&clock.current<2.8;scan.current.position.y=-.14+.28*smooth((clock.current-1.5)/1.1);}
   });
   return <group position={album.position} rotation={rotation}>
-    <ObjectGlow texture={glowTexture} size={[size[0]*(isNotebook?2.0:1.85),Math.max(.42,size[1]*(isNotebook?1.8:1.3))]} hover={hover}/>
     <mesh position={[0,0,.055]} visible={false} {...handlers}><boxGeometry args={[size[0]+.09,size[1]+.09,.15]}/><meshBasicMaterial/></mesh>
     <group ref={group}>
-      <mesh castShadow receiveShadow><boxGeometry args={[size[0]+.025,size[1]+.025,size[2]]}/><meshStandardMaterial color="#c7ba9d" emissive="#f5dfad" emissiveIntensity={.45} roughness={.7} ref={edge}/></mesh>
+      <mesh castShadow receiveShadow><boxGeometry args={[size[0]+.025,size[1]+.025,size[2]]}/><meshStandardMaterial color="#c7ba9d" roughness={.7}/><PickableEdge active={hover} color={albumGlow[album.id]}/></mesh>
       <Box pos={[0,0,.014]} size={size} color={isNotebook?"#715031":isCassette?"#353733":"#44413c"}/>
       {isNotebook&&<group>
         <Box pos={[.015,0,.002]} size={[size[0]-.055,size[1]-.035,.075]} color="#e6cda4"/>
@@ -209,19 +188,17 @@ function PortalObject({album,onSelect,interactive,selected,glowTexture,clock}: {
       <group position={isCassette?[0,.04,0]:[0,0,0]}><Cover album={album} width={isCassette?size[1]*.56:size[0]*.94} height={size[1]*(isCassette?.56:.94)}/></group>
       {isTicket&&<group ref={scan}><Box pos={[0,0,.066]} size={[.45,.008,.004]} color="#7de0c4" glow/></group>}
       {isCassette&&<group position={[0,-.048,.058]}><Box size={[size[0]*.63,.055,.008]} color="#222321"/>{[-.068,.068].map(x=><group key={x}><Cylinder pos={[x,0,.012]} radius={.024} height={.012} color="#c9c3b1" rotation={[Math.PI/2,0,0]}/><Cylinder pos={[x,0,.019]} radius={.013} height={.006} color="#272a25" rotation={[Math.PI/2,0,0]}/></group>)}</group>}
-      {hover&&interactive&&<Html wrapperClass={styles.tooltipWrapper} center position={[0,size[1]/2+.18,.15]} zIndexRange={[15,0]} style={{pointerEvents:"none"}}><div className={styles.objectTooltip}><strong>{album.title}</strong><span>{album.artist} · {album.chapter}</span></div></Html>}
     </group>
   </group>;
 }
 
-function Turntable({pos,interactive,onSelect,reduced,glowTexture,active,clock}:{pos:Point;interactive:boolean;onSelect:()=>void;reduced:boolean;glowTexture:THREE.Texture;active:boolean;clock:PlaybackClock}) {
+function Turntable({pos,interactive,onSelect,reduced,active,clock,edgeColor}:{pos:Point;interactive:boolean;onSelect:()=>void;reduced:boolean;active:boolean;clock:PlaybackClock;edgeColor:string}) {
   const record=useRef<THREE.Group>(null);
   const {hover,handlers}=usePortalInteraction(interactive,onSelect);
   useFrame((_,dt)=>{if(record.current&&!reduced&&active)record.current.rotation.y+=dt*3.49;});
   return <group position={pos}>
-    <ObjectGlow texture={glowTexture} size={[1.6,.82]} hover={hover} position={[0,.12,0]}/>
     <mesh position={[0,.12,0]} visible={false} {...handlers}><boxGeometry args={[1.09,.32,.85]}/><meshBasicMaterial/></mesh>
-    <RoundedBox args={[1.03,.16,.79]} radius={.022} smoothness={3}><meshStandardMaterial color="#61594c" roughness={.48}/></RoundedBox><Box pos={[0,.004,.403]} size={[1.0,.014,.012]} color="#cbb88e" glow/><Box pos={[0,.087,0]} size={[1,.025,.75]} color="#c6bcaa" glow={hover}/>
+    <RoundedBox args={[1.03,.16,.79]} radius={.022} smoothness={3}><meshStandardMaterial color="#61594c" roughness={.48}/><PickableEdge active={hover} color={edgeColor}/></RoundedBox><Box pos={[0,.004,.403]} size={[1.0,.014,.012]} color="#cbb88e" glow/><Box pos={[0,.087,0]} size={[1,.025,.75]} color="#c6bcaa"/>
     <group position={[-.13,.112,0]} ref={record}>
       <Cylinder radius={.342} height={.036} color="#555651" metal={.8}/>
       <Cylinder radius={.33} height={.038} color="#222322"/>
@@ -231,13 +208,12 @@ function Turntable({pos,interactive,onSelect,reduced,glowTexture,active,clock}:{
     </group>
     <Cylinder pos={[.35,.14,-.22]} radius={.06} height={.095} color="#444741" metal={.5}/><Tonearm clock={clock} active={active}/>
     <Box pos={[.38,.1,.25]} size={[.13,.035,.10]} color="#dad0b5" glow/>
-    {hover&&interactive&&<Html wrapperClass={styles.tooltipWrapper} center position={[0,.56,0]} style={{pointerEvents:"none"}}><div className={styles.objectTooltip}><strong>Turntable</strong></div></Html>}
   </group>;
 }
-function CassetteDeck({pos,active,clock}:{pos:Point;active:boolean;clock:PlaybackClock}) {
+function CassetteDeck({pos,active,clock,highlighted,edgeColor}:{pos:Point;active:boolean;clock:PlaybackClock;highlighted:boolean;edgeColor:string}) {
   const door=useRef<THREE.Group>(null);
   useFrame(()=>{if(door.current){const t=active?clock.current:0;door.current.rotation.x=.9*smooth((t-.55)/.45)*(1-smooth((t-1.78)/.35));}});
-  return <group position={pos}><Box size={[.95,.32,.49]} color="#53554f"/><Box pos={[0,0,.25]} size={[.92,.30,.025]} color="#b8b2a3"/><Box pos={[-.17,.035,.27]} size={[.44,.23,.022]} color="#151715"/>
+  return <group position={pos}><Box size={[.95,.32,.49]} color="#53554f" highlighted={highlighted} edgeColor={edgeColor}/><Box pos={[0,0,.25]} size={[.92,.30,.025]} color="#b8b2a3"/><Box pos={[-.17,.035,.27]} size={[.44,.23,.022]} color="#151715"/>
     <group ref={door} position={[-.17,-.09,.32]}><Box pos={[0,.015,0]} size={[.45,.035,.018]} color="#5b5a54"/><Box pos={[0,.225,0]} size={[.45,.03,.018]} color="#5b5a54"/>
       {[-.215,.215].map(x=><Box key={x} pos={[x,.12,0]} size={[.025,.22,.018]} color="#65635c"/>)}
       <mesh position={[0,.12,.012]}><planeGeometry args={[.40,.192]}/><meshStandardMaterial color="#d4d9d4" transparent opacity={.12} roughness={.13} depthWrite={false}/></mesh>
@@ -251,32 +227,30 @@ const deviceHitSizes:Partial<Record<Format,Point>>={
   mp3:[.34,.23,.48], phone:[.37,.23,.56],
   radio:[.73,.52,.37], tv:[.98,.82,.76],
 };
-function DevicePortal({format,position,interactive,onDevice,children,glowTexture}:{format:Format;position:Point;interactive:boolean;onDevice:(format:Format)=>void;children:React.ReactNode;glowTexture:THREE.Texture}) {
+function DevicePortal({format,position,interactive,onDevice,children}:{format:Format;position:Point;interactive:boolean;onDevice:(format:Format)=>void;children:(highlighted:boolean)=>React.ReactNode}) {
   const {hover,handlers}=usePortalInteraction(interactive,()=>onDevice(format));
   const size=deviceHitSizes[format]??[.5,.5,.5];
-  const label={record:"Turntable",cassette:"Cassette deck",cd:"CD player",mp3:"MP3 player",phone:"Pocket playlist",radio:"FM radio",tv:"Yuvaan TV",notebook:"Notebook",ticket:"Pass"}[format];
   return <group position={position}>
-    <ObjectGlow texture={glowTexture} size={[size[0]*1.7,Math.max(.48,size[1]*1.6)]} hover={hover} position={[0,format==="mp3"||format==="phone"?.08:0,0]}/>
     <mesh visible={false} {...handlers}><boxGeometry args={size}/><meshBasicMaterial/></mesh>
-    {children}
+    {children(hover)}
 
-    {hover&&<Html wrapperClass={styles.tooltipWrapper} center position={[0,.42,.15]} style={{pointerEvents:"none"}}><div className={styles.objectTooltip}><strong>{label}</strong></div></Html>}
   </group>;
 }
-function DeviceModel({format,clock,target}:{format:Format;clock:PlaybackClock;target:Album|null}){
+function DeviceModel({format,clock,target,highlighted}:{format:Format;clock:PlaybackClock;target:Album|null;highlighted:boolean}){
+  const edgeColor=target?.format===format?albumGlow[target.id]:deviceGlow[format];
   if(format==="mp3"||format==="phone"){
     const phone=format==="phone";
     const active=target?.format===format;
     const items=collection.filter(album=>album.format===format);
     return <group rotation={[-1.45,0,.09]}>
-      <RoundedBox args={[phone?.25:.19,phone?.46:.33,.045]} radius={phone?.021:.012} smoothness={3}><meshStandardMaterial color={phone?"#202326":"#aab0af"} metalness={.55} roughness={.27}/></RoundedBox>
+      <RoundedBox args={[phone?.25:.19,phone?.46:.33,.045]} radius={phone?.021:.012} smoothness={3}><meshStandardMaterial color={phone?"#202326":"#aab0af"} metalness={.55} roughness={.27}/><PickableEdge active={highlighted} color={edgeColor}/></RoundedBox>
       <RoundedBox position={[0,phone?0:.09,.025]} args={[phone?.233:.172,phone?.42:.139,.01]} radius={.005} smoothness={3}><meshStandardMaterial color="#161c21" roughness={.22}/></RoundedBox>
       <PlayerScreen albums={items} target={active?target:null} phone={phone} clock={clock}/>
       {phone?<><Box pos={[0,.207,.033]} size={[.055,.006,.002]} color="#222526"/><Cylinder pos={[.052,.207,.034]} radius={.005} height={.003} rotation={[Math.PI/2,0,0]} color="#33434c"/><Box pos={[-.126,.10,0]} size={[.008,.055,.012]} color="#50565a"/></>:<Wheel clock={clock} active={active}/>}
     </group>;
   }
   if(format==="cd")return <group>
-    <Box pos={[0,-.042,0]} size={[.76,.075,.49]} color="#b6b8b1" metal={.5}/>
+    <Box pos={[0,-.042,0]} size={[.76,.075,.49]} color="#b6b8b1" metal={.5} highlighted={highlighted} edgeColor={edgeColor}/>
     {[-.30,.30].map(x=><Box key={x} pos={[x,.047,0]} size={[.16,.10,.49]} color="#9da09c" metal={.6}/>)}
     <Box pos={[0,.055,-.21]} size={[.45,.105,.08]} color="#878c89" metal={.6}/>
     <CDTray clock={clock} active={target?.format==="cd"}/>
@@ -285,8 +259,8 @@ function DeviceModel({format,clock,target}:{format:Format;clock:PlaybackClock;ta
     <Box pos={[.28,.037,.265]} size={[.09,.025,.008]} color="#6d977c" glow/>
     <Cylinder pos={[-.30,.045,.265]} radius={.027} height={.025} rotation={[Math.PI/2,0,0]} color="#cfcdc2"/>
   </group>;
-  if(format==="radio")return <group><RoundedBox args={[.67,.47,.30]} radius={.025} smoothness={3}><meshStandardMaterial color="#655442" roughness={.6}/></RoundedBox><Box pos={[0,0,.16]} size={[.63,.43,.035]} color="#b3a68d"/><Box pos={[-.14,-.04,.184]} size={[.29,.26,.012]} color="#393a32"/>{Array.from({length:9},(_,i)=><Box key={i} pos={[-.14,-.14+i*.025,.194]} size={[.25,.008,.01]} color="#8c8776"/>)}<DialScale/><Cylinder pos={[.07,-.06,.20]} radius={.05} height={.04} rotation={[Math.PI/2,0,0]} color="#3e3b32"/><RadioNeedle clock={clock} active={target?.format==="radio"}/><Stand a={[.24,.22,0]} b={[.39,.85,-.02]} color="#b1b2a9" radius={.009}/></group>;
-  return <group><Suspense fallback={null}><LicensedProp asset="television_02" position={[0,-.36,0]} scale={1.75}/></Suspense><TVPower clock={clock} active={target?.format==="tv"} position={[0,.10,.223]}/></group>;
+  if(format==="radio")return <group><RoundedBox args={[.67,.47,.30]} radius={.025} smoothness={3}><meshStandardMaterial color="#655442" roughness={.6}/><PickableEdge active={highlighted} color={edgeColor}/></RoundedBox><Box pos={[0,0,.16]} size={[.63,.43,.035]} color="#b3a68d"/><Box pos={[-.14,-.04,.184]} size={[.29,.26,.012]} color="#393a32"/>{Array.from({length:9},(_,i)=><Box key={i} pos={[-.14,-.14+i*.025,.194]} size={[.25,.008,.01]} color="#8c8776"/>)}<DialScale/><Cylinder pos={[.07,-.06,.20]} radius={.05} height={.04} rotation={[Math.PI/2,0,0]} color="#3e3b32"/><RadioNeedle clock={clock} active={target?.format==="radio"}/><Stand a={[.24,.22,0]} b={[.39,.85,-.02]} color="#b1b2a9" radius={.009}/></group>;
+  return <group><Suspense fallback={null}><LicensedProp asset="television_02" position={[0,-.36,0]} scale={1.75} highlighted={highlighted} edgeColor={edgeColor}/></Suspense><TVPower clock={clock} active={target?.format==="tv"} position={[0,.10,.223]}/></group>;
 
 }
 function ShelfRecords({pos,count=12}: {pos:Point;count?:number}) {
@@ -303,7 +277,7 @@ function WindowPanel() {
   </group>;
 }
 
-function LicensedProp({asset,position,rotation=[0,0,0],scale=1}:{asset:"cassette"|"television_02"|"mid_century_lounge_chair";position:Point;rotation?:Point;scale?:number}){
+function LicensedProp({asset,position,rotation=[0,0,0],scale=1,highlighted=false,edgeColor=deviceGlow.tv}:{asset:"cassette"|"television_02"|"mid_century_lounge_chair";position:Point;rotation?:Point;scale?:number;highlighted?:boolean;edgeColor?:string}){
   const path=asset==="cassette"?"/about/materials/cassette/cassette_player_1k.gltf":`/about/materials/${asset}/${asset}_1k.gltf`;
   const {scene}=useGLTF(path);
   const model=useMemo(()=>{
@@ -311,21 +285,13 @@ function LicensedProp({asset,position,rotation=[0,0,0],scale=1}:{asset:"cassette
     clone.traverse(obj=>{if(obj instanceof THREE.Mesh){obj.castShadow=true;obj.receiveShadow=true;}});
     return clone;
   },[scene]);
+  const television=asset==="television_02"?model.getObjectByName("television_02"):null;
+  if(television instanceof THREE.Mesh)return <mesh position={position} rotation={rotation} scale={scale} geometry={television.geometry} material={television.material} dispose={null} castShadow receiveShadow><PickableEdge active={highlighted} color={edgeColor}/></mesh>;
   return <primitive object={model} position={position} rotation={rotation} scale={scale}/>;
 }
 
 function Room({target,returning,interactive,reduced,onSelect,onDevice,onReady}:Omit<Props,"onUnavailable">) {
   const textures=useTextures();
-  const glowTexture=useMemo(()=>makeTexture((context,width,height)=>{
-    const radius=width/2;
-    const gradient=context.createRadialGradient(radius,radius,0,radius,radius,radius);
-    gradient.addColorStop(0,"rgba(255,255,255,.75)");
-    gradient.addColorStop(.45,"rgba(255,255,255,.48)");
-    gradient.addColorStop(1,"rgba(255,255,255,0)");
-    context.fillStyle=gradient;
-    context.fillRect(0,0,width,height);
-  },128,128),[]);
-  useEffect(()=>()=>glowTexture.dispose(),[glowTexture]);
   const {camera,size}=useThree();
   const focus=useRef(new THREE.Vector3(0,1.6,-1.4));
   const pos=useMemo(()=>new THREE.Vector3(),[]);
@@ -407,24 +373,24 @@ function Room({target,returning,interactive,reduced,onSelect,onDevice,onReady}:O
     {/* Separate listening zones keep the studio desk clear. */}
     <Box pos={[4.02,.70,-1.25]} size={[1.32,1.38,1.12]} color="#8c7053" texture={textures.wood}/>
     <Box pos={[4.02,1.39,-1.25]} size={[1.39,.13,1.22]} color="#9c825f" texture={textures.wood}/>
-    <Turntable glowTexture={glowTexture} pos={devicePoints.record!} interactive={interactive} reduced={reduced} onSelect={()=>onDevice("record")} active={target?.format==="record"} clock={clock}/>
+    <Turntable pos={devicePoints.record!} interactive={interactive} reduced={reduced} onSelect={()=>onDevice("record")} active={target?.format==="record"} clock={clock} edgeColor={target?.format==="record"?albumGlow[target.id]:deviceGlow.record}/>
     <Box pos={[.77,.42,-2.22]} size={[1.66,.80,.94]} color="#725b45" texture={textures.wood}/>
     <Box pos={[.77,.81,-2.22]} size={[1.72,.11,1.00]} color="#9c825f" texture={textures.wood}/>
-    <DevicePortal glowTexture={glowTexture} format="cassette" position={devicePoints.cassette!} interactive={interactive} onDevice={onDevice}><CassetteDeck pos={[0,0,0]} active={target?.format==="cassette"} clock={clock}/></DevicePortal>
+    <DevicePortal format="cassette" position={devicePoints.cassette!} interactive={interactive} onDevice={onDevice}>{highlighted=><CassetteDeck pos={[0,0,0]} active={target?.format==="cassette"} clock={clock} highlighted={highlighted} edgeColor={target?.format==="cassette"?albumGlow[target.id]:deviceGlow.cassette}/>}</DevicePortal>
     <Suspense fallback={null}><LicensedProp asset="cassette" position={[.21,.89,-2.45]} rotation={[-Math.PI/2,0,.12]} scale={1.25}/></Suspense>
     <Box pos={[2.23,.57,-2.33]} size={[1.35,1.12,.89]} color="#71583e" texture={textures.wood}/>
     <Box pos={[2.23,1.11,-2.33]} size={[1.42,.11,.95]} color="#9b815f" texture={textures.wood}/>
-    <DevicePortal glowTexture={glowTexture} format="cd" position={devicePoints.cd!} interactive={interactive} onDevice={onDevice}><DeviceModel format="cd" clock={clock} target={target}/></DevicePortal>
+    <DevicePortal format="cd" position={devicePoints.cd!} interactive={interactive} onDevice={onDevice}>{highlighted=><DeviceModel format="cd" clock={clock} target={target} highlighted={highlighted}/>}</DevicePortal>
     <Box pos={[2.78,.78,-3.48]} size={[.94,1.54,.68]} color="#6c6556" texture={textures.wood}/>
     <Box pos={[3.65,1.51,-3.12]} size={[.86,.13,.72]} color="#937858" texture={textures.wood}/>
     {[-.32,.32].map(x=><Box key={x} pos={[3.65+x,.72,-3.12]} size={[.08,1.44,.08]} color="#554539"/>)}
     <Suspense fallback={null}><LicensedProp asset="mid_century_lounge_chair" position={[-2.65,.02,1.03]} rotation={[0,.5,0]} scale={.92}/></Suspense>
     <group position={[-1.06,0,.91]}><mesh position={[0,.73,0]} castShadow receiveShadow><cylinderGeometry args={[.56,.56,.07,64]}/><meshStandardMaterial color="#d2bda2" map={textures.wood} roughness={.64}/></mesh><Stand a={[-.28,.02,0]} b={[-.28,.69,0]} radius={.033}/><Stand a={[.28,.02,0]} b={[.28,.69,0]} radius={.033}/><Stand a={[0,.02,-.30]} b={[0,.69,-.30]} radius={.033}/></group>
-    {(["mp3","phone","radio","tv"] as const).map(format=><DevicePortal glowTexture={glowTexture} key={format} format={format} position={collection.find(a=>a.format===format)!.position} interactive={interactive} onDevice={onDevice}><DeviceModel format={format} clock={clock} target={target}/></DevicePortal>)}
+    {(["mp3","phone","radio","tv"] as const).map(format=><DevicePortal key={format} format={format} position={collection.find(a=>a.format===format)!.position} interactive={interactive} onDevice={onDevice}>{highlighted=><DeviceModel format={format} clock={clock} target={target} highlighted={highlighted}/>}</DevicePortal>)}
     {target&&["record","cassette","cd"].includes(target.format)&&<MediaTransfer key={target.id} album={target} clock={clock}/>}
-    {collection.filter(a=>a.format==="record").map(album=><RecordDisplay key={album.id} album={album} interactive={interactive} reduced={reduced} glowTexture={glowTexture} selected={target?.id===album.id} onSelect={onSelect}/>)}
+    {collection.filter(a=>a.format==="record").map(album=><RecordDisplay key={album.id} album={album} interactive={interactive} selected={target?.id===album.id} onSelect={onSelect}/>)}
     <Stand a={[3.35,3.16,-3.94]} b={[3.35,3.16,-3.72]} radius={.025} color="#82756a"/><Cable points={[[3.35,3.16,-3.73],[3.26,3.09,-3.73],[3.34,3.03,-3.72],[3.42,3.10,-3.73],[3.35,3.16,-3.73]]} radius={.009} color="#57443b"/>
-    {collection.filter(a=>!["record","mp3","phone","radio","tv"].includes(a.format)).map(album=><PortalObject glowTexture={glowTexture} key={album.id} album={album} interactive={interactive} selected={target?.id===album.id} clock={clock} onSelect={onSelect}/>)}
+    {collection.filter(a=>!["record","mp3","phone","radio","tv"].includes(a.format)).map(album=><PortalObject key={album.id} album={album} interactive={interactive} selected={target?.id===album.id} clock={clock} onSelect={onSelect}/>)}
     <group position={[-2.15,1.6,-1.84]}><Cylinder radius={.105} height={.21} color="#d7c8a8"/><Cylinder pos={[0,.108,0]} radius={.084} height={.009} color="#604331"/><mesh position={[.10,0,0]} rotation={[0,Math.PI/2,0]}><torusGeometry args={[.061,.014,8,20]}/><meshStandardMaterial color="#d7c8a8"/></mesh></group>
     <group position={[-3.24,1.60,-1.73]} rotation={[0,.13,0]}><Box size={[.28,.035,.19]} color="#b1a48e"/><Box pos={[.02,.035,-.015]} size={[.24,.027,.17]} color="#59584d"/><Box pos={[.07,.055,.02]} size={[.18,.02,.02]} color="#242723"/></group>
     <group position={[.4,.025,-.93]}>{Array.from({length:5},(_,i)=><Box key={i} pos={[i*.02,.03+i*.027,0]} rotation={[0,-.4+i*.12,0]} size={[.32,.026,.29]} color={["#a39179","#575951","#887e6d","#a8a08e","#696c61"][i]}/>)}</group>

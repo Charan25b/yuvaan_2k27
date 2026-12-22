@@ -4,9 +4,15 @@ import { useScrollReveal } from "@/components/effects/useScrollReveal";
 import styles from "./Footer.module.css";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 
 export function Footer() {
+  const pathname = usePathname();
+  return pathname === "/" ? null : <FooterContent />;
+}
+
+function FooterContent() {
   const currentYear = 2027;
   const footer = useScrollReveal();
 

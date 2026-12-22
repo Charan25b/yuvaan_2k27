@@ -887,13 +887,13 @@ a[class*="bg-[#121110]"]:hover {
   pointer-events: none;
 }
 
-/* Modal dialogs and pages that request a native cursor use the browser cursor. */
-.trail-cursor-active:not(:has(dialog:modal, [data-native-cursor])),
-.trail-cursor-active:not(:has(dialog:modal, [data-native-cursor])) body * {
+/* Modal dialogs and the active About studio use the browser cursor. */
+.trail-cursor-active:not(:has(dialog:modal, body > header[data-theme="about"])),
+.trail-cursor-active:not(:has(dialog:modal, body > header[data-theme="about"])) body * {
   cursor: none !important;
 }
 
-body:has(dialog:modal, [data-native-cursor]) :is(.trail-cursor, .pointer-trails) {
+body:has(dialog:modal, > header[data-theme="about"]) :is(.trail-cursor, .pointer-trails) {
   visibility: hidden;
 }
 
@@ -939,17 +939,14 @@ html { scroll-padding-top: 112px; }
 @media (prefers-reduced-motion: reduce) {
   .section-reveal[data-reveal="pending"] { opacity: 1; transform: none; }
 }
-body:has(.team-page),
-body:has(.gallery-page) {
+body:has(> header:is([data-theme="team"], [data-theme="gallery"])) {
   min-height: auto;
 }
 
-body:has(.team-page) > #main-content,
-body:has(.gallery-page) > #main-content {
+body:has(> header:is([data-theme="team"], [data-theme="gallery"])) > #main-content {
   flex: 0 0 auto;
 }
 
-body:has(.team-page) > footer,
-body:has(.gallery-page) > footer {
+body:has(> header:is([data-theme="team"], [data-theme="gallery"])) > footer {
   margin-top: 0;
 }
