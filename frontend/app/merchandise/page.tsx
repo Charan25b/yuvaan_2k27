@@ -14,24 +14,24 @@ interface MerchItem {
 const MERCH_ITEMS: MerchItem[] = [
   {
     id: "yuvaan-hoodie",
-    tag: "FESTIVAL COLLECTION",
-    price: "₹549",
-    title: "Yuvaan Hoodie",
-    image: "/tshirt-1.png",
+    tag: "COMING SOON",
+    price: "TBD",
+    title: "YUVAAN MERCH",
+    image: "/merchandise/coming-soon.jpg",
   },
   {
     id: "festival-cap",
-    tag: "ADJUSTABLE FIT",
-    price: "₹299",
-    title: "Festival Cap",
-    image: "/tshirt-1.png",
+    tag: "COMING SOON",
+    price: "TBD",
+    title: "YUVAAN MERCH",
+    image: "/merchandise/coming-soon.jpg",
   },
   {
     id: "graphic-tee",
-    tag: "COTTON COLLECTION",
-    price: "₹399",
-    title: "Graphic T-shirt",
-    image: "/tshirt-1.png",
+    tag: "COMING SOON",
+    price: "TBD",
+    title: "YUVAAN MERCH",
+    image: "/merchandise/coming-soon.jpg",
   },
 ];
 
@@ -116,12 +116,20 @@ export default function MerchandisePage() {
   const headingRef = useRef<HTMLDivElement | null>(null);
   const cardsGridRef = useRef<HTMLDivElement | null>(null);
 
-  const [selectedItem, setSelectedItem] = useState<MerchItem | null>(null);
-  const [selectedSize, setSelectedSize] = useState<string>("L");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [showZoro, setShowZoro] = useState(false);
   const [luffyBehindCard, setLuffyBehindCard] = useState(false);
   const [zoroInFront, setZoroInFront] = useState(false);
+
+  useEffect(() => {
+    if (!detailsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDetailsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [detailsOpen]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -202,9 +210,9 @@ export default function MerchandisePage() {
       ref={sceneRef}
       className="font-merch-sans relative min-h-screen w-full overflow-hidden bg-[#d8be90] text-[#261607] select-none"
     >
-      {/* Unified 2-Font System: Cinzel (Display/Serif) + Plus Jakarta Sans (UI/Body) */}
+      {/* Unified 2-Font System: Cinzel (Display/Serif) + Plus Jakarta Sans (UI/Body) + Schedule Heading Fonts */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Fredoka:wght@700&family=Nunito+Sans:wght@900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
         @font-face {
           font-family: 'One Piece';
@@ -221,6 +229,56 @@ export default function MerchandisePage() {
         }
         .font-merch-sans {
           font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .merch-page-header {
+          padding: 40px 7% 20px;
+          font-family: 'Nunito Sans', sans-serif;
+        }
+        .merch-page-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: #18130e;
+          font-size: 0.75rem;
+          font-weight: 900;
+          letter-spacing: 2px;
+        }
+        .merch-page-title {
+          font-family: 'Fredoka', sans-serif;
+          margin: 8px 0 0;
+          font-size: clamp(2.25rem, 5.5vw, 4rem);
+          line-height: 1;
+          font-weight: 700;
+          letter-spacing: -1.5px;
+          color: #49372a;
+        }
+        .merch-page-title-accent {
+          font-family: 'One Piece', 'Cinzel', Georgia, serif;
+          font-weight: 400;
+          font-size: 1.04em;
+          letter-spacing: 0.04em;
+          color: #e32624;
+          paint-order: stroke fill;
+        }
+        .merch-stroke-ht {
+          -webkit-text-stroke: 3.2px #e32624;
+        }
+        .merch-stroke-m {
+          -webkit-text-stroke: 2.6px #e32624;
+        }
+        .merch-stroke-e {
+          -webkit-text-stroke: 2.2px #e32624;
+        }
+        .merch-stroke-s {
+          -webkit-text-stroke: 2.1px #e32624;
+        }
+        .merch-stroke-o {
+          -webkit-text-stroke: 1.1px #e32624;
+        }
+        @media (max-width: 650px) {
+          .merch-page-header {
+            padding: 28px 6% 16px;
+          }
         }
         .rope-border {
           background-image: repeating-linear-gradient(
@@ -257,40 +315,26 @@ export default function MerchandisePage() {
       <MapDustParticles />
 
       {/* 3. MAIN FOREGROUND CONTENT */}
-      <div className="relative z-20 mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 pt-6 pb-20 sm:px-6 lg:px-8">
+      <div className="relative z-20 flex min-h-screen w-full flex-col pb-20">
         {/* Merchandise heading */}
         <header
           ref={headingRef}
-          className="relative -top-4 mb-8 sm:mb-11 flex flex-col items-center text-center"
+          className="merch-page-header w-full text-left"
         >
-          {/* Decorative Compass Rose Divider Above Title */}
-          <div className="mb-2 flex items-center gap-3">
-            <span className="h-[2px] w-12 sm:w-20 bg-gradient-to-r from-transparent to-[#5c160c]" />
-            <span className="font-merch-display text-xs sm:text-sm font-extrabold tracking-[0.28em] text-[#5c160c] uppercase">
-              YUVAAN 2027 OFFICIAL STORE
+          <span className="merch-page-eyebrow">
+            YUVAAN 2027
+          </span>
+
+          <h1 className="merch-page-title">
+            OFFICIAL{" "}
+            <span className="merch-page-title-accent">
+              <span className="merch-stroke-m">M</span><span className="merch-stroke-e">E</span>RC<span className="merch-stroke-ht">H</span>{" "}<span className="merch-stroke-s">S</span><span className="merch-stroke-ht">T</span><span className="merch-stroke-o">O</span>R<span className="merch-stroke-e">E</span>
             </span>
-            <span className="h-[2px] w-12 sm:w-20 bg-gradient-to-l from-transparent to-[#5c160c]" />
-          </div>
-
-          {/* Single Commanding "MERCHANDISE" Title */}
-          <h1
-            className="font-one-piece text-[2.6rem] sm:text-7xl md:text-[6rem] font-black tracking-[0.06em] uppercase leading-none"
-            style={{
-              backgroundImage:
-                "linear-gradient(180deg, #e63926 0%, #b51414 48%, #730808 88%, #3d0202 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              WebkitTextStroke: "2px #3b1704",
-              filter:
-                "drop-shadow(0 4px 0px #f6e3ba) drop-shadow(0 8px 16px rgba(45, 20, 4, 0.45))",
-            }}
-          >
-            MERCHANDISE
           </h1>
-
         </header>
 
         {/* Featured merchandise cards */}
+        <div className="mx-auto flex w-full max-w-7xl justify-center px-4 pt-24 sm:px-6 md:pt-12 lg:px-8">
         <section
           ref={cardsGridRef}
           className="grid w-full max-w-6xl grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10"
@@ -416,19 +460,19 @@ export default function MerchandisePage() {
                         }}
                       />
 
-                      {/* Large T-Shirt Image (`scale-135` base, `group-hover:scale-150`) */}
-                      <div className="relative z-10 flex h-full w-full items-center justify-center p-1">
+                      {/* Coming Soon Merchandise Image */}
+                      <div className="relative z-10 flex h-full w-full items-center justify-center">
                         {!imgErrors[item.id] ? (
                           <img
                             src={item.image}
-                            alt={item.title}
+                            alt="YUVAAN MERCH — Coming Soon"
                             onError={() =>
                               setImgErrors((prev) => ({
                                 ...prev,
                                 [item.id]: true,
                               }))
                             }
-                            className="max-h-[98%] max-w-[98%] object-contain scale-135 transition-transform duration-500 group-hover:scale-150 drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)]"
+                            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
                           />
                         ) : (
                           <div className="flex flex-col items-center justify-center text-center">
@@ -510,7 +554,7 @@ export default function MerchandisePage() {
                     <div className="relative z-10 mt-4 px-0.5">
                       <button
                         type="button"
-                        onClick={() => setSelectedItem(item)}
+                        onClick={() => setDetailsOpen(true)}
                         className="font-merch-display w-full cursor-pointer rounded border-2 border-[#d49b4b] bg-gradient-to-b from-[#a81818] via-[#780f0f] to-[#420505] py-2.5 px-4 text-center text-sm sm:text-[15px] font-bold tracking-[0.12em] text-[#fdf3dd] uppercase shadow-[0_4px_12px_rgba(66,5,5,0.5),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all duration-200 hover:brightness-110 hover:border-[#fde68a] active:scale-[0.98]"
                       >
                         VIEW DETAILS
@@ -522,15 +566,19 @@ export default function MerchandisePage() {
             </article>
           ))}
         </section>
+        </div>
       </div>
 
-      {/* Product details modal */}
-      {selectedItem && (
+      {/* Coming soon merchandise details modal */}
+      {detailsOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedItem(null)}
+          onClick={() => setDetailsOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="merch-details-heading"
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-md border-4 border-[#4a2b0d] bg-gradient-to-b from-[#f7e7c4] to-[#d8b477] p-6 text-[#231405] shadow-[0_25px_60px_rgba(0,0,0,0.85)]"
           >
@@ -539,8 +587,9 @@ export default function MerchandisePage() {
                 MERCHANDISE DETAILS
               </span>
               <button
-                onClick={() => setSelectedItem(null)}
-                aria-label="Close product details"
+                type="button"
+                onClick={() => setDetailsOpen(false)}
+                aria-label="Close merchandise details"
                 className="cursor-pointer text-[#5c1313] transition-transform hover:scale-110"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -549,47 +598,27 @@ export default function MerchandisePage() {
               </button>
             </div>
 
-            <h3 className="font-merch-display mt-3 text-2xl font-black uppercase text-[#241304]">
-              {selectedItem.title}
+            <h3
+              id="merch-details-heading"
+              className="font-merch-display mt-4 text-2xl font-black uppercase text-[#241304]"
+            >
+              YUVAAN MERCH
             </h3>
-            <p className="mt-0.5 text-xs font-bold tracking-wider text-[#7c1d12] uppercase">
-              {selectedItem.tag} / {selectedItem.price}
+
+            <p className="mt-3 text-base font-bold text-[#7c1d12] leading-snug">
+              Exclusive Yuvaan-themed merchandise is coming soon!
             </p>
 
-            <div className="mt-4 space-y-3 text-sm">
-              <div>
-                <label className="block text-xs font-extrabold tracking-wider uppercase text-[#3d2308]">
-                  SELECT SIZE
-                </label>
-                <div className="mt-1.5 flex gap-2">
-                  {["S", "M", "L", "XL", "XXL"].map((sz) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => setSelectedSize(sz)}
-                      className={`flex-1 cursor-pointer border-2 py-1.5 font-extrabold transition-colors ${
-                        selectedSize === sz
-                          ? "border-[#420505] bg-[#8c1414] text-[#fdf3dd]"
-                          : "border-[#4d2e0d] bg-[#fbf0d9] text-[#231405] hover:bg-[#edd4a4]"
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className="text-xs font-medium text-[#4a2f10]">
-                Selected size: <span className="font-bold">{selectedSize}</span>. Pickup is available at the IIIT Guwahati Merchandise Desk.
-              </p>
-            </div>
+            <p className="mt-2 text-sm font-medium text-[#4a2f10] leading-relaxed">
+              Explore our upcoming collection of Yuvaan merchandise. More details will be announced shortly.
+            </p>
 
             <button
               type="button"
-              onClick={() => setSelectedItem(null)}
-              className="font-merch-display mt-5 w-full cursor-pointer border-2 border-[#d49b4b] bg-gradient-to-b from-[#a81818] to-[#420505] py-2.5 text-sm font-bold tracking-[0.14em] text-[#fdf3dd] uppercase shadow-md hover:brightness-110"
+              onClick={() => setDetailsOpen(false)}
+              className="font-merch-display mt-6 w-full cursor-pointer border-2 border-[#d49b4b] bg-gradient-to-b from-[#a81818] to-[#420505] py-2.5 text-sm font-bold tracking-[0.14em] text-[#fdf3dd] uppercase shadow-md hover:brightness-110"
             >
-              DONE
+              CLOSE
             </button>
           </div>
         </div>

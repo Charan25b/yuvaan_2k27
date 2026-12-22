@@ -28,7 +28,7 @@ export function Footer() {
                   YUVAAN 2027
                 </span>
                 <span className="mt-1 block text-xs font-bold" style={{ fontFamily: "var(--font-barlow), Arial, sans-serif" }}>
-                  IIIT Guwahati Annual Cultural &amp; Technical Festival
+                  IIIT Guwahati Annual Cultural Festival
                 </span>
               </span>
             </Link>
@@ -106,7 +106,7 @@ export function Footer() {
               <p className="font-medium">Bongora, Near SOS Village</p>
               <p className="font-medium">Kamrup, Assam 781015</p>
               <div className="pt-2 border-t border-[var(--color-border-subtle)] flex items-center justify-between text-[11px] font-bold text-[var(--color-ember)]">
-                <span>SAC &amp; Technical Board</span>
+                <span>SGC / Cultural Board</span>
                 <span className="text-[var(--color-text-dark)]">&#10022; 2027</span>
               </div>
             </div>

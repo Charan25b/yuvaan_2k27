@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 // Subtle falling water drops
 const WaterDropletOverlay: React.FC = () => {
@@ -143,29 +144,47 @@ const CONTACT_CHANNELS = [
     role: "GENERAL INQUIRIES",
     title: "General Contact",
     email: "yuvaan@iiitg.ac.in",
-    phone: "+91 98765 43210",
-    location: "IIIT Guwahati, Bongora, Assam 781015",
+    phone: "+91 63099 57309",
+    location: "",
     badgeColor: "from-[#4355db] via-[#d6299b] to-[#ff8c42]",
   },
   {
     code: "CONTACT 02",
     role: "SPONSORSHIPS",
     title: "Partnership Inquiries",
-    email: "sponsors.yuvaan@iiitg.ac.in",
-    phone: "+91 91234 56789",
-    location: "Corporate & Media Wing, Block A",
+    email: "presidentsgc@iiitg.ac.in",
+    phone: "+91 95800 10704",
+    location: "",
     badgeColor: "from-[#d6299b] via-[#ff477e] to-[#ffb703]",
   },
   {
     code: "CONTACT 03",
-    role: "EVENTS & REGISTRATION",
-    title: "Events Contact",
-    email: "events.yuvaan@iiitg.ac.in",
-    phone: "+91 87654 32109",
-    location: "Student Activity Center, IIITG",
+    role: "WEBSITE & TECHNICAL SUPPORT",
+    title: "WEBSITE SUPPORT",
+    email: "boggavarapu.charan25b@iiitg.ac.in",
+    phone: "+91 9121999466",
+    location: "",
     badgeColor: "from-[#7209b7] via-[#f72585] to-[#ff9e00]",
   },
 ];
+
+const EXTRA_CONTACT_DETAILS: Record<
+  string,
+  { emails: string[]; phones: string[] }
+> = {
+  "CONTACT 01": {
+    emails: ["gsculturalsgc@iiitg.ac.in"],
+    phones: [],
+  },
+  "CONTACT 02": {
+    emails: ["vicepresidentsgc@iiitg.ac.in"],
+    phones: ["+91 98979 58122"],
+  },
+  "CONTACT 03": {
+    emails: ["mohammad.tahoor25b@iiitg.ac.in"],
+    phones: ["+91 6307201613"],
+  },
+};
 
 const INQUIRY_TYPES = [
   { value: "SPONSORSHIP", label: "Sponsorship & Partnerships", icon: "partnership", color: "text-[#ff8c42]" },
@@ -358,55 +377,67 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
           {/* Contact channels and campus location */}
           <div className="lg:col-span-5 flex flex-col gap-5">
-            {CONTACT_CHANNELS.map((item, idx) => (
-              <div
-                key={idx}
-                className="group relative overflow-hidden rounded-none border-2 border-pink-400/50 bg-[#120824]/80 p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#facc15] shadow-[6px_6px_0px_rgba(247,37,133,0.55)] hover:shadow-[8px_8px_0px_#facc15]"
-              >
-                {/* Top Gradient Accent Bar */}
+            {CONTACT_CHANNELS.map((item, idx) => {
+              const extra = EXTRA_CONTACT_DETAILS[item.code];
+              const emails = [item.email, ...(extra?.emails ?? [])];
+              const phones = [item.phone, ...(extra?.phones ?? [])];
+
+              return (
                 <div
-                  className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${item.badgeColor}`}
-                />
+                  key={idx}
+                  className="group relative overflow-hidden rounded-none border-2 border-pink-400/50 bg-[#120824]/80 p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#facc15] shadow-[6px_6px_0px_rgba(247,37,133,0.55)] hover:shadow-[8px_8px_0px_#facc15]"
+                >
+                  {/* Top Gradient Accent Bar */}
+                  <div
+                    className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${item.badgeColor}`}
+                  />
 
-                <div className="flex items-center justify-between mb-2">
-                  <span className="inline-block bg-gradient-to-r from-[#f72585] to-[#ff8c42] px-2.5 py-0.5 text-[10px] font-black tracking-[0.2em] text-white uppercase">
-                    {item.code}
-                  </span>
-                  <span className="text-[11px] font-bold tracking-widest text-amber-300/90 uppercase">
-                    {item.role}
-                  </span>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <span className="inline-block shrink-0 bg-gradient-to-r from-[#f72585] to-[#ff8c42] px-2.5 py-0.5 text-[10px] font-black tracking-[0.2em] text-white uppercase">
+                      {item.code}
+                    </span>
+                    <span className="text-right text-[11px] font-bold tracking-widest text-amber-300/90 uppercase">
+                      {item.role}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-black tracking-wide text-white uppercase group-hover:text-[#facc15] transition-colors">
+                    {item.title}
+                  </h3>
+
+                  <div className="mt-3 space-y-1.5 text-sm text-pink-100/85">
+                    {emails.map((email) => (
+                      <p key={email} className="flex items-center gap-2 font-mono">
+                        <svg className="h-4 w-4 shrink-0 text-[#ff2a85]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 7 9 6 9-6"/></svg>
+                        <a
+                          href={`mailto:${email}`}
+                          className="min-w-0 break-all hover:text-[#facc15] underline decoration-pink-500/50 underline-offset-4"
+                        >
+                          {email}
+                        </a>
+                      </p>
+                    ))}
+                    {phones.map((phone) => (
+                      <p key={phone} className="flex items-center gap-2 font-mono">
+                        <svg className="h-4 w-4 shrink-0 text-[#ff8c42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a15 15 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 6a2 2 0 0 1 2-2Z"/></svg>
+                        <a
+                          href={`tel:${phone.replace(/\s+/g, "")}`}
+                          className="hover:text-[#facc15]"
+                        >
+                          {phone}
+                        </a>
+                      </p>
+                    ))}
+                    {item.location && (
+                      <p className="flex items-center gap-2 text-xs text-pink-200/70 pt-1">
+                        <svg className="h-4 w-4 shrink-0 text-[#facc15]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        {item.location}
+                      </p>
+                    )}
+                  </div>
                 </div>
-
-                <h3 className="text-xl font-black tracking-wide text-white uppercase group-hover:text-[#facc15] transition-colors">
-                  {item.title}
-                </h3>
-
-                <div className="mt-3 space-y-1.5 text-sm text-pink-100/85">
-                  <p className="flex items-center gap-2 font-mono">
-                    <svg className="h-4 w-4 shrink-0 text-[#ff2a85]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="m3 7 9 6 9-6"/></svg>
-                    <a
-                      href={`mailto:${item.email}`}
-                      className="hover:text-[#facc15] underline decoration-pink-500/50 underline-offset-4"
-                    >
-                      {item.email}
-                    </a>
-                  </p>
-                  <p className="flex items-center gap-2 font-mono">
-                    <svg className="h-4 w-4 shrink-0 text-[#ff8c42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a15 15 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 6a2 2 0 0 1 2-2Z"/></svg>
-                    <a
-                      href={`tel:${item.phone}`}
-                      className="hover:text-[#facc15]"
-                    >
-                      {item.phone}
-                    </a>
-                  </p>
-                  <p className="flex items-center gap-2 text-xs text-pink-200/70 pt-1">
-                    <svg className="h-4 w-4 shrink-0 text-[#facc15]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                    {item.location}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
 
             {/* Campus location */}
             <div className="relative overflow-hidden border-2 border-[#ff9e00]/70 bg-[#120824]/85 p-5 backdrop-blur-xl shadow-[6px_6px_0px_#ff9e00]">
@@ -465,9 +496,16 @@ export default function ContactPage() {
                   </h2>
                 </div>
 
-                {/* Yuvaan emblem */}
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-white bg-gradient-to-br from-[#7209b7] via-[#f72585] to-[#ff8c42] font-black text-xl text-white shadow-[0_0_20px_rgba(247,37,133,0.7)]">
-                  Y
+                {/* Yuvaan logo */}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+                  <Image
+                    src="/brand/yuvaan-logo.jpg"
+                    alt="Yuvaan 2027 logo"
+                    width={48}
+                    height={48}
+                    sizes="48px"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
               </div>
 

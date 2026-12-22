@@ -11,7 +11,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 76px 24px 64px;
+  padding: 0 0 64px;
   background: var(--space);
   color: var(--text);
   font-family: Barlow, Arial, sans-serif;
@@ -50,16 +50,19 @@
 .content {
   position: relative;
   z-index: 1;
-  width: min(100%, 1000px);
+  width: min(calc(100% - 48px), 1000px);
   margin-inline: auto;
 }
 
 .hero {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin-bottom: 10px;
-  text-align: center;
+  align-items: flex-start;
+  padding: 36px 0 20px;
+  margin-bottom: 16px;
+  text-align: left;
 }
 
 .eyebrow,
@@ -87,10 +90,10 @@
 }
 
 .hero h1 {
-  margin: 10px 0 12px;
+  margin: 8px 0 10px;
   color: var(--yellow);
   font-family: Anton, Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-  font-size: clamp(4.25rem, 10vw, 8.5rem);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 0.98;
@@ -99,7 +102,7 @@
 .tagline {
   margin: 0;
   color: var(--text);
-  font-size: clamp(1rem, 2.1vw, 1.5rem);
+  font-size: clamp(0.9375rem, 1.4vw, 1.125rem);
   font-weight: 700;
   letter-spacing: 0.11em;
   line-height: 1.4;
@@ -108,14 +111,14 @@
 .heroRule {
   width: 48px;
   height: 2px;
-  margin-top: 66px;
+  margin-top: 20px;
   background: var(--yellow);
 }
 
 .tiers {
   display: flex;
   flex-direction: column;
-  gap: 52px;
+  gap: 44px;
 }
 
 .tierSection {
@@ -127,7 +130,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .tierHeading[data-tone="yellow"] {
@@ -176,21 +179,31 @@
 .titleCard {
   --accent: var(--yellow);
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   align-items: center;
-  gap: 32px;
+  gap: 28px;
   min-width: 0;
-  padding: 22px;
+  padding: 18px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
   background: rgb(16 24 32 / 88%);
+  box-shadow:
+    -2px 0 10px -2px rgb(255 212 59 / 36%),
+    -1px 0 4px -1px rgb(255 212 59 / 44%),
+    inset 14px 0 22px -18px rgb(255 212 59 / 34%);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.titleCard .announcementPanel::before,
+.titleCard .announcementPanel::after {
+  box-shadow: 0 0 6px rgb(255 212 59 / 39%);
 }
 
 .announcementPanel {
   position: relative;
   display: grid;
   min-width: 0;
-  min-height: 108px;
+  min-height: 92px;
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -199,7 +212,7 @@
 }
 
 .titleCard .announcementPanel {
-  min-height: 200px;
+  min-height: 168px;
 }
 
 .announcementPanel::before,
@@ -210,6 +223,7 @@
   height: 2px;
   background: var(--accent);
   content: "";
+  transition: box-shadow 220ms ease;
 }
 
 .announcementPanel::before {
@@ -332,14 +346,74 @@
   padding: 18px;
   border: 1px solid var(--line);
   background: rgb(16 24 32 / 88%);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
 }
 
 .partnerCard[data-tone="cyan"] {
   --accent: var(--cyan);
+  border-left-color: rgb(134 189 202 / 75%);
+  box-shadow:
+    -1px 0 8px -2px rgb(134 189 202 / 26%),
+    -1px 0 3px -1px rgb(134 189 202 / 29%),
+    inset 10px 0 18px -16px rgb(134 189 202 / 26%);
+}
+
+.partnerCard[data-tone="cyan"] .announcementPanel::before,
+.partnerCard[data-tone="cyan"] .announcementPanel::after {
+  box-shadow: 0 0 5px rgb(134 189 202 / 31%);
 }
 
 .partnerCard[data-tone="silver"] {
   --accent: var(--silver);
+  border-left-color: rgb(203 209 214 / 55%);
+  box-shadow:
+    -1px 0 7px -2px rgb(203 209 214 / 18%),
+    inset 8px 0 16px -15px rgb(203 209 214 / 18%);
+}
+
+.partnerCard[data-tone="silver"] .announcementPanel::before,
+.partnerCard[data-tone="silver"] .announcementPanel::after {
+  box-shadow: 0 0 4px rgb(203 209 214 / 23%);
+}
+
+@media (hover: hover) {
+  .titleCard:hover {
+    border-left-color: #ffe270;
+    box-shadow:
+      -2px 0 14px -2px rgb(255 212 59 / 52%),
+      -1px 0 5px -1px rgb(255 212 59 / 62%),
+      inset 18px 0 26px -18px rgb(255 212 59 / 44%);
+  }
+
+  .titleCard:hover .announcementPanel::before,
+  .titleCard:hover .announcementPanel::after {
+    box-shadow: 0 0 8px rgb(255 212 59 / 60%);
+  }
+
+  .partnerCard[data-tone="cyan"]:hover {
+    border-left-color: rgb(160 218 232 / 95%);
+    box-shadow:
+      -2px 0 12px -2px rgb(134 189 202 / 39%),
+      -1px 0 4px -1px rgb(134 189 202 / 44%),
+      inset 14px 0 22px -16px rgb(134 189 202 / 36%);
+  }
+
+  .partnerCard[data-tone="cyan"]:hover .announcementPanel::before,
+  .partnerCard[data-tone="cyan"]:hover .announcementPanel::after {
+    box-shadow: 0 0 7px rgb(134 189 202 / 47%);
+  }
+
+  .partnerCard[data-tone="silver"]:hover {
+    border-left-color: rgb(228 233 238 / 86%);
+    box-shadow:
+      -2px 0 10px -2px rgb(203 209 214 / 29%),
+      inset 12px 0 18px -15px rgb(203 209 214 / 29%);
+  }
+
+  .partnerCard[data-tone="silver"]:hover .announcementPanel::before,
+  .partnerCard[data-tone="silver"]:hover .announcementPanel::after {
+    box-shadow: 0 0 6px rgb(203 209 214 / 36%);
+  }
 }
 
 .partnerCardDetails h3 {
@@ -365,12 +439,12 @@
 
 .partnerGrid .partnerCard {
   gap: 12px;
-  padding: 16px;
+  padding: 14px;
 }
 
 .poweredGrid .partnerCard {
   gap: 12px;
-  padding: 16px;
+  padding: 14px;
 }
 
 .partnerGrid .announcementPanel {
@@ -386,30 +460,31 @@
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  margin-top: 64px;
-  padding: 28px 32px;
-  border: 1px solid #665b2e;
+  margin-top: 48px;
+  padding: 24px 28px;
+  border: 1.5px solid #8c7b38;
+  border-left: 3px solid rgb(255 212 59 / 72%);
   background: rgb(16 24 32 / 88%);
+  box-shadow:
+    0 10px 24px -10px rgb(0 0 0 / 72%),
+    -2px 0 11px -2px rgb(255 212 59 / 26%),
+    -1px 0 4px -1px rgb(255 212 59 / 30%),
+    0 0 10px -4px rgb(255 212 59 / 16%),
+    inset 14px 0 22px -18px rgb(255 212 59 / 22%);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
 }
 
-.modelCredit {
-  margin: 24px 0 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.modelCredit a {
-  color: var(--silver);
-  text-decoration: underline;
-  text-decoration-color: #65737e;
-  text-underline-offset: 3px;
-}
-
-.modelCredit a:hover {
-  color: var(--text);
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .contactPanel:hover {
+    border-color: #a99546;
+    border-left-color: rgb(255 212 59 / 92%);
+    box-shadow:
+      0 12px 28px -10px rgb(0 0 0 / 78%),
+      -2px 0 14px -2px rgb(255 212 59 / 38%),
+      -1px 0 5px -1px rgb(255 212 59 / 44%),
+      0 0 14px -4px rgb(255 212 59 / 24%),
+      inset 18px 0 26px -18px rgb(255 212 59 / 30%);
+  }
 }
 
 .contactEyebrow {
@@ -474,7 +549,16 @@
 
 @media (max-width: 700px) {
   .page {
-    padding: 48px 20px 48px;
+    padding: 0 0 48px;
+  }
+
+  .content {
+    width: calc(100% - 40px);
+  }
+
+  .hero {
+    padding: 28px 0 18px;
+    margin-bottom: 12px;
   }
 
   .deathStar {
@@ -485,11 +569,11 @@
   }
 
   .hero h1 {
-    font-size: clamp(3.5rem, 16vw, 5rem);
+    font-size: clamp(2.5rem, 11vw, 3.75rem);
   }
 
   .heroRule {
-    margin-top: 48px;
+    margin-top: 18px;
   }
 
   .tiers {
@@ -552,7 +636,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contactLink {
+  .contactLink,
+  .contactPanel,
+  .titleCard,
+  .partnerCard,
+  .announcementPanel::before,
+  .announcementPanel::after {
     transition: none;
   }
 }

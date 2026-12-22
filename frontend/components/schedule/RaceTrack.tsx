@@ -842,8 +842,6 @@ export default function RaceTrackScene({
   useEffect(() => {
     let cancelled = false;
 
-    setTrackAsset(null);
-
     fetch(`/tracks/${trackFile}.svg`)
       .then((response) => {
         if (!response.ok) {

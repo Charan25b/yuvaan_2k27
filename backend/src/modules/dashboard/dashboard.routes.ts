@@ -114,7 +114,7 @@ function action<S extends z.ZodType>(
 const text = z.string().trim().min(1).max(200);
 const description = z.string().trim().max(5000);
 const order = z.number().int().min(0).max(100000);
-const day = z.number().int().min(1).max(3);
+const day = z.number().int().min(1).max(2);
 const slot = z.strictObject({
   title: text,
   view: z.enum(["home", "race"]),

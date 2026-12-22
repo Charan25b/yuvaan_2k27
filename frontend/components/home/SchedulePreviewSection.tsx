@@ -8,15 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { SCHEDULE_DATA } from "@/lib/data/festivalData";
 
 export function SchedulePreviewSection() {
-  const day1Highlight = SCHEDULE_DATA.find((s) => s.day === 1 && s.category === "Cultural") || SCHEDULE_DATA[0];
-  const day2Highlight = SCHEDULE_DATA.find((s) => s.day === 2 && s.category === "Cultural") || SCHEDULE_DATA[5];
-  const day3Highlight = SCHEDULE_DATA.find((s) => s.day === 3 && s.category === "Pro-Nite") || SCHEDULE_DATA[10];
+  const day1Highlight = SCHEDULE_DATA.find((s) => s.day === 1) ?? SCHEDULE_DATA[0];
+  const day2Highlight = SCHEDULE_DATA.find((s) => s.day === 2) ?? SCHEDULE_DATA[1];
 
   const days = [
     {
       dayNumber: "Day 1",
       dayId: 1,
-      subtitle: "Inauguration & Cyphers",
+      subtitle: "Saturday",
       item: day1Highlight,
       bgTint: "blush" as const,
       accentStrip: "ember" as const,
@@ -26,22 +25,12 @@ export function SchedulePreviewSection() {
     {
       dayNumber: "Day 2",
       dayId: 2,
-      subtitle: "Hackathons & Battle of Bands",
+      subtitle: "Sunday",
       item: day2Highlight,
       bgTint: "gold" as const,
       accentStrip: "gold" as const,
       taglineVariant: "gold" as const,
       dayTilt: "tilt-box-2",
-    },
-    {
-      dayNumber: "Day 3",
-      dayId: 3,
-      subtitle: "RoboCombat & Star Night",
-      item: day3Highlight,
-      bgTint: "cyan" as const,
-      accentStrip: "cyan" as const,
-      taglineVariant: "cyan" as const,
-      dayTilt: "tilt-box-3",
     },
   ];
 
@@ -51,8 +40,8 @@ export function SchedulePreviewSection() {
         <div className="flex flex-col gap-10">
           <div className="home-section-rule flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b-2 pb-6">
             <SectionHeading
-              title="Three Days of Uninterrupted Action"
-              description="A quick glance at key milestones across the 3-day schedule. View the full timeline for comprehensive venue alignments and hourly programs."
+              title="Two Days of Festival Action"
+              description="Schedule details for Saturday and Sunday will be announced soon."
               className="home-section-heading"
             />
             <Button href="/schedule" variant="gold" size="md" className="shrink-0">
@@ -60,7 +49,7 @@ export function SchedulePreviewSection() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {days.map((d) => (
               <Card
                 key={d.dayNumber}

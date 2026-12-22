@@ -35,7 +35,7 @@ npm run publish:site
 curl -fsS http://localhost:3000/api/v1/health
 ```
 
-Open [the public site](http://localhost:3000/) and [the staff desk](http://localhost:3000/admin). A successful health check reports that the database is connected. To see a public event detail page on a fresh install, open a future event in the desk, change its status to Published and click Publish. The public release needs at least one race schedule slot on each of the three festival days.
+Open [the public site](http://localhost:3000/) and [the staff desk](http://localhost:3000/admin). A successful health check reports that the database is connected. To see a public event detail page on a fresh install, open a future event in the desk, change its status to Published and click Publish. The public release needs at least one race schedule slot on each of the two festival days.
 
 ## Updates, rollback and shutdown
 

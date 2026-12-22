@@ -89,63 +89,13 @@
 }
 
 /* =========================================
-   HERO — LIGHTNING MCQUEEN RED
+   PAGE HEADER
 ========================================= */
 
-.hero {
+.pageHeader {
   position: relative;
   z-index: 1;
-  isolation: isolate;
-  padding: 30px 7% 0;
-  min-height: 690px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 85% 30%, rgba(255, 220, 101, 0.75) 0%, transparent 25%),
-    radial-gradient(ellipse at 70% 90%, rgba(243, 166, 78, 0.75) 0%, transparent 35%),
-    linear-gradient(125deg, rgba(255, 237, 201, 0.88) 0%, rgba(248, 214, 156, 0.88) 55%, rgba(245, 184, 120, 0.88) 100%);
-}
-
-/* Decorative racing stripes */
-
-.hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 550px;
-  height: 550px;
-  right: -140px;
-  top: 60px;
-  border-radius: 50%;
-  border: 35px solid #e3262415;
-  box-shadow:
-    0 0 0 35px #e3262410,
-    0 0 0 70px #e326240a;
-}
-
-.hero::after {
-  content: "95";
-  position: absolute;
-  z-index: -1;
-  right: 7%;
-  top: 100px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: clamp(14.375rem, 35vw, 29.375rem);
-  font-weight: 700;
-  line-height: 1;
-  color: #e326240b;
-  transform: rotate(-10deg);
-  pointer-events: none;
-}
-
-.heroTop,
-.heroBottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  padding: 40px 7% 20px;
 }
 
 .eyebrow {
@@ -158,150 +108,25 @@
   letter-spacing: 2px;
 }
 
-.live {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--brown);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 2px;
-}
-
-.liveDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #26a96c;
-  box-shadow: 0 0 0 5px #26a96c20;
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  50% {
-    box-shadow: 0 0 0 9px #26a96c08;
-  }
-}
-
-.heroContent {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
-  padding: 55px 0;
-}
-
-.heroLabel {
-  display: inline-block;
-  padding: 8px 13px;
-  background: var(--yellow);
-  color: var(--red-dark);
-  border: 2px solid var(--brown);
-  border-radius: 5px;
-  box-shadow: 3px 3px 0 var(--brown);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  margin-bottom: 25px;
-}
-
-.heroContent h1 {
+.pageTitle {
   font-family: 'Fredoka', sans-serif;
-  font-size: clamp(4.6875rem, 12vw, 9.6875rem);
-  line-height: 0.79;
-  letter-spacing: -5px;
-  margin: 0;
-  font-weight: 700;
-  color: var(--red);
-  text-shadow:
-    3px 3px 0 white,
-    6px 6px 0 var(--red-dark),
-    9px 9px 0 #49372a25;
-}
-
-.heroContent h1 span {
-  color: var(--yellow);
-  -webkit-text-stroke: 2px var(--red-dark);
-  text-shadow:
-    3px 3px 0 var(--red-dark),
-    6px 6px 0 #49372a30;
-}
-
-.heroDescription {
-  color: #76553a;
-  max-width: 440px;
-  font-size: 1rem;
-  line-height: 1.8;
-  margin-top: 32px;
-  font-weight: 700;
-}
-
-.heroNumber {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--brown);
-  gap: 8px;
-  border: 3px solid var(--brown);
-  border-radius: 18px;
-  padding: 25px 35px;
-  background: var(--yellow);
-  transform: rotate(5deg);
-  box-shadow: 8px 8px 0 var(--red);
-}
-
-.heroNumber strong {
-  color: var(--red);
-  font-family: 'Fredoka', sans-serif;
-  font-size: 6.875rem;
+  margin: 8px 0 0;
+  font-size: clamp(2.25rem, 5.5vw, 4rem);
   line-height: 1;
-  -webkit-text-stroke: 2px var(--red-dark);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  color: var(--brown);
 }
 
-.heroNumber span {
-  font-size: 0.75rem;
-  letter-spacing: 2px;
-  font-weight: 900;
-}
-
-.heroBottom {
-  position: relative;
-  z-index: 3;
-  color: white;
-  background: var(--red);
-  margin: 0 -8.15%;
-  padding: 20px 8.15%;
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 2px;
-}
-
-/* =========================================
-   CHECKERED FLAG
-========================================= */
-
-.heroBottom::after {
-  content: "";
-  position: absolute;
-  height: 9px;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background:
-    repeating-conic-gradient(
-      #25262a 0% 25%,
-      white 0% 50%
-    ) 0 0 / 18px 18px;
+.pageTitle span {
+  color: var(--red);
 }
 
 .scheduleSection,
 .eventsSection {
   position: relative;
   z-index: 1;
-  padding: 90px 7%;
+  padding: 12px 7% 40px;
 }
 
 /* =========================================
@@ -354,9 +179,9 @@
 
 .daySelector {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 85px;
+  margin-bottom: 0;
 }
 
 .dayButton {
@@ -443,7 +268,7 @@
 ========================================= */
 
 .trackHeader {
-  margin-bottom: 25px;
+  margin-bottom: 18px;
 }
 
 .trackName {
@@ -486,7 +311,7 @@
   display: flex;
   gap: 25px;
   flex-wrap: wrap;
-  padding: 25px 5px;
+  padding: 18px 5px 24px;
 }
 
 .legendItem {
@@ -642,7 +467,7 @@
   display: grid;
   grid-template-columns: 0.8fr 2fr;
   gap: 50px;
-  padding: 100px 7%;
+  padding: 48px 7% 80px;
 }
 
 .detailsLabel h2 {
@@ -1116,46 +941,13 @@
 }
 
 @media (max-width: 650px) {
-  .heroTop {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .hero {
-    min-height: 550px;
-    padding: 25px 6% 0;
-  }
-
-  .heroContent {
-    padding: 40px 0;
-  }
-
-  .heroContent h1 {
-    font-size: clamp(4.0625rem, 17vw, 5.9375rem);
-    letter-spacing: -3px;
-  }
-
-  .heroNumber {
-    display: none;
-  }
-
-  .heroDescription {
-    font-size: 0.875rem;
-  }
-
-  .heroBottom {
-    margin: 0 -6.8%;
-    padding: 18px 6.8%;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 8px 16px;
-    font-size: 0.75rem;
+  .pageHeader {
+    padding: 28px 6% 16px;
   }
 
   .scheduleSection,
   .eventsSection {
-    padding: 65px 6%;
+    padding: 8px 6% 28px;
   }
 
   .sectionHeading,
@@ -1165,8 +957,8 @@
   }
 
   .daySelector {
-    gap: 8px;
-    margin-bottom: 60px;
+    gap: 10px;
+    margin-bottom: 0;
   }
 
   .dayButton {
@@ -1228,7 +1020,7 @@
   }
 
   .detailsSection {
-    padding: 65px 6%;
+    padding: 36px 6% 60px;
   }
 
   .detailsLabel h2 {

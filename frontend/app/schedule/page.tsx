@@ -42,105 +42,70 @@ const schedule: Record<number, Event[]> = {
   1: [
     {
       id: 1,
-      title: "Grand Inauguration",
-      time: "09:00 AM",
-      venue: "Main Auditorium",
-      category: "Ceremony",
-      description: "Kick off the festival with the opening ceremony.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
     {
       id: 2,
-      title: "HackQuest Begins",
-      time: "10:30 AM",
-      venue: "Innovation Hub",
-      category: "Technology",
-      description: "The coding challenge officially starts.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
     {
       id: 3,
-      title: "Cosplay Registration",
-      time: "12:00 PM",
-      venue: "Registration Arena",
-      category: "Comic Con",
-      description: "Check in for the cosplay competition.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
     {
       id: 4,
-      title: "Battle of the Bands",
-      time: "05:00 PM",
-      venue: "Open Air Stage",
-      category: "Music",
-      description: "An evening of live music and performances.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
   ],
 
   2: [
     {
       id: 5,
-      title: "Esports Championship",
-      time: "09:30 AM",
-      venue: "Gaming Arena",
-      category: "Gaming",
-      description: "Competitive gaming enters its final rounds.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
     {
       id: 6,
-      title: "Cosplay Showcase",
-      time: "12:00 PM",
-      venue: "Main Stage",
-      category: "Comic Con",
-      description: "Showcase your favourite characters.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
     {
       id: 7,
-      title: "Robotics Showdown",
-      time: "02:30 PM",
-      venue: "Technical Arena",
-      category: "Technology",
-      description: "Robotics teams compete in an exciting showdown.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
     {
       id: 8,
-      title: "Star Night",
-      time: "06:00 PM",
-      venue: "Open Air Stage",
-      category: "Entertainment",
-      description: "The evening's headline performance.",
-    },
-  ],
-
-  3: [
-    {
-      id: 9,
-      title: "Gaming Finals",
-      time: "10:00 AM",
-      venue: "Gaming Arena",
-      category: "Gaming",
-      description: "The final battle for the championship.",
-    },
-    {
-      id: 10,
-      title: "Tech Exhibition",
-      time: "12:00 PM",
-      venue: "Exhibition Hall",
-      category: "Technology",
-      description: "Explore innovative student projects.",
-    },
-    {
-      id: 11,
-      title: "Prize Distribution",
-      time: "04:00 PM",
-      venue: "Main Auditorium",
-      category: "Ceremony",
-      description: "Celebrate the winners and participants.",
-    },
-    {
-      id: 12,
-      title: "Closing Ceremony",
-      time: "06:00 PM",
-      venue: "Main Stage",
-      category: "Ceremony",
-      description: "The final lap of the festival.",
+      title: "To Be Announced",
+      time: "TBD",
+      venue: "TBD",
+      category: "TBD",
+      description: "Event details, timings, and venue will be announced soon.",
     },
   ],
 };
@@ -155,24 +120,28 @@ const sectorColors = [
 const tracks: Record<number, string> = {
   1: "monza",
   2: "spa",
-  3: "suzuka",
 };
 
 const trackNames: Record<number, string> = {
   1: "MONZA",
   2: "SPA-FRANCORCHAMPS",
-  3: "SUZUKA",
 };
 
+const dayLabels: Record<number, string> = {
+  1: "SATURDAY",
+  2: "SUNDAY",
+};
+
+const festivalDays = [1, 2] as const;
+
 export default function SchedulePage() {
-  const [activeDay, setActiveDay] = useState(1);
+  const [activeDay, setActiveDay] = useState<1 | 2>(1);
 
   const [selectedByDay, setSelectedByDay] = useState<
     Record<number, number>
   >({
     1: 0,
     2: 0,
-    3: 0,
   });
 
   const [kachow, setKachow] = useState<KachowEffect | null>(
@@ -185,20 +154,36 @@ export default function SchedulePage() {
     ReturnType<typeof setTimeout> | null
   >(null);
 
-  const events = schedule[activeDay];
+  const events = schedule[activeDay] ?? [];
 
-  const selectedEvent = selectedByDay[activeDay] ?? 0;
+  const rawSelectedEvent = selectedByDay[activeDay] ?? 0;
+
+  const selectedEvent = events.length
+    ? Math.max(0, Math.min(rawSelectedEvent, events.length - 1))
+    : 0;
 
   const currentEvent = events[selectedEvent];
 
+  const totalEvents = festivalDays.reduce(
+    (sum, day) => sum + (schedule[day]?.length ?? 0),
+    0
+  );
+
+  const eventPosition =
+    (activeDay === 2 ? (schedule[1]?.length ?? 0) : 0) +
+    selectedEvent +
+    1;
+
   const handleEventChange = (index: number) => {
+    if (!events.length) return;
+    const nextIndex = Math.max(0, Math.min(index, events.length - 1));
     setSelectedByDay((prev) => ({
       ...prev,
-      [activeDay]: index,
+      [activeDay]: nextIndex,
     }));
   };
 
-  const handleDayChange = (day: number) => {
+  const handleDayChange = (day: 1 | 2) => {
     setActiveDay(day);
   };
 
@@ -232,7 +217,7 @@ export default function SchedulePage() {
   }, []);
 
   return (
-    <main
+    <div
       className={styles.page}
       onClickCapture={handleKachow}
     >
@@ -278,116 +263,21 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {/* HERO */}
+      {/* PAGE HEADING */}
 
-      <section className={styles.hero}>
-        <div className={styles.heroTop}>
-          <span className={styles.eyebrow}>
-            YUVAAN 2K27 / OFFICIAL SCHEDULE
-          </span>
+      <header className={styles.pageHeader}>
+        <span className={styles.eyebrow}>
+          YUVAAN 2027
+        </span>
 
-          <span className={styles.live}>
-            <span className={styles.liveDot} />
-            EVENT CONTROL
-          </span>
-        </div>
+        <h1 className={styles.pageTitle}>
+          OFFICIAL <span>SCHEDULE</span>
+        </h1>
+      </header>
 
-        <div
-          className={styles.heroContent}
-          style={{ position: "relative" }}
-        >
-          <div>
-            <p className={styles.heroLabel}>
-              THREE DAYS. ONE FESTIVAL.
-            </p>
-
-            <h1>
-              THE
-              <br />
-              <span>RACE</span> IS ON.
-            </h1>
-
-            <span
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                display: "inline-flex",
-                alignItems: "center",
-                pointerEvents: "none",
-                transform: "translate(200px, -100px)",
-              }}
-            >
-              <img
-                src="/mcqueen.png"
-                alt=""
-                draggable={false}
-                style={{
-                  height: "420px",
-                  opacity: 0.22,
-                  width: "auto",
-                  objectFit: "contain",
-                  display: "block",
-                  transform: "translate(120px, -15px) rotate(-4deg)",
-                  filter: "drop-shadow(4px 6px 0 rgba(73, 55, 42, 0.25))",
-                  transition: "transform 0.2s ease",
-                }}
-              />
-            </span>
-          </div>
-
-          <div className={styles.heroNumber}>
-            <span>EDITION</span>
-            <strong>27</strong>
-            <span>GUWAHATI, INDIA</span>
-          </div>
-        </div>
-
-        <div className={styles.heroBottom}>
-          <span>01 — SCHEDULE</span>
-          <span>02 — CIRCUIT MAP</span>
-          <span>03 — EVENT DETAILS</span>
-        </div>
-      </section>
-
-      {/* SCHEDULE */}
+      {/* INTERACTIVE TRACK & DAY SELECTORS */}
 
       <section className={styles.scheduleSection}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <span className={styles.sectionEyebrow}>
-              THE ITINERARY
-            </span>
-
-            <h2>
-              RACE SCHEDULE<span>.</span>
-            </h2>
-          </div>
-        </div>
-
-        {/* DAY SELECTOR */}
-
-        <div className={styles.daySelector}>
-          {[1, 2, 3].map((day) => (
-            <button
-              key={day}
-              className={`${styles.dayButton} ${
-                activeDay === day ? styles.activeDay : ""
-              }`}
-              onClick={() => handleDayChange(day)}
-            >
-              <span>DAY 0{day}</span>
-
-              <strong>
-                {["FRIDAY", "SATURDAY", "SUNDAY"][day - 1]}
-              </strong>
-
-              <span className={styles.dayArrow}>↗</span>
-            </button>
-          ))}
-        </div>
-
         {/* TRACK HEADER */}
 
         <div className={styles.trackHeader}>
@@ -429,6 +319,30 @@ export default function SchedulePage() {
             </div>
           ))}
         </div>
+
+        {/* DAY SELECTOR */}
+
+        <div className={styles.daySelector}>
+          {festivalDays.map((day) => (
+            <button
+              key={day}
+              type="button"
+              aria-pressed={activeDay === day}
+              className={`${styles.dayButton} ${
+                activeDay === day ? styles.activeDay : ""
+              }`}
+              onClick={() => handleDayChange(day)}
+            >
+              <span>DAY 0{day}</span>
+
+              <strong>
+                {dayLabels[day]}
+              </strong>
+
+              <span className={styles.dayArrow} aria-hidden="true">↗</span>
+            </button>
+          ))}
+        </div>
       </section>
 
       {/* EVENT DETAILS */}
@@ -450,34 +364,34 @@ export default function SchedulePage() {
           <div className={styles.detailsTop}>
             <span
               className={styles.detailsSector}
-              style={{ color: sectorColors[selectedEvent] }}
+              style={{ color: sectorColors[selectedEvent % sectorColors.length] }}
             >
               SECTOR 0{selectedEvent + 1}
             </span>
 
             <span>
-              EVENT 0{currentEvent.id} / 12
+              EVENT {String(currentEvent ? eventPosition : 0).padStart(2, "0")} / {String(totalEvents).padStart(2, "0")}
             </span>
           </div>
 
-          <h3>{currentEvent.title}</h3>
+          <h3>{currentEvent?.title ?? "To Be Announced"}</h3>
 
-          <p>{currentEvent.description}</p>
+          <p>{currentEvent?.description ?? "Event details will be announced soon."}</p>
 
           <div className={styles.detailsInfo}>
             <div>
               <span>TIME</span>
-              <strong>{currentEvent.time}</strong>
+              <strong>{currentEvent?.time ?? "TBD"}</strong>
             </div>
 
             <div>
               <span>LOCATION</span>
-              <strong>{currentEvent.venue}</strong>
+              <strong>{currentEvent?.venue ?? "TBD"}</strong>
             </div>
 
             <div>
               <span>CATEGORY</span>
-              <strong>{currentEvent.category}</strong>
+              <strong>{currentEvent?.category ?? "TBD"}</strong>
             </div>
           </div>
         </div>
@@ -492,6 +406,6 @@ export default function SchedulePage() {
           END OF THE LINE. START OF THE EXPERIENCE.
         </span>
       </footer>
-    </main>
+    </div>
   );
 }

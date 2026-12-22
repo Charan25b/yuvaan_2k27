@@ -268,11 +268,6 @@ export default function SponsorsPage() {
             </svg>
           </Link>
         </section>
-        <p className={styles.modelCredit}>
-          3D model: <a href="https://sketchfab.com/3d-models/r2d2-e9eca957d4224766b45c5ace176e13be" target="_blank" rel="noreferrer">R2D2 by Dudu Oliveira</a>
-          <span aria-hidden="true"> · </span>
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-        </p>
       </div>
     </div>
   );

@@ -256,8 +256,182 @@ const TEAMS: Team[] = [
   },
 ];
 
+const FEST_HEADS: Team = {
+  id: "fest-heads",
+  name: "FEST HEADS",
+  faction: "FESTIVAL LEADERSHIP",
+  description: "Overall leadership and coordination for Yuvaan 2027.",
+  color: "#3b301c",
+  accent: "#e2be68",
+  symbol: "★",
+  members: [
+    {
+      id: 3,
+      name: "B. Siri Chandana",
+      alias: "THE ORCHESTRATOR",
+      character: "",
+      role: "Cultural Secretary, SGC; Fest Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 1,
+      name: "Harsh Brijesh Dubey",
+      alias: "THE KINGPIN",
+      character: "",
+      role: "President, SGC; Sponsorship Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 2,
+      name: "Sagar Raghav",
+      alias: "THE UNDERBOSS",
+      character: "",
+      role: "Vice-President, SGC; Sponsorship Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 4,
+      name: "Venkata Charan Boggavarapu",
+      alias: "THE KERNEL",
+      character: "",
+      role: "Technical Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 5,
+      name: "Tahoor",
+      alias: "THE CODEBREAKER",
+      character: "",
+      role: "Technical Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 6,
+      name: "Lokesh",
+      alias: "THE ILLUSIONIST",
+      character: "",
+      role: "Design Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 7,
+      name: "Ridhima",
+      alias: "THE FORGER",
+      character: "",
+      role: "Design Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 8,
+      name: "Yogamruth Bhukya",
+      alias: "THE DIPLOMAT",
+      character: "",
+      role: "PR Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 9,
+      name: "Navya",
+      alias: "THE SPOKESMAN",
+      character: "",
+      role: "PR Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 10,
+      name: "Lekith Kukunuri",
+      alias: "THE COORDINATOR",
+      character: "",
+      role: "EM Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 11,
+      name: "Dhruv Agarwal",
+      alias: "THE STRATEGIST",
+      character: "",
+      role: "EM Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 12,
+      name: "Gaurav Dwivedi",
+      alias: "THE WATCHER",
+      character: "",
+      role: "Media/Marketing Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+    {
+      id: 13,
+      name: "Moksh Parmar",
+      alias: "THE CHRONICLER",
+      character: "",
+      role: "Media/Marketing Team Head",
+      threat: "",
+      ability: "",
+      status: "",
+    },
+  ],
+};
+
+const FEST_HEAD_ROW_SLICES = [
+  [0, 3],
+  [3, 8],
+  [8, 13],
+] as const;
+
+const TEAM_PLACEHOLDER_SLOTS: Member[] = Array.from({ length: 4 }, (_, index) => ({
+  id: index + 1,
+  name: "",
+  alias: "",
+  character: "",
+  role: "",
+  threat: "",
+  ability: "",
+  status: "",
+}));
+
+const TEAM_DISPLAY_NAMES: Record<string, string> = {
+  marketing: "PR Team",
+  management: "Event Management Team",
+  content: "Media/Marketing Team",
+};
+
+function getTeamDisplayName(team: Team) {
+  return TEAM_DISPLAY_NAMES[team.id] ?? team.name;
+}
+
+function getTeamFileLabel(team: Team) {
+  const displayName = TEAM_DISPLAY_NAMES[team.id];
+  return (displayName ? displayName.replace(/ Team$/, "") : team.id).toUpperCase();
+}
+
 function getInitials(name: string) {
-  if (name === "Name unavailable") return "—";
+  if (!name || name === "Name unavailable") return name ? "—" : "";
 
   return name
     .split(" ")
@@ -323,6 +497,63 @@ export default function TeamsPage() {
         </div>
       </section>
 
+      {/* Fest Heads */}
+      <section className={styles.headRoom} aria-label="Fest Heads">
+        <div className={styles.headRoomLabel}>
+          <span>COMMAND TIER</span>
+          <span>LEADERSHIP</span>
+        </div>
+
+        <div className={styles.headRoomWalls}>
+          <button
+            key={FEST_HEADS.id}
+            type="button"
+            className={`${styles.wallBoard} ${styles.headWallBoard}`}
+            style={
+              {
+                "--team-color": FEST_HEADS.color,
+                "--team-accent": FEST_HEADS.accent,
+              } as CSSProperties
+            }
+            onClick={() => setActiveTeam(FEST_HEADS)}
+            aria-label={`Investigate ${FEST_HEADS.name}`}
+          >
+            <div className={styles.boardTop}>
+              <span>FILE // 00</span>
+              <span className={styles.boardStatus}>● LIVE</span>
+            </div>
+
+            <div className={styles.boardPhotos} aria-hidden="true">
+              {FEST_HEADS.members.slice(0, 3).map((member, i) => (
+                <div
+                  key={member.id}
+                  className={`${styles.miniPhoto} ${styles[`mini${i}`]}`}
+                >
+                  {member.photo && <img src={member.photo} alt="" />}
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.boardSymbol} aria-hidden="true">
+              {FEST_HEADS.symbol}
+            </div>
+
+            <div className={styles.boardInfo}>
+              <h2>{FEST_HEADS.name}</h2>
+              <p>{FEST_HEADS.members.length} MEMBERS</p>
+            </div>
+
+            <div className={styles.boardPin} />
+            <div className={styles.boardCorner}>↗</div>
+          </button>
+        </div>
+
+        <div className={styles.tierConnector} aria-hidden="true">
+          <span className={styles.tierStem} />
+          <span className={styles.tierNode} />
+        </div>
+      </section>
+
       {/* War room */}
       <section className={styles.room}>
         <div className={styles.roomLabel}>
@@ -332,48 +563,49 @@ export default function TeamsPage() {
         </div>
 
         <div className={styles.roomWalls}>
-          {TEAMS.map((team, index) => (
-            <button
-              key={team.id}
-              className={`${styles.wallBoard} ${styles[`board${index + 1}`]}`}
-              style={
-                {
-                  "--team-color": team.color,
-                  "--team-accent": team.accent,
-                } as CSSProperties
-              }
-              onClick={() => setActiveTeam(team)}
-              aria-label={`Investigate ${team.name}`}
-            >
-              <div className={styles.boardTop}>
-                <span>FILE // 0{index + 1}</span>
-                <span className={styles.boardStatus}>● LIVE</span>
-              </div>
+          {TEAMS.map((team, index) => {
+            const displayName = getTeamDisplayName(team);
+            return (
+              <button
+                key={team.id}
+                className={`${styles.wallBoard} ${styles[`board${index + 1}`]}`}
+                style={
+                  {
+                    "--team-color": team.color,
+                    "--team-accent": team.accent,
+                  } as CSSProperties
+                }
+                onClick={() => setActiveTeam(team)}
+                aria-label={`Investigate ${displayName}`}
+              >
+                <div className={styles.boardTop}>
+                  <span>FILE // 0{index + 1}</span>
+                  <span className={styles.boardStatus}>● LIVE</span>
+                </div>
 
-              <div className={styles.boardPhotos} aria-hidden="true">
-                {team.members.slice(0, 3).map((member, i) => (
-                  <div
-                    key={member.id}
-                    className={`${styles.miniPhoto} ${styles[`mini${i}`]}`}
-                  >
-                    {member.photo && <img src={member.photo} alt="" />}
-                  </div>
-                ))}
-              </div>
+                <div className={styles.boardPhotos} aria-hidden="true">
+                  {team.members.slice(0, 3).map((member, i) => (
+                    <div
+                      key={member.id}
+                      className={`${styles.miniPhoto} ${styles[`mini${i}`]}`}
+                    />
+                  ))}
+                </div>
 
-              <div className={styles.boardSymbol} aria-hidden="true">
-                {team.symbol}
-              </div>
+                <div className={styles.boardSymbol} aria-hidden="true">
+                  {team.symbol}
+                </div>
 
-              <div className={styles.boardInfo}>
-                <h2>{team.name}</h2>
-                <p>{team.members.length} MEMBERS</p>
-              </div>
+                <div className={styles.boardInfo}>
+                  <h2>{displayName}</h2>
+                  <p>-- MEMBERS</p>
+                </div>
 
-              <div className={styles.boardPin} />
-              <div className={styles.boardCorner}>↗</div>
-            </button>
-          ))}
+                <div className={styles.boardPin} />
+                <div className={styles.boardCorner}>↗</div>
+              </button>
+            );
+          })}
         </div>
 
         <div className={styles.roomFloor}>
@@ -412,10 +644,10 @@ export default function TeamsPage() {
             <div className={styles.expandedBoardHeader}>
               <div>
                 <span className={styles.fileNumber}>
-                  CLASSIFIED FILE // {activeTeam.id.toUpperCase()}
+                  CLASSIFIED FILE // {getTeamFileLabel(activeTeam)}
                 </span>
 
-                <h2>{activeTeam.name}</h2>
+                <h2>{getTeamDisplayName(activeTeam)}</h2>
                 <h3>{activeTeam.faction}</h3>
                 <p>{activeTeam.description}</p>
               </div>
@@ -427,53 +659,106 @@ export default function TeamsPage() {
             <div className={styles.evidenceLabel}>
               <span>KNOWN ASSOCIATES</span>
               <span>
-                {String(activeTeam.members.length).padStart(2, "0")} RECORDS
-                FOUND
+                {String(
+                  activeTeam.id === FEST_HEADS.id
+                    ? activeTeam.members.length
+                    : TEAM_PLACEHOLDER_SLOTS.length
+                ).padStart(2, "0")}{" "}
+                RECORDS FOUND
               </span>
             </div>
 
-            <div className={styles.memberBoard}>
-              {activeTeam.members.map((member, index) => (
-                <button
-                  key={member.id}
-                  className={styles.memberPin}
-                  style={
-                    {
-                      "--pin-rotation": `${(index % 3 - 1) * 3}deg`,
-                      "--pin-color": activeTeam.accent,
-                    } as CSSProperties
-                  }
-                  onClick={() => setActiveMember(member)}
-                >
-                  <span className={styles.stringLine} />
+            {activeTeam.id === FEST_HEADS.id ? (
+              <div className={styles.festHeadsMemberBoard}>
+                {FEST_HEAD_ROW_SLICES.map(([start, end], rowIndex) => (
+                  <div key={rowIndex} className={styles.festHeadsMemberRow}>
+                    {activeTeam.members.slice(start, end).map((member, offset) => {
+                      const index = start + offset;
+                      return (
+                        <button
+                          key={member.id}
+                          type="button"
+                          className={`${styles.memberPin} ${styles.festHeadsMemberPin}`}
+                          style={
+                            {
+                              "--pin-rotation": `${((index % 3) - 1) * 3}deg`,
+                              "--pin-color": activeTeam.accent,
+                            } as CSSProperties
+                          }
+                          onClick={() => setActiveMember(member)}
+                          aria-label={member.name || "Open empty Fest Head profile"}
+                        >
+                          <span className={styles.stringLine} />
 
-                  <div className={styles.memberPhoto}>
-                    {member.photo ? (
-                      <img src={member.photo} alt={member.name} />
-                    ) : (
+                          <div className={styles.memberPhoto}>
+                            {member.photo ? (
+                              <img src={member.photo} alt={member.name} />
+                            ) : (
+                              <div className={styles.photoPlaceholder} />
+                            )}
+
+                            <span className={styles.photoPin} />
+                          </div>
+
+                          <div
+                            className={`${styles.memberLabel} ${styles.festHeadsMemberLabel}`}
+                          >
+                            {member.name ? (
+                              <strong>{member.name}</strong>
+                            ) : (
+                              <span className={styles.emptySlotLineWide} aria-hidden="true" />
+                            )}
+                            {member.role ? (
+                              <span>{member.role}</span>
+                            ) : (
+                              <span className={styles.emptySlotLine} aria-hidden="true" />
+                            )}
+                          </div>
+
+                          <span className={styles.viewFile}>OPEN FILE ↗</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.memberBoard}>
+                {TEAM_PLACEHOLDER_SLOTS.map((member, index) => (
+                  <button
+                    key={member.id}
+                    type="button"
+                    className={styles.memberPin}
+                    style={
+                      {
+                        "--pin-rotation": `${(index % 3 - 1) * 3}deg`,
+                        "--pin-color": activeTeam.accent,
+                      } as CSSProperties
+                    }
+                    onClick={() => setActiveMember(member)}
+                    aria-label="Open member file — NO INFO"
+                  >
+                    <span className={styles.stringLine} />
+
+                    <div className={styles.memberPhoto}>
                       <div className={styles.photoPlaceholder}>
-                        <span>{getInitials(member.name)}</span>
-                        <small>
-                          SUBJECT {String(member.id).padStart(3, "0")}
-                        </small>
+                        <small>NO INFO</small>
                       </div>
-                    )}
 
-                    <span className={styles.photoPin} />
-                  </div>
+                      <span className={styles.photoPin} />
+                    </div>
 
-                  <div className={styles.memberLabel}>
-                    <span>{member.alias}</span>
-                    <strong>{member.name}</strong>
-                    <small>{member.character.toUpperCase()}</small>
-                  </div>
+                    <div className={styles.memberLabel}>
+                      <strong>NO INFO</strong>
+                    </div>
 
-                  <span className={styles.viewFile}>
-                    OPEN FILE ↗
-                  </span>
-                </button>
-              ))}
-            </div>
+                    <span className={styles.viewFile}>
+                      OPEN FILE ↗
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className={styles.boardFooter}>
               <span>DO NOT DISTRIBUTE // INTERNAL USE ONLY</span>
@@ -506,66 +791,83 @@ export default function TeamsPage() {
             </div>
 
             <div className={styles.dossierContent}>
-              <div className={styles.dossierPortrait}>
-                {activeMember.photo ? (
-                  <img src={activeMember.photo} alt={activeMember.name} />
-                ) : (
-                  <div className={styles.dossierPlaceholder}>
-                    <span>{getInitials(activeMember.name)}</span>
-                    <small>PHOTOGRAPH UNAVAILABLE</small>
+              {activeTeam.id === FEST_HEADS.id ? (
+                <>
+                  <div className={styles.dossierPortrait}>
+                    {activeMember.photo ? (
+                      <img src={activeMember.photo} alt={activeMember.name} />
+                    ) : (
+                      <div className={styles.dossierPlaceholder}>
+                        <small>PHOTOGRAPH UNAVAILABLE</small>
+                      </div>
+                    )}
                   </div>
-                )}
 
-                <span className={styles.subjectNumber}>
-                  SUBJECT #{String(activeMember.id).padStart(3, "0")}
-                </span>
-              </div>
+                  <div className={styles.dossierDetails}>
+                    <span className={styles.dossierEyebrow}>
+                      PERSONNEL IDENTIFICATION
+                    </span>
 
-              <div className={styles.dossierDetails}>
-                <span className={styles.dossierEyebrow}>
-                  PERSONNEL IDENTIFICATION
-                </span>
+                    <h2>{activeMember.alias || "TBD"}</h2>
 
-                <h2>{activeMember.alias}</h2>
+                    {activeMember.character ? (
+                      <p className={styles.characterName}>
+                        CHARACTER: {activeMember.character.toUpperCase()}
+                      </p>
+                    ) : null}
 
-                <p className={styles.characterName}>
-                  CHARACTER: {activeMember.character.toUpperCase()}
-                </p>
+                    <div className={styles.dossierDivider} />
 
-                <div className={styles.dossierDivider} />
+                    <div className={styles.detailRow}>
+                      <span>REAL IDENTITY</span>
+                      <strong>{activeMember.name || "TBD"}</strong>
+                    </div>
 
-                <div className={styles.detailRow}>
-                  <span>REAL IDENTITY</span>
-                  <strong>{activeMember.name}</strong>
-                </div>
+                    <div className={styles.detailRow}>
+                      <span>DESIGNATION</span>
+                      <strong>{activeMember.role || "TBD"}</strong>
+                    </div>
 
-                <div className={styles.detailRow}>
-                  <span>DEPARTMENT</span>
-                  <strong>{activeMember.role}</strong>
-                </div>
+                    <div className={styles.detailRow}>
+                      <span>SECTION</span>
+                      <strong>{activeTeam.faction}</strong>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className={styles.dossierPortrait}>
+                    <div className={styles.dossierPlaceholder}>
+                      <small>NO INFO</small>
+                    </div>
+                  </div>
 
-                <div className={styles.detailRow}>
-                  <span>FACTION</span>
-                  <strong>{activeTeam.faction}</strong>
-                </div>
+                  <div className={styles.dossierDetails}>
+                    <span className={styles.dossierEyebrow}>
+                      PERSONNEL IDENTIFICATION
+                    </span>
 
-                <div className={styles.detailRow}>
-                  <span>THREAT LEVEL</span>
-                  <strong className={styles.threatValue}>
-                    {activeMember.threat}
-                  </strong>
-                </div>
+                    <h2>NO INFO</h2>
 
-                <div className={styles.detailRow}>
-                  <span>STATUS</span>
-                  <strong>{activeMember.status}</strong>
-                </div>
+                    <div className={styles.dossierDivider} />
 
-                <div className={styles.abilities}>
-                  <span>KNOWN ABILITIES</span>
-                  <p>{activeMember.ability}</p>
-                </div>
-              </div>
+                    <div className={styles.detailRow}>
+                      <span>REAL IDENTITY</span>
+                      <strong>NO INFO</strong>
+                    </div>
+
+                    <div className={styles.detailRow}>
+                      <span>DESIGNATION</span>
+                      <strong>NO INFO</strong>
+                    </div>
+
+                    <div className={styles.detailRow}>
+                      <span>TEAM</span>
+                      <strong>{getTeamDisplayName(activeTeam)}</strong>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className={styles.dossierBottom}>
