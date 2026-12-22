@@ -41,29 +41,30 @@
 
 .sky {
   background:
-    linear-gradient(#49122914 15%, #41102670 46%, #140f24bc 71%, #100e20 92%),
-    radial-gradient(#41093444 1.2px, transparent 1.6px) 0 0 / 8px 8px,
-    repeating-conic-gradient(from 12deg at 50% 61%, #ffca572b 0deg 3deg, transparent 3deg 12deg, #9d0c321e 12deg 13deg, transparent 13deg 18deg),
-    radial-gradient(ellipse at 50% 44%, #ffb742, #f54824 62%, #ab1336);
+    linear-gradient(180deg, rgba(20, 32, 57, 0.56) 0%, transparent 18%, transparent 80%, rgba(16, 25, 42, 0.44) 100%),
+    radial-gradient(ellipse 40% 34% at 10% 18%, rgba(168, 54, 70, 0.12), transparent 70%),
+    radial-gradient(ellipse 32% 26% at 86% 16%, rgba(216, 181, 93, 0.085), transparent 72%),
+    radial-gradient(ellipse 48% 42% at 88% 72%, rgba(92, 99, 182, 0.14), transparent 70%),
+    radial-gradient(ellipse 42% 36% at 12% 78%, rgba(74, 96, 168, 0.11), transparent 70%),
+    radial-gradient(ellipse 78% 64% at 50% 44%, #2d4266 0%, #213250 52%, #18253d 100%);
 }
 
 .sky::before {
-  background: repeating-conic-gradient(from 13deg at 50% 58%, #fff6ba 0deg .22deg, transparent .3deg 4deg, #7f0929 4deg 4.65deg, transparent 4.8deg 11deg);
-  mask-image: radial-gradient(ellipse at 50% 58%, transparent 43%, #0006 86%);
+  background: radial-gradient(rgba(218, 228, 245, 0.1) 1.05px, transparent 1.55px) 0 0 / 12px 12px;
+  mask-image: radial-gradient(ellipse 52% 48% at 50% 54%, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.72) 68%, black 100%);
 }
 .sky::after {
   top: auto;
-  height: 50%;
-  background: linear-gradient(transparent 4%, #180e28aa 42%, #180e28 58%, #100e20 59%, #24172e 80%, #100c1c 100%), url('/events/skyline.svg') center bottom / auto 100% repeat-x;
+  height: 44%;
+  background: linear-gradient(transparent 10%, rgba(22, 34, 56, 0.28) 54%, rgba(16, 25, 42, 0.54) 100%);
 }
 
-.speedLines {
+.arcaneLines {
   position: absolute;
+  inset: 0;
   width: 100%;
-  height: 53%;
-  top: 0;
-  fill: #651021;
-  opacity: .32;
+  height: 100%;
+  pointer-events: none;
 }
 .heading {
   display: flex;
@@ -243,7 +244,7 @@
   --z-position: calc((cos(var(--angle)) - 1) * var(--radius-z) + var(--reach) * (1.6 * var(--focus) - .6));
   --yaw: calc(-1 * var(--side) * (15deg + 19deg * var(--distance)));
   --shade: min(.6, var(--distance) * .21);
-  --depth: 28px;
+  --depth: 14px;
   --cut: polygon(0 10%,12.174% 0,87.826% 0,100% 10%,100% 90%,87.826% 100%,12.174% 100%,0 90%);
   position: absolute;
   width: var(--w);
@@ -271,7 +272,7 @@
 .slot[data-distance="2"] .face { filter: blur(1.6px); }
 .face {
   transition: filter var(--snap);
-  clip-path: polygon(5% 12%, 14.6% 4%, 85.4% 4%, 95% 12%, 95% 88%, 85.4% 96%, 14.6% 96%, 5% 88%);
+  clip-path: polygon(2.8% 11%, 13.3% 2.3%, 86.7% 2.3%, 97.2% 11%, 97.2% 89%, 86.7% 97.7%, 13.3% 97.7%, 2.8% 89%);
   background: radial-gradient(ellipse at 50% 55%, var(--base), #080718 85%);
 }
 /* Fold eight wall planes back from the octagon in CrystalFacets' 460 × 560 viewBox. */
@@ -352,7 +353,7 @@
   clip-path: polygon(12% 1%,88% 1%,100% 10%,100% 90%,88% 99%,12% 99%,0 90%,0 10%);
   opacity: .12;
 }
-.art { position: absolute; inset: 4.5% 0 38%; overflow: hidden; mask-image: linear-gradient(black 78%, transparent); }
+.art { position: absolute; inset: 2.3% 0 38%; overflow: hidden; mask-image: linear-gradient(black 78%, transparent); }
 .art img { object-fit: cover; object-position: 50% 28%; transform: scale(1.04) translate(calc(var(--x) * -10px),calc(var(--y) * -10px)); transition: transform .24s; }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .art:has(img:not([data-ready]))::before {
@@ -442,7 +443,7 @@
   height: 32%;
   background:
     radial-gradient(ellipse at 50% 57%, currentColor, transparent 57%),
-    linear-gradient(transparent, #130f23 18%, #090619 100%);
+    linear-gradient(transparent, rgba(22, 35, 58, 0.34) 36%, rgba(16, 26, 44, 0.62) 100%);
 }
 .controls, .pagination { display: flex; align-items: center; justify-content: center; }
 .controls { height: 44px; flex-shrink: 0; }
@@ -512,8 +513,14 @@
     --h: clamp(265px, calc((var(--available-height) - 258px) / 1.06), 116vw);
     --w: min(78vw, var(--h) * .81);
   }
-  .stage { --reach: 72px; min-height: calc(var(--h) * 1.06 + 38px); }
-  .slot { --depth: 18px; }
+.stage {
+  --reach: 72px;
+  min-height: calc(var(--h) * 1.06 + 38px);
+}
+
+.slot {
+  --depth: 10px;
+}
 
   .prev, .next { width: 44px; height: 44px; }
   .prev svg, .next svg { width: min(10vw, 44px); }

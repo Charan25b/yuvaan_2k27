@@ -17,23 +17,23 @@ function CrystalFacets({ id }: { id: string }) {
         </linearGradient>
         {/* Cut faces share vertices along the outer silhouette and the inset window. */}
         <g id={id + "-cut"} stroke="var(--accent)" strokeOpacity=".32" strokeWidth=".7">
-          <path fill="var(--accent)" fillOpacity=".65" d="M0 56 56 0 45 31Z M56 0 147 18 68 24 45 31Z M0 56 24 68 9 146Z M9 146 25 225 0 280Z" />
-          <path fill="var(--gem)" fillOpacity=".8" d="M45 31 68 24 24 68Z M56 0 170 0 147 18Z M0 56 9 146 0 202Z M9 146 24 68 25 225Z" />
-          <path fill="var(--base)" fillOpacity=".56" d="M0 56 45 31 24 68Z M147 18 230 24 68 24Z M9 146 0 202 0 280Z M25 225 24 280 0 280Z" />
-          <path fill="white" fillOpacity=".32" d="M45 31 56 0 68 24Z M170 0 230 0 147 18Z M0 56 9 146 3 93Z M25 225 9 146 24 175Z" />
-          <path fill="white" fillOpacity=".74" stroke="none" d="M0 56 56 0 23 39Z M56 0 142 0 63 5Z M24 68 45 31 29 58Z M9 146 0 280 2 196Z" />
+          <path fill="var(--accent)" fillOpacity=".65" d="M0 56 56 0 41 26Z M56 0 147 10 62 14 41 26Z M0 56 14 62 5 146Z M5 146 14 225 0 280Z" />
+          <path fill="var(--gem)" fillOpacity=".8" d="M41 26 62 14 14 62Z M56 0 170 0 147 10Z M0 56 5 146 0 202Z M5 146 14 62 14 225Z" />
+          <path fill="var(--base)" fillOpacity=".56" d="M0 56 41 26 14 62Z M147 10 230 14 62 14Z M5 146 0 202 0 280Z M14 225 14 280 0 280Z" />
+          <path fill="white" fillOpacity=".32" d="M41 26 56 0 62 14Z M170 0 230 0 147 10Z M0 56 5 146 2 93Z M14 225 5 146 14 175Z" />
+          <path fill="white" fillOpacity=".74" stroke="none" d="M0 56 56 0 24 37Z M56 0 142 0 63 3Z M14 62 41 26 22 49Z M5 146 0 280 1.2 196Z" />
         </g>
       </defs>
       <g id={id + "-rim"}>
         <path fill={`url(#${id}-tint)`} fillRule="evenodd"
-          d="M0 56 56 0H404L460 56V504L404 560H56L0 504Z M24 68 68 24H392L436 68V492L392 536H68L24 492Z" />
+          d="M0 56 56 0H404L460 56V504L404 560H56L0 504Z M14 62 62 14H398L446 62V498L398 546H62L14 498Z" />
         <use href={`#${id}-cut`} />
         <use href={`#${id}-cut`} transform="translate(460 0) scale(-1 1)" opacity=".74" />
         <use href={`#${id}-cut`} transform="translate(0 560) scale(1 -1)" opacity=".66" />
         <use href={`#${id}-cut`} transform="translate(460 560) scale(-1 -1)" opacity=".9" />
-        <path d="M0 56 56 0H404L460 56V504L404 560H56L0 504Z M24 68 68 24H392L436 68V492L392 536H68L24 492Z"
-          fill="none" stroke="var(--accent)" strokeWidth="1.8" />
-        <path d="M0 137V56L56 0H170M460 405V504L404 560H336" fill="none" stroke="white" strokeWidth="2" />
+        <path d="M0 56 56 0H404L460 56V504L404 560H56L0 504Z M14 62 62 14H398L446 62V498L398 546H62L14 498Z"
+          fill="none" stroke="var(--accent)" strokeWidth="1.5" />
+        <path d="M0 137V56L56 0H170M460 405V504L404 560H336" fill="none" stroke="white" strokeWidth="1.6" />
       </g>
     </svg>
   );
@@ -87,7 +87,7 @@ export function CrystalEventCard({ event, slot, offset, select }: CardProps) {
       onPointerMove={active ? tilt : undefined} onPointerLeave={resetTilt}>
       <div className={styles.shadow} aria-hidden="true" />
       <svg aria-hidden="true" className={styles.reflection} viewBox="0 0 460 560" preserveAspectRatio="none">
-        <path fill="var(--base)" d="M24 442H436V492L392 536H68L24 492Z" />
+        <path fill="var(--base)" d="M14 442H446V498L398 546H62L14 498Z" />
         <use href={`#${frameId}-rim`} />
       </svg>
       <button type="button" className={styles.select}

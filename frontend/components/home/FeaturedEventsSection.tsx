@@ -81,12 +81,28 @@ export function FeaturedEventsSection() {
     <>
       <section ref={section} data-home-section="events" className={styles.section} aria-label="Featured Festival Events">
         <div className={styles.sky} aria-hidden="true">
-          <svg className={styles.speedLines} viewBox="0 0 1400 380" preserveAspectRatio="none">
-            <g id="events-rays">
-              <path d="M0 36 527 294 0 53ZM0 94 317 225 0 102ZM138 0 529 259 163 0Z" />
-              <path fill="#ffdf75" d="M0 62 417 248 0 71ZM0 113 267 212 0 124ZM343 0 598 269 362 0Z" />
+          <svg className={styles.arcaneLines} viewBox="0 0 1400 820" preserveAspectRatio="xMidYMid slice">
+            <g id="arcane-edge" fill="none" strokeWidth="1">
+              {/* Outer chamfered framing trace */}
+              <path d="M22 140V64L64 22H186" stroke="#b9c7df" strokeOpacity=".22" />
+              <path d="M22 680V756L64 798H186" stroke="#b9c7df" strokeOpacity=".2" />
+              {/* Subtle stepped edge geometry */}
+              <path d="M0 248H58L94 284V476L58 512H0" stroke="#858de0" strokeOpacity=".2" />
+              <path d="M0 302H34L54 322V438L34 458H0" stroke="#c94f5f" strokeOpacity=".18" />
+              {/* Delicate partial arc near outer edge */}
+              <path d="M-86 410A220 220 0 0 1 118 192" stroke="#d8b55d" strokeOpacity=".16" strokeDasharray="3 8" />
+              <path d="M-64 410A196 196 0 0 0 112 606" stroke="#858de0" strokeOpacity=".15" />
+              {/* Minimal diamond nodes */}
+              <path d="M94 274l6 6-6 6-6-6Z" stroke="#d8b55d" strokeOpacity=".34" />
+              <path d="M94 514l5 5-5 5-5-5Z" stroke="#c94f5f" strokeOpacity=".28" />
+              <circle cx="58" cy="248" r="2" fill="#858de0" fillOpacity=".35" />
+              <circle cx="186" cy="22" r="2" fill="#d8b55d" fillOpacity=".3" />
+              <circle cx="186" cy="798" r="1.8" fill="#858de0" fillOpacity=".26" />
+              {/* Subtle diagonal hairline */}
+              <path d="M0 162L142 304" stroke="#b9c7df" strokeOpacity=".08" />
+              <path d="M0 648L130 518" stroke="#b9c7df" strokeOpacity=".07" />
             </g>
-            <use href="#events-rays" transform="translate(1400 0) scale(-1 1)" />
+            <use href="#arcane-edge" transform="translate(1400 0) scale(-1 1)" opacity=".88" />
           </svg>
         </div>
         <EventsHeading />

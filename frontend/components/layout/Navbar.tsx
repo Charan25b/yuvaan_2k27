@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { GameSitePreviewBook } from "@/components/ui/GameSitePreviewBook";
 import styles from "./Navbar.module.css";
+
+// Preserved Game Site destination for restoring direct navigation later.
+const GAME_SITE_URL = "/game-world";
+const GAME_SITE_PREVIEW_ENABLED = true;
 
 const navItems = [
   ["Events", "/events"], ["Schedule", "/schedule"],
@@ -19,10 +24,25 @@ export function Navbar() {
   )?.[1];
   const theme = activeHref?.slice(1) ?? "home";
   const [openPath, setOpenPath] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const menuOpen = openPath === pathname;
   const close = () => setOpenPath(null);
+  const handleGameSiteClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    close();
+    if (
+      GAME_SITE_PREVIEW_ENABLED &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      setPreviewOpen(true);
+    }
+  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -77,7 +97,7 @@ export function Navbar() {
             <span className={styles.institute}>IIIT GUWAHATI</span></span>
         </Link>
         <nav className={styles.desktopLinks} aria-label="Main navigation">{links}</nav>
-        <a href="/game-world" className={`${styles.gameButton} ${styles.desktopAction}`} onClick={close}>
+        <a href={GAME_SITE_URL} className={`${styles.gameButton} ${styles.desktopAction}`} onClick={handleGameSiteClick}>
           {gameEntryContent}
         </a>
         <button ref={toggle} className={styles.toggle} aria-controls="mobile-navigation"
@@ -90,9 +110,14 @@ export function Navbar() {
       </div>
       <div id="mobile-navigation" className={styles.drawer} hidden={!menuOpen}>
         <nav aria-label="Mobile navigation">{links}</nav>
-        <a href="/game-world" className={styles.gameButton} onClick={close}>{gameEntryContent}</a>
+        <a href={GAME_SITE_URL} className={styles.gameButton} onClick={handleGameSiteClick}>{gameEntryContent}</a>
         <p className={styles.caption}>20–21 MARCH 2027 · IIIT GUWAHATI</p>
       </div>
+      <GameSitePreviewBook
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        destinationUrl={GAME_SITE_URL}
+      />
     </header>
   );
 }
