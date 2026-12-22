@@ -8,7 +8,7 @@ test('fresh import preserves content and a second import respects editorial chan
   // The caller provisions a dedicated migrated database for this mutating check.
   assert.match(new URL(process.env.DATABASE_URL).pathname, /^\/yuvaan_import_test(?:_\d+)?$/);
   const counts = {
-    eventCategory: 7, event: 8, programmeSlot: 25, faction: 4, sponsor: 9, team: 6,
+    eventCategory: 7, event: 8, programmeSlot: 10, faction: 4, sponsor: 9, team: 6,
     teamMember: 16, merchandise: 3, galleryImage: 8, contactChannel: 3, inquiryCategory: 5,
   };
   async function checkCounts(expected) {
@@ -34,7 +34,7 @@ test('fresh import preserves content and a second import respects editorial chan
   assert.equal(show.endTime.toISOString(), '2027-03-21T18:30:00.000Z');
   assert.equal(await prisma.programmeSlot.count({ where: { eventId: { not: null } } }), 0);
   assert.equal((await prisma.teamMember.findUniqueOrThrow({ where: { id: 'technical-1' } })).teamId, 'technical');
-  assert.equal((await prisma.merchandise.findUniqueOrThrow({ where: { id: 'yuvaan-hoodie' } })).imageUrl, '/tshirt-1.png');
+  assert.equal((await prisma.merchandise.findUniqueOrThrow({ where: { id: 'yuvaan-hoodie' } })).imageUrl, '/merchandise/coming-soon.jpg');
   assert.equal(await prisma.sponsor.count({ where: { isActive: true } }), 0);
 
   await prisma.event.update({ where: { id: show.id }, data: { title: 'Edited title', slug: 'edited-slug' } });

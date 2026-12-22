@@ -26,7 +26,7 @@ function interval(day, label) {
   const sprint = /^(.+) \((\d+)-Hour [^)]+\)$/.exec(label);
   const start = clockMinutes(sprint ? sprint[1] : range[0]);
   const end = sprint ? start + Number(sprint[2]) * 60 : clockMinutes(range[1]);
-  if (end <= start || !Number.isInteger(day) || day < 1 || day > 3) {
+  if (end <= start || !Number.isInteger(day) || day < 1 || day > 2) {
     throw new Error('Invalid festival day or time: ' + label);
   }
   const base = midnight + (day - 1) * dayMs;

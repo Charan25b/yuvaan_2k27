@@ -22,7 +22,7 @@ export async function snapshot() {
     venue: s.venue, time: s.timeLabel, description: s.description,
   }));
   const race = slotsFor('race');
-  const schedule = Object.fromEntries([1, 2, 3].map(day => {
+  const schedule = Object.fromEntries([1, 2].map(day => {
     const rows = race.filter(s => s.day === day);
     if (!rows.length) throw new Error('Race schedule needs at least one slot for day ' + day);
     return [day, rows.map(({ day, id, ...s }, i) => ({ ...s, id: /^\d+$/.test(id) ? Number(id) : i + 1 }))];

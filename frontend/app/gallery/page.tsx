@@ -9,9 +9,33 @@ import { useLightbox } from "./useLightbox";
 
 type GalleryFilter = "All" | GalleryItem["category"];
 
+const GALLERY_PHOTO_SRCS: Record<string, string> = {
+  "gal-1": "/gallery/photo-01.JPG",
+  "gal-2": "/gallery/photo-02.JPG",
+  "gal-3": "/gallery/photo-03.JPG",
+  "gal-4": "/gallery/photo-04.JPG",
+  "gal-5": "/gallery/photo-05.JPG",
+  "gal-6": "/gallery/photo-06.JPG",
+  "gal-7": "/gallery/photo-07.JPG",
+  "gal-8": "/gallery/photo-08.JPG",
+};
+
+type DisplayGalleryItem = GalleryItem & {
+  resolvedImageSrc?: string;
+  displayNumber: string;
+};
+
+const DISPLAY_GALLERY_ITEMS: DisplayGalleryItem[] = GALLERY_DATA.map(
+  (item, index) => ({
+    ...item,
+    resolvedImageSrc: item.imageSrc ?? GALLERY_PHOTO_SRCS[item.id],
+    displayNumber: String(index + 1).padStart(2, "0"),
+  })
+);
+
 const GALLERY_CATEGORIES: GalleryFilter[] = [
   "All",
-  ...new Set(GALLERY_DATA.map((item) => item.category)),
+  ...new Set(DISPLAY_GALLERY_ITEMS.map((item) => item.category)),
 ];
 
 // --------------------------------------------------
@@ -24,10 +48,12 @@ export default function GalleryPage() {
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const touchStartX = useRef<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<GalleryFilter>("All");
-  const filteredItems = GALLERY_DATA.filter(
+  const filteredItems = DISPLAY_GALLERY_ITEMS.filter(
     (item) => selectedCategory === "All" || item.category === selectedCategory
   );
-  const lightboxItems = filteredItems.filter((item) => Boolean(item.imageSrc));
+  const lightboxItems = filteredItems.filter((item) =>
+    Boolean(item.resolvedImageSrc)
+  );
   const {
     activeIndex,
     activeItem,
@@ -117,9 +143,59 @@ export default function GalleryPage() {
 
         .cyber-grid {
           background-image:
-            linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,.2) 1px, transparent 1px);
-          background-size: 60px 60px;
+            linear-gradient(rgba(164, 186, 214, 0.11) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(164, 186, 214, 0.11) 1px, transparent 1px),
+            linear-gradient(rgba(164, 186, 214, 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(164, 186, 214, 0.045) 1px, transparent 1px);
+          background-size: 120px 120px, 120px 120px, 30px 30px, 30px 30px;
+        }
+
+        .cyber-hud-particles {
+          background-image:
+            radial-gradient(circle at 12% 24%, rgba(226, 184, 63, 0.35) 0 1px, transparent 2px),
+            radial-gradient(circle at 28% 72%, rgba(119, 123, 208, 0.4) 0 1px, transparent 2px),
+            radial-gradient(circle at 46% 18%, rgba(255, 255, 255, 0.28) 0 1px, transparent 2px),
+            radial-gradient(circle at 67% 64%, rgba(226, 184, 63, 0.28) 0 1px, transparent 2px),
+            radial-gradient(circle at 84% 31%, rgba(196, 59, 66, 0.38) 0 1.2px, transparent 2.5px),
+            radial-gradient(circle at 91% 82%, rgba(119, 123, 208, 0.35) 0 1px, transparent 2px),
+            radial-gradient(circle at 19% 88%, rgba(255, 255, 255, 0.22) 0 1px, transparent 2px),
+            radial-gradient(circle at 74% 14%, rgba(119, 123, 208, 0.3) 0 1px, transparent 2px);
+        }
+
+        .cyber-hud-ruler-y {
+          background-image: repeating-linear-gradient(
+            to bottom,
+            rgba(180, 196, 214, 0.28) 0px,
+            rgba(180, 196, 214, 0.28) 1px,
+            transparent 1px,
+            transparent 16px
+          );
+        }
+
+        .photo-index-badge {
+          position: absolute;
+          top: 0.55rem;
+          right: 0.7rem;
+          z-index: 4;
+          padding: 0.15rem 0.4rem;
+          border: 1px solid rgba(226, 184, 63, 0.45);
+          background: rgba(9, 14, 22, 0.74);
+          color: #e2b83f;
+          font-family: 'Orbitron', sans-serif;
+          font-size: 0.625rem;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          line-height: 1.2;
+          pointer-events: none;
+          backdrop-filter: blur(2px);
+        }
+
+        .cyber-image {
+          transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cyber-frame:hover .cyber-image {
+          transform: scale(1.04);
         }
 
         /* ==============================================
@@ -389,29 +465,99 @@ export default function GalleryPage() {
       `}</style>
 
       {/* ------------------------------------------------
-          CYBERTRON BACKGROUND
+          CYBERTRON HUD BACKGROUND
       ------------------------------------------------ */}
 
       <div
-        className="pointer-events-none fixed inset-0 z-0 bg-[#111820]"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0a0f17]"
       >
-        <div className="absolute inset-0 bg-[#111820]/35" />
-
+        {/* Ambient red, blue and muted gold atmospheric washes */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 15%, rgba(184,50,50,0.12), transparent 65%), linear-gradient(180deg, rgba(10,15,22,0.1), rgba(10,15,22,0.55))",
+              "radial-gradient(ellipse 58% 42% at 18% 12%, rgba(184,50,50,0.16), transparent 68%), radial-gradient(ellipse 52% 48% at 86% 26%, rgba(86,108,205,0.15), transparent 66%), radial-gradient(ellipse 50% 42% at 14% 86%, rgba(76,102,190,0.12), transparent 68%), radial-gradient(ellipse 38% 28% at 54% 94%, rgba(226,184,63,0.065), transparent 70%), linear-gradient(180deg, rgba(10,15,24,0.22) 0%, rgba(8,12,20,0.68) 100%)",
           }}
         />
 
-        <div className="cyber-grid absolute inset-0 opacity-[0.035]" />
+        {/* Dual-scale faint technical grid */}
+        <div className="cyber-grid absolute inset-0 opacity-75" />
 
+        {/* Subtle atmospheric particle glints */}
+        <div className="cyber-hud-particles absolute inset-0 opacity-80" />
+
+        {/* Fine circuit traces and archive framing lines */}
+        <svg
+          className="absolute inset-0 h-full w-full opacity-[0.22]"
+          viewBox="0 0 1440 900"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          {/* Left trace */}
+          <path d="M0 168H112L144 200H236" stroke="#777bd0" strokeWidth="1" />
+          <circle cx="236" cy="200" r="2.5" fill="#e2b83f" />
+          <path d="M0 540H78L108 510H194" stroke="#b83232" strokeWidth="1" />
+          <circle cx="194" cy="510" r="2.5" fill="#b83232" />
+          <path d="M48 760H176L208 792H340" stroke="#777bd0" strokeWidth="0.9" strokeDasharray="4 6" />
+          <circle cx="48" cy="760" r="2" fill="#777bd0" />
+
+          {/* Right trace */}
+          <path d="M1440 212H1324L1292 244H1196" stroke="#b83232" strokeWidth="1" />
+          <circle cx="1196" cy="244" r="2.5" fill="#e2b83f" />
+          <path d="M1440 618H1340L1308 586H1220" stroke="#777bd0" strokeWidth="1" />
+          <circle cx="1220" cy="586" r="2.5" fill="#777bd0" />
+          <path d="M1384 128H1260L1236 104H1110" stroke="#e2b83f" strokeWidth="0.8" strokeOpacity="0.65" />
+
+          {/* Faint architectural brackets */}
+          <path d="M36 132V98H70" stroke="#9aa8b8" strokeWidth="1" />
+          <path d="M1404 132V98H1370" stroke="#9aa8b8" strokeWidth="1" />
+          <path d="M36 788V822H70" stroke="#9aa8b8" strokeWidth="1" />
+          <path d="M1404 788V822H1370" stroke="#9aa8b8" strokeWidth="1" />
+
+          {/* Crosshair reticles */}
+          <g stroke="#9aa8b8" strokeWidth="0.8" strokeOpacity="0.6">
+            <path d="M312 138V154M304 146H320" />
+            <path d="M1128 730V746M1120 738H1136" />
+            <circle cx="720" cy="450" r="190" strokeOpacity="0.18" strokeDasharray="3 9" />
+          </g>
+        </svg>
+
+        {/* Faint edge ruler ticks */}
+        <div className="cyber-hud-ruler-y absolute top-28 bottom-16 left-3 hidden w-2 opacity-60 sm:block" />
+        <div className="cyber-hud-ruler-y absolute top-28 bottom-16 right-3 hidden w-2 opacity-60 sm:block" />
+
+        {/* Subtle perimeter index markings and muted gold indicators */}
+        <div className="cyber-display absolute top-28 left-7 hidden items-center gap-2 text-[9px] tracking-[0.26em] text-[#8fa0b2]/45 sm:flex">
+          <span className="h-1.5 w-1.5 bg-[#e2b83f]/65" />
+          <span>ARC // 01</span>
+          <span className="text-[#777bd0]/60">::</span>
+          <span>SEC-A04</span>
+        </div>
+
+        <div className="cyber-display absolute top-28 right-7 hidden items-center gap-2 text-[9px] tracking-[0.26em] text-[#8fa0b2]/45 sm:flex">
+          <span>NODE-08</span>
+          <span className="text-[#b83232]/70">::</span>
+          <span>INDEX 01–08</span>
+          <span className="h-1.5 w-1.5 bg-[#e2b83f]/65" />
+        </div>
+
+        <div className="cyber-display absolute bottom-10 left-7 hidden items-center gap-2 text-[9px] tracking-[0.24em] text-[#8fa0b2]/40 lg:flex">
+          <span className="h-px w-8 bg-[#b83232]/50" />
+          <span>X:001 // Y:004</span>
+        </div>
+
+        <div className="cyber-display absolute right-7 bottom-10 hidden items-center gap-2 text-[9px] tracking-[0.24em] text-[#8fa0b2]/40 lg:flex">
+          <span>GRID 04×02</span>
+          <span className="h-px w-8 bg-[#777bd0]/50" />
+        </div>
+
+        {/* Soft bottom vignette */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, transparent 55%, rgba(10,15,22,0.45) 100%)",
+              "linear-gradient(180deg, transparent 52%, rgba(6,10,16,0.58) 100%)",
           }}
         />
       </div>
@@ -495,21 +641,25 @@ export default function GalleryPage() {
             const frame = (
               <>
                 <div
-                  className={`cyber-image-well ${item.imageSrc ? "" : "photo-well"}`}
+                  className={`cyber-image-well ${item.resolvedImageSrc ? "" : "photo-well"}`}
                 >
-                  {item.imageSrc ? (
-                    <Image
-                      src={item.imageSrc}
-                      alt={item.imageAlt ?? item.title}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      className="cyber-image object-cover"
-                    />
+                  {item.resolvedImageSrc ? (
+                    <>
+                      <Image
+                        src={item.resolvedImageSrc}
+                        alt={`Gallery photo ${item.displayNumber}`}
+                        fill
+                        loading={index < 4 ? "eager" : "lazy"}
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="cyber-image object-cover object-center"
+                      />
+                      <span className="photo-index-badge" aria-hidden="true">
+                        {item.displayNumber}
+                      </span>
+                    </>
                   ) : (
                     <div className="photo-frame-art" aria-hidden="true">
-                      <span className="photo-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                      <span className="photo-number">{item.displayNumber}</span>
                       <span className="photo-mark">+</span>
                     </div>
                   )}
@@ -530,12 +680,12 @@ export default function GalleryPage() {
               </>
             );
 
-            return item.imageSrc ? (
+            return item.resolvedImageSrc ? (
               <button
                 key={item.id}
                 type="button"
                 className="cyber-frame relative aspect-square cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e2b83f]"
-                aria-label={`View ${item.title}`}
+                aria-label={`View gallery photo ${item.displayNumber}`}
                 onClick={() => setActiveIndex(lightboxIndex)}
               >
                 {frame}
@@ -549,7 +699,7 @@ export default function GalleryPage() {
         </div>
       </main>
 
-      {activeItem?.imageSrc && activeIndex !== null && (
+      {activeItem?.resolvedImageSrc && activeIndex !== null && (
         <div
           role="dialog"
           aria-modal="true"
@@ -563,7 +713,7 @@ export default function GalleryPage() {
           >
             <div className="mb-3 flex items-center justify-between border-b border-[#89949e]/30 pb-3">
               <p className="cyber-display text-[10px] font-bold tracking-[0.18em] text-[#e2b83f] uppercase sm:text-xs">
-                {activeItem.title}
+                {activeItem.displayNumber}
               </p>
               <button
                 type="button"
@@ -583,8 +733,8 @@ export default function GalleryPage() {
             >
               <Image
                 key={activeItem.id}
-                src={activeItem.imageSrc}
-                alt={activeItem.imageAlt ?? activeItem.title}
+                src={activeItem.resolvedImageSrc}
+                alt={`Gallery photo ${activeItem.displayNumber}`}
                 fill
                 priority
                 sizes="100vw"

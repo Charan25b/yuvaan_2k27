@@ -22,7 +22,7 @@ export interface ScheduleItem {
   category: string;
   venue: string;
   description: string;
-  day: 1 | 2 | 3;
+  day: 1 | 2;
 }
 
 export interface MerchandiseItem {
@@ -166,125 +166,25 @@ export const EVENTS_DATA: EventItem[] = [
 ];
 
 export const SCHEDULE_DATA: ScheduleItem[] = [
-  // Day 1
+  // Day 1 (Saturday)
   {
     id: "sch-1",
     day: 1,
-    time: "09:30 AM - 11:00 AM",
-    title: "Yuvaan 2027 Inauguration Ceremony",
-    category: "Ceremony",
-    venue: "Main Auditorium",
-    description: "Lighting of the lamp, director's inaugural address, and grand opening showcase.",
+    time: "TBD",
+    title: "To Be Announced",
+    category: "TBD",
+    venue: "TBD",
+    description: "Day 1 schedule details will be announced soon.",
   },
+  // Day 2 (Sunday)
   {
     id: "sch-2",
-    day: 1,
-    time: "10:00 AM (Ongoing 24h)",
-    title: "HackYuvaan 24-Hour Sprint Kickoff",
-    category: "Technical",
-    venue: "Computer Center & SAC Hall",
-    description: "Problem statement unveiling and commencement of overnight technical sprint.",
-  },
-  {
-    id: "sch-3",
-    day: 1,
-    time: "11:30 AM - 04:00 PM",
-    title: "The Brahmaputra Parliamentary Debate",
-    category: "Literary & Arts",
-    venue: "Seminar Hall 2",
-    description: "Preliminary and quarterfinal debating rounds.",
-  },
-  {
-    id: "sch-4",
-    day: 1,
-    time: "04:30 PM - 07:00 PM",
-    title: "Street Cypher: All-Style Dance Battle",
-    category: "Cultural",
-    venue: "Central Courtyard Plaza",
-    description: "High-energy 1v1 dance battles with live DJ beats.",
-  },
-  {
-    id: "sch-5",
-    day: 1,
-    time: "07:30 PM - 10:00 PM",
-    title: "Acoustic Night & Classical Fusion",
-    category: "Pro-Nite",
-    venue: "Main Open-Air Amphitheatre",
-    description: "Serene evening of acoustic melodies, regional folk, and fusion bands.",
-  },
-  // Day 2
-  {
-    id: "sch-6",
     day: 2,
-    time: "10:00 AM - 12:00 PM",
-    title: "HackYuvaan Final Submissions & Pitching",
-    category: "Technical",
-    venue: "LHC Hall 3",
-    description: "Final project demonstrations before jury and industry mentors.",
-  },
-  {
-    id: "sch-7",
-    day: 2,
-    time: "11:00 AM - 05:00 PM",
-    title: "Apex Arena: Inter-College LAN Finals",
-    category: "Gaming & Esports",
-    venue: "Indoor Gaming Arena",
-    description: "Semifinal and grand final matches with stage projection.",
-  },
-  {
-    id: "sch-8",
-    day: 2,
-    time: "02:00 PM - 04:30 PM",
-    title: "Comic Con Cosplay Parade & Showcase",
-    category: "Cultural",
-    venue: "Auditorium Arena",
-    description: "Costume craft showcase, character skits, and comic lore awards.",
-  },
-  {
-    id: "sch-9",
-    day: 2,
-    time: "06:30 PM - 10:00 PM",
-    title: "Symphony Clash: Battle of the Bands",
-    category: "Cultural",
-    venue: "Main Open-Air Amphitheatre",
-    description: "Live stage performances by competing collegiate bands.",
-  },
-  // Day 3
-  {
-    id: "sch-10",
-    day: 3,
-    time: "10:30 AM - 01:00 PM",
-    title: "RoboCombat & Drone Obstacle Derby",
-    category: "Technical",
-    venue: "Sports Complex Arena",
-    description: "Custom combat robot battles and timed indoor drone precision navigation.",
-  },
-  {
-    id: "sch-11",
-    day: 3,
-    time: "02:00 PM - 04:30 PM",
-    title: "Generative Media Masterclass",
-    category: "Workshops",
-    venue: "Lecture Hall Complex 1",
-    description: "Hands-on creative promptcraft and digital design session.",
-  },
-  {
-    id: "sch-12",
-    day: 3,
-    time: "05:00 PM - 06:30 PM",
-    title: "Grand Valedictory & Faction Trophy Presentation",
-    category: "Ceremony",
-    venue: "Main Auditorium",
-    description: "Prize distribution, felicitation of sponsors, and festival championship coronation.",
-  },
-  {
-    id: "sch-13",
-    day: 3,
-    time: "07:30 PM - 10:30 PM",
-    title: "Star Night: Celebrity Artist Concert",
-    category: "Pro-Nite",
-    venue: "Main Open-Air Amphitheatre",
-    description: "Grand finale concert featuring headlining musical artists.",
+    time: "TBD",
+    title: "To Be Announced",
+    category: "TBD",
+    venue: "TBD",
+    description: "Day 2 schedule details will be announced soon.",
   },
 ];
 
