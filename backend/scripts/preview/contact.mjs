@@ -6,9 +6,8 @@ export async function connectContactForm(dir) {
   let source = await readFile(page, 'utf8');
   const changes = [
     ['import Link from "next/link";', 'import Link from "next/link";\nimport { InquiryForm } from "./InquiryForm";'],
-    ['const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();', 'const handleAccepted = () => {'],
-    ['<form onSubmit={handleSubmit} className="space-y-5">', '<InquiryForm draft={formState} onAccepted={handleAccepted}>'],
-    ['</form>', '</InquiryForm>'],
+    ['<form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-5">', '<InquiryForm draft={formState} onAccepted={handleAccepted}>'],
+    ['                </form>', '                </InquiryForm>'],
   ];
   for (const [before, after] of changes) {
     if (source.split(before).length !== 2) throw new Error('Review the contact form transformation: ' + before);

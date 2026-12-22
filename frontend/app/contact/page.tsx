@@ -3,6 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import {
+  submitContactInquiry,
+  validateContactDraft,
+  type ContactFieldErrors,
+} from "@/lib/contactForm";
 
 // Subtle falling water drops
 const WaterDropletOverlay: React.FC = () => {
@@ -244,7 +249,14 @@ export default function ContactPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [categoryOpen, setCategoryOpen] = useState(false);
+  const submittingRef = useRef(false);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
   const categoryDropdownRef = useRef<HTMLDivElement | null>(null);
   const categoryTriggerRef = useRef<HTMLButtonElement | null>(null);
   const categoryOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -263,10 +275,11 @@ export default function ContactPage() {
     return () => document.removeEventListener("pointerdown", handleOutsideClick);
   }, [categoryOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAccepted = () => {
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4500);
+    setSubmitError("");
+    setFieldErrors({});
+    setCategoryOpen(false);
     setFormState({
       name: "",
       email: "",
@@ -274,6 +287,43 @@ export default function ContactPage() {
       category: "GENERAL",
       message: "",
     });
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (submittingRef.current) return;
+
+    const errors = validateContactDraft(formState);
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setSubmitError("Please fix the highlighted fields before sending.");
+      if (errors.name) {
+        nameInputRef.current?.focus();
+      } else if (errors.email) {
+        emailInputRef.current?.focus();
+      } else if (errors.message) {
+        messageInputRef.current?.focus();
+      }
+      return;
+    }
+
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    setFieldErrors({});
+    setSubmitError("");
+    setCategoryOpen(false);
+
+    try {
+      const result = await submitContactInquiry(formState, selectedInquiry.label);
+      if (!result.ok) {
+        setSubmitError(result.error);
+        return;
+      }
+      handleAccepted();
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -510,7 +560,11 @@ export default function ContactPage() {
               </div>
 
               {submitted ? (
-                <div className="my-12 border-2 border-[#facc15] bg-[#1f0d3d]/90 p-8 text-center shadow-[6px_6px_0px_#facc15]">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="my-12 border-2 border-[#facc15] bg-[#1f0d3d]/90 p-8 text-center shadow-[6px_6px_0px_#facc15]"
+                >
                   <p className="text-xs font-black tracking-[0.3em] text-[#ff9e00] uppercase">
                     MESSAGE RECEIVED
                   </p>
@@ -520,50 +574,100 @@ export default function ContactPage() {
                   <p className="mt-2 text-sm text-pink-100/90">
                     Our team will get back to you as soon as possible.
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="mt-6 cursor-pointer border-2 border-pink-400/60 bg-white/10 px-5 py-2.5 text-xs font-black tracking-[0.18em] text-white uppercase transition hover:border-[#facc15] hover:bg-white/20"
+                  >
+                    SEND ANOTHER MESSAGE
+                  </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-5">
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase">
+                      <label
+                        htmlFor="contact-name"
+                        className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase"
+                      >
                         FULL NAME *
                       </label>
                       <input
+                        ref={nameInputRef}
+                        id="contact-name"
+                        name="name"
                         type="text"
                         required
+                        autoComplete="name"
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        aria-describedby={fieldErrors.name ? "contact-name-error" : undefined}
                         placeholder="Your full name"
                         value={formState.name}
-                        onChange={(e) =>
-                          setFormState({ ...formState, name: e.target.value })
-                        }
-                        className="w-full border-2 border-pink-400/40 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50"
+                        onChange={(e) => {
+                          setFormState({ ...formState, name: e.target.value });
+                          if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                        }}
+                        className={`w-full border-2 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50 disabled:cursor-not-allowed disabled:opacity-60 ${
+                          fieldErrors.name ? "border-red-400" : "border-pink-400/40"
+                        }`}
                       />
+                      {fieldErrors.name && (
+                        <p id="contact-name-error" role="alert" className="mt-1.5 text-xs font-mono text-red-300">
+                          {fieldErrors.name}
+                        </p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase">
+                      <label
+                        htmlFor="contact-email"
+                        className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase"
+                      >
                         EMAIL ADDRESS *
                       </label>
                       <input
+                        ref={emailInputRef}
+                        id="contact-email"
+                        name="email"
                         type="email"
                         required
+                        autoComplete="email"
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        aria-describedby={fieldErrors.email ? "contact-email-error" : undefined}
                         placeholder="you@example.com"
                         value={formState.email}
-                        onChange={(e) =>
-                          setFormState({ ...formState, email: e.target.value })
-                        }
-                        className="w-full border-2 border-pink-400/40 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50"
+                        onChange={(e) => {
+                          setFormState({ ...formState, email: e.target.value });
+                          if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                        }}
+                        className={`w-full border-2 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50 disabled:cursor-not-allowed disabled:opacity-60 ${
+                          fieldErrors.email ? "border-red-400" : "border-pink-400/40"
+                        }`}
                       />
+                      {fieldErrors.email && (
+                        <p id="contact-email-error" role="alert" className="mt-1.5 text-xs font-mono text-red-300">
+                          {fieldErrors.email}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase">
+                      <label
+                        htmlFor="contact-college"
+                        className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase"
+                      >
                         COLLEGE OR ORGANIZATION
                       </label>
                       <input
+                        id="contact-college"
+                        name="college"
                         type="text"
+                        autoComplete="organization"
+                        disabled={isSubmitting}
                         placeholder="College or organization name"
                         value={formState.college}
                         onChange={(e) =>
@@ -572,12 +676,15 @@ export default function ContactPage() {
                             college: e.target.value,
                           })
                         }
-                        className="w-full border-2 border-pink-400/40 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50"
+                        className="w-full border-2 border-pink-400/40 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50 disabled:cursor-not-allowed disabled:opacity-60"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase">
+                      <label
+                        id="contact-category-label"
+                        className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase"
+                      >
                         INQUIRY TYPE *
                       </label>
                       <div ref={categoryDropdownRef} className="relative">
@@ -585,6 +692,7 @@ export default function ContactPage() {
                         <button
                           ref={categoryTriggerRef}
                           type="button"
+                          disabled={isSubmitting}
                           aria-label={`Inquiry type: ${selectedInquiry.label}`}
                           aria-haspopup="listbox"
                           aria-expanded={categoryOpen}
@@ -602,7 +710,7 @@ export default function ContactPage() {
                               setCategoryOpen(false);
                             }
                           }}
-                          className="flex w-full items-center justify-between gap-3 border-2 border-pink-400/40 bg-[#0b0418]/90 px-3 py-3 text-left text-sm font-bold text-white focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50"
+                          className="flex w-full items-center justify-between gap-3 border-2 border-pink-400/40 bg-[#0b0418]/90 px-3 py-3 text-left text-sm font-bold text-white focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <span className="flex min-w-0 items-center gap-3">
                             <InquiryTypeIcon type={selectedInquiry.icon} className={selectedInquiry.color} />
@@ -616,7 +724,7 @@ export default function ContactPage() {
                           <div
                             id="inquiry-type-options"
                             role="listbox"
-                            aria-label="Inquiry type"
+                            aria-labelledby="contact-category-label"
                             className="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto border-2 border-[#ff8c42] bg-[#120824] p-1 shadow-[5px_5px_0px_#d6299b]"
                           >
                             {INQUIRY_TYPES.map((inquiry, index) => (
@@ -664,20 +772,52 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase">
+                    <label
+                      htmlFor="contact-message"
+                      className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase"
+                    >
                       MESSAGE *
                     </label>
                     <textarea
+                      ref={messageInputRef}
+                      id="contact-message"
+                      name="message"
                       rows={4}
                       required
+                      disabled={isSubmitting}
+                      aria-invalid={Boolean(fieldErrors.message)}
+                      aria-describedby={fieldErrors.message ? "contact-message-error" : undefined}
                       placeholder="Tell us how we can help..."
                       value={formState.message}
-                      onChange={(e) =>
-                        setFormState({ ...formState, message: e.target.value })
-                      }
-                      className="w-full border-2 border-pink-400/40 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50"
+                      onChange={(e) => {
+                        setFormState({ ...formState, message: e.target.value });
+                        if (fieldErrors.message) setFieldErrors((prev) => ({ ...prev, message: undefined }));
+                      }}
+                      className={`w-full border-2 bg-[#0b0418]/90 px-4 py-3 text-sm text-white placeholder-pink-300/35 focus:border-[#facc15] focus:outline-none focus:ring-2 focus:ring-[#f72585]/50 disabled:cursor-not-allowed disabled:opacity-60 ${
+                        fieldErrors.message ? "border-red-400" : "border-pink-400/40"
+                      }`}
                     />
+                    {fieldErrors.message && (
+                      <p id="contact-message-error" role="alert" className="mt-1.5 text-xs font-mono text-red-300">
+                        {fieldErrors.message}
+                      </p>
+                    )}
                   </div>
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="border-2 border-red-400/80 bg-red-950/70 px-4 py-3 text-xs font-mono text-red-100"
+                    >
+                      {submitError}
+                    </div>
+                  )}
+
+                  {isSubmitting && (
+                    <p role="status" aria-live="polite" className="text-xs font-mono text-[#facc15]">
+                      Sending your message...
+                    </p>
+                  )}
 
                   {/* Submit button */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -687,9 +827,10 @@ export default function ContactPage() {
 
                     <button
                       type="submit"
-                      className="w-full sm:w-auto cursor-pointer border-2 border-black bg-gradient-to-r from-[#f72585] via-[#ff6b35] to-[#facc15] px-8 py-3.5 text-sm font-black tracking-[0.2em] text-black uppercase shadow-[5px_5px_0px_#ffffff] transition-all hover:-translate-y-0.5 hover:shadow-[7px_7px_0px_#facc15] active:translate-y-0"
+                      disabled={isSubmitting}
+                      className="w-full sm:w-auto cursor-pointer border-2 border-black bg-gradient-to-r from-[#f72585] via-[#ff6b35] to-[#facc15] px-8 py-3.5 text-sm font-black tracking-[0.2em] text-black uppercase shadow-[5px_5px_0px_#ffffff] transition-all hover:-translate-y-0.5 hover:shadow-[7px_7px_0px_#facc15] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0"
                     >
-                      SEND MESSAGE
+                      {isSubmitting ? "SENDING..." : "SEND MESSAGE"}
                     </button>
                   </div>
                 </form>
