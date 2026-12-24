@@ -53,6 +53,8 @@ function readObstacles(elements: HTMLElement[], page: DOMRect, zoom: number) {
   const owners: HTMLElement[] = [];
   for (const element of elements) {
     if (!element.isConnected) continue;
+    const stop = element.closest<HTMLElement>("[data-flying] [data-stop]");
+    if (stop && !stop.hasAttribute("data-on")) continue;
     const box = element.getBoundingClientRect();
     const left = (box.left - page.left - page.width / 2) / zoom;
     const top = (page.bottom - box.top) / zoom;
