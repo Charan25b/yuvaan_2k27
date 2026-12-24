@@ -17,7 +17,7 @@ export function GalleryPreviewSection() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b-2 border-[var(--color-border-dark)] pb-6">
             <SectionHeading
               title="Snapshots of the Yuvaan Spirit"
-              description="From packed pro-night amphitheatre crowds to late-night hackathon coding sessions, experience the energy of previous festival editions."
+              description="Photographs from Yuvaan 2023 and Yuvaan 2025."
               className="home-section-heading"
             />
             <Button href="/gallery" variant="gold" size="md" className="shrink-0">
@@ -32,7 +32,6 @@ export function GalleryPreviewSection() {
                 variant="comic"
                 className="flex flex-col overflow-hidden bg-white"
               >
-                {/* Visual Polaroid Frame for Gallery Image */}
                 <div className="relative aspect-video w-full bg-[var(--color-cream-canvas)] border-b-2 border-[var(--color-border-dark)] flex flex-col items-center justify-center p-4 text-center">
                   <div className="absolute top-3 left-3">
                     <Badge variant={badgeVariants[idx % badgeVariants.length]} className="text-[10px]">

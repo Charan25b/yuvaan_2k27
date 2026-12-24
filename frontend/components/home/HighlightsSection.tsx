@@ -36,7 +36,6 @@ export function HighlightsSection() {
     <section className="relative">
       <Container>
         <div className="flex flex-col gap-10">
-          {/* Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-[var(--color-border-dark)] pb-6">
             <div className="max-w-2xl">
               <Badge variant="highlight" className="mb-2">
@@ -60,7 +59,6 @@ export function HighlightsSection() {
             </div>
           </div>
 
-          {/* Categories Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {categories.map((c) => (
               <Card key={c.title} variant="comic" className="flex flex-col justify-between">

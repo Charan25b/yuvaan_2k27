@@ -39,12 +39,10 @@ export function ArtworkPlaceholder({
     <div
       className={`relative w-full overflow-hidden rounded-2xl border-2 border-[var(--color-border-dark)] comic-shadow flex flex-col items-center justify-center p-6 text-center select-none ${tintClasses[tint]} ${aspectClasses[aspectRatio]} ${className}`}
     >
-      {/* Comic Halftone Dot Texture */}
       <div
         className="absolute inset-0 opacity-25 pointer-events-none comic-dots-subtle"
       />
 
-      {/* Top Left Comic Strip Stamp */}
       <div className="absolute top-3 left-3 z-10">
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[var(--color-surface)] border border-[var(--color-border-dark)] comic-shadow-sm text-[var(--color-text-dark)]">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-orange)]" />
@@ -52,7 +50,6 @@ export function ArtworkPlaceholder({
         </span>
       </div>
 
-      {/* Center Visual Content */}
       <div className="relative z-10 flex flex-col items-center gap-2 max-w-xs">
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[var(--color-surface)] border border-[var(--color-border-dark)] text-[var(--color-text-dark)]">
           {badge}
@@ -65,7 +62,6 @@ export function ArtworkPlaceholder({
         </span>
       </div>
 
-      {/* Subtle corner graphic accent */}
       <div className="absolute bottom-2 right-2 text-[10px] font-black text-[var(--color-text-muted)] tracking-widest uppercase opacity-40">
         YUVAAN // 2027
       </div>

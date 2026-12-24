@@ -3,7 +3,7 @@ import React from "react";
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "comic" | "subtle" | "flat" | "elevated";
   bgTint?: "white" | "cream" | "gold" | "peach" | "blush" | "cyan" | "mint" | "violet";
-  accentStrip?: string; // e.g. "bg-[var(--color-ember)]" or "bg-[var(--color-orange)]"
+  accentStrip?: string;
   className?: string;
   children: React.ReactNode;
 }

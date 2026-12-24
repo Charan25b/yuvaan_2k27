@@ -35,7 +35,6 @@ const MERCH_ITEMS: MerchItem[] = [
   },
 ];
 
-// --- Subtle Floating Gold Dust & Cartography Motes (suited for the light parchment map) ---
 const MapDustParticles: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -133,7 +132,6 @@ export default function MerchandisePage() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Smooth entrance animation for the heading and product cards
       gsap.fromTo(
         headingRef.current,
         { y: -20, opacity: 0 },
@@ -156,7 +154,6 @@ export default function MerchandisePage() {
         );
       }
 
-      // 2. Very Gentle Desktop-Only Mouse Parallax (Reduced scale for subtle depth)
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px)", () => {
         const bgX = gsap.quickTo(bgLayerRef.current, "x", {
@@ -185,10 +182,9 @@ export default function MerchandisePage() {
         });
 
         const handleMouseMove = (e: MouseEvent) => {
-          const nx = (e.clientX / window.innerWidth - 0.5) * 2; // -1 to 1
-          const ny = (e.clientY / window.innerHeight - 0.5) * 2; // -1 to 1
+          const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+          const ny = (e.clientY / window.innerHeight - 0.5) * 2;
 
-          // Low, refined movement values so nothing feels floaty or excessive
           bgX(-nx * 4.5);
           bgY(-ny * 3.5);
           headX(nx * 3.5);
@@ -210,7 +206,6 @@ export default function MerchandisePage() {
       ref={sceneRef}
       className="font-merch-sans relative min-h-screen w-full overflow-hidden bg-[#d8be90] text-[#261607] select-none"
     >
-      {/* Unified 2-Font System: Cinzel (Display/Serif) + Plus Jakarta Sans (UI/Body) + Schedule Heading Fonts */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Fredoka:wght@700&family=Nunito+Sans:wght@900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -293,7 +288,6 @@ export default function MerchandisePage() {
         }
       `}</style>
 
-      {/* 1. VINTAGE MAP BACKGROUND LAYER (Reduced inset so edges never clip) */}
       <div
         ref={bgLayerRef}
         className="pointer-events-none fixed -inset-3 z-0 bg-cover bg-center bg-no-repeat"
@@ -301,7 +295,6 @@ export default function MerchandisePage() {
           backgroundImage: "url('/onepiece-bg.png')",
         }}
       >
-        {/* Soft burnt-parchment vignette around the map edges to make the center content pop */}
         <div
           className="absolute inset-0"
           style={{
@@ -311,12 +304,9 @@ export default function MerchandisePage() {
         />
       </div>
 
-      {/* 2. SUBTLE GOLD CARTOGRAPHY DUST */}
       <MapDustParticles />
 
-      {/* 3. MAIN FOREGROUND CONTENT */}
       <div className="relative z-20 flex min-h-screen w-full flex-col pb-20">
-        {/* Merchandise heading */}
         <header
           ref={headingRef}
           className="merch-page-header w-full text-left"
@@ -333,7 +323,6 @@ export default function MerchandisePage() {
           </h1>
         </header>
 
-        {/* Featured merchandise cards */}
         <div className="mx-auto flex w-full max-w-7xl justify-center px-4 pt-24 sm:px-6 md:pt-12 lg:px-8">
         <section
           ref={cardsGridRef}
@@ -382,7 +371,6 @@ export default function MerchandisePage() {
                 </>
               )}
 
-              {/* Dark Mahogany & Antique Brass Frame (Provides high contrast against the light map background) */}
               <div
                 className="relative z-10 p-[6px] shadow-[0_20px_38px_rgba(38,19,4,0.55),0_4px_10px_rgba(38,19,4,0.35)] transition-shadow duration-300 group-hover:shadow-[0_26px_48px_rgba(38,19,4,0.72)]"
                 style={{
@@ -392,7 +380,6 @@ export default function MerchandisePage() {
                     "polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px)",
                 }}
               >
-                {/* Twisted Nautical Rope Inner Trim */}
                 <div
                   className="rope-border p-[5px]"
                   style={{
@@ -400,7 +387,6 @@ export default function MerchandisePage() {
                       "polygon(13px 0%, calc(100% - 13px) 0%, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0% calc(100% - 13px), 0% 13px)",
                   }}
                 >
-                  {/* Cream-Gold Aged Parchment Poster Body */}
                   <div
                     className="relative flex flex-col border border-[#4a2c0f] px-5 pt-4 pb-5"
                     style={{
@@ -409,7 +395,6 @@ export default function MerchandisePage() {
                       boxShadow: "inset 0 0 24px rgba(82, 46, 10, 0.45)",
                     }}
                   >
-                    {/* Subtle Paper Grain Texture */}
                     <div
                       className="pointer-events-none absolute inset-0 opacity-12"
                       style={{
@@ -418,11 +403,9 @@ export default function MerchandisePage() {
                       }}
                     />
 
-                    {/* Corner Brass Rivets */}
                     <span className="pointer-events-none absolute top-2.5 left-2.5 h-2 w-2 rounded-full border border-[#2b1704] bg-[#c89646]" />
                     <span className="pointer-events-none absolute top-2.5 right-2.5 h-2 w-2 rounded-full border border-[#2b1704] bg-[#c89646]" />
 
-                    {/* Side Iron Chain Links Decoration */}
                     <div className="pointer-events-none absolute top-14 bottom-24 left-1.5 flex flex-col justify-between opacity-35">
                       {Array.from({ length: 8 }).map((_, i) => (
                         <span
@@ -440,9 +423,7 @@ export default function MerchandisePage() {
                       ))}
                     </div>
 
-                    {/* Larger product image window */}
                     <div className="relative z-10 mt-0 h-80 w-full overflow-hidden border-[3px] border-[#4a2b0d] bg-[#d6ba87] shadow-[inset_0_4px_18px_rgba(38,19,4,0.48)] sm:h-96">
-                      {/* Vintage Sunburst Rays inside the frame */}
                       <div
                         className="absolute inset-0 opacity-40"
                         style={{
@@ -451,7 +432,6 @@ export default function MerchandisePage() {
                         }}
                       />
 
-                      {/* Deep Nautical Slate Horizon at bottom of window for badge contrast */}
                       <div
                         className="absolute inset-x-0 bottom-0 h-16 opacity-75"
                         style={{
@@ -460,7 +440,6 @@ export default function MerchandisePage() {
                         }}
                       />
 
-                      {/* Coming Soon Merchandise Image */}
                       <div className="relative z-10 flex h-full w-full items-center justify-center">
                         {!imgErrors[item.id] ? (
                           <img
@@ -525,7 +504,6 @@ export default function MerchandisePage() {
                         )}
                       </div>
 
-                      {/* Slanted Gold Ribbon Badge */}
                       <div
                         className="absolute bottom-2.5 left-1.5 z-20 -rotate-4 border-2 border-[#2b1704] bg-gradient-to-r from-[#facc15] via-[#fbbf24] to-[#f59e0b] px-3 py-0.5 shadow-[2px_3px_0px_#1c0f02]"
                         style={{
@@ -540,7 +518,6 @@ export default function MerchandisePage() {
 
                     </div>
 
-                    {/* Product name and price */}
                     <div className="relative z-10 mt-3 text-left">
                       <h3 className="font-merch-display text-2xl sm:text-[1.6rem] font-extrabold tracking-wide text-[#211205] leading-snug">
                         {item.title}
@@ -550,7 +527,6 @@ export default function MerchandisePage() {
                       </p>
                     </div>
 
-                    {/* Product details button */}
                     <div className="relative z-10 mt-4 px-0.5">
                       <button
                         type="button"
@@ -569,7 +545,6 @@ export default function MerchandisePage() {
         </div>
       </div>
 
-      {/* Coming soon merchandise details modal */}
       {detailsOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"

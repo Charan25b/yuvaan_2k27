@@ -18,12 +18,10 @@ function FooterContent() {
 
   return (
     <footer ref={footer} className={`${styles.footer} mt-auto bg-[var(--color-cream-canvas)] text-[var(--color-text-dark)] relative overflow-hidden`}>
-      {/* Subtle halftone background */}
       <div className="absolute inset-0 comic-dots-subtle pointer-events-none opacity-40" />
 
       <Container className="relative z-10 py-8 lg:py-10">
         <div className={`${styles.columns} grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.3fr_1.3fr_1.5fr_1.5fr_1.8fr] gap-x-6 gap-y-8`}>
-          {/* Festival identity */}
           <div data-reveal-part="" className="md:col-span-2 xl:col-span-2 xl:mt-10">
             <Link href="/" className="flex items-center gap-3">
               <span className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-lg border border-[#142039] bg-white">
@@ -40,7 +38,6 @@ function FooterContent() {
             </Link>
           </div>
 
-          {/* Column 1: Festival Program */}
           <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-ember)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-ember)]" />
@@ -72,7 +69,6 @@ function FooterContent() {
             </ul>
           </div>
 
-          {/* Column 2: Community & Media */}
           <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-cyan)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-cyan)]" />
@@ -99,7 +95,6 @@ function FooterContent() {
             </ul>
           </div>
 
-          {/* Campus details */}
           <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-yellow)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-yellow)]" />
@@ -119,7 +114,6 @@ function FooterContent() {
           </div>
         </div>
 
-        {/* Bottom Bar styled as comic strip credit */}
         <div data-reveal-part="" className={`${styles.credits} mt-8 pt-6 border-t-2 border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-[var(--color-text-muted)]`}>
           <p className="flex items-center gap-2">
             <span>&copy; {currentYear} Yuvaan, IIIT Guwahati.</span>

@@ -46,7 +46,6 @@
   stroke: #fbe5bfc4;
   pointer-events: none;
 }
-/* Server-rendered shooters have no beam coordinates until layout is measured. */
 .webs [data-shooter]:not([transform]) { visibility: hidden; }
 .webs [data-shooter] { filter: drop-shadow(1px 3px 1px #100806aa); }
 .mount:nth-child(3n+1) [data-corner="br"]::after,
@@ -232,7 +231,6 @@
     padding-bottom: 150px;
     background: #22110b;
   }
-  /* Let the beam scroll away with the shooter, then hold the wall behind the chain. */
   .attic::before {
     position: sticky;
     display: block;
@@ -249,6 +247,5 @@
 
 .mount[data-held] { z-index: 3; }
 .mount[data-held] .issue { cursor: grabbing; }
-/* Leave the cover free for page scrolling. The binding allows two-axis touch drags. */
 .spine { touch-action: none; }
 .spine::after { content: ""; position: absolute; inset: 0 -18px 0 0; }

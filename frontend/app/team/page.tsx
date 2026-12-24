@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
@@ -470,12 +469,10 @@ export default function TeamsPage() {
 
   return (
     <main className={`${styles.page} team-page`}>
-      {/* Background atmosphere */}
       <div className={styles.noise} />
       <div className={styles.vignette} />
       <div className={styles.scanlines} />
 
-      {/* Main heading */}
       <section className={styles.intro}>
         <div className={styles.eyebrow}>
           <span />
@@ -497,7 +494,6 @@ export default function TeamsPage() {
         </div>
       </section>
 
-      {/* Fest Heads */}
       <section className={styles.headRoom} aria-label="Fest Heads">
         <div className={styles.headRoomLabel}>
           <span>COMMAND TIER</span>
@@ -554,7 +550,6 @@ export default function TeamsPage() {
         </div>
       </section>
 
-      {/* War room */}
       <section className={styles.room}>
         <div className={styles.roomLabel}>
           <span>SECTOR 01</span>
@@ -613,7 +608,6 @@ export default function TeamsPage() {
         </div>
       </section>
 
-      {/* TEAM BOARD ZOOM */}
       {activeTeam && (
         <section
           className={styles.boardOverlay}
@@ -768,7 +762,6 @@ export default function TeamsPage() {
         </section>
       )}
 
-      {/* INDIVIDUAL DOSSIER */}
       {activeMember && activeTeam && (
         <section className={styles.dossierOverlay}>
           <div

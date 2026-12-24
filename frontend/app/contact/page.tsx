@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
-// Subtle falling water drops
 const WaterDropletOverlay: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -34,7 +33,6 @@ const WaterDropletOverlay: React.FC = () => {
       isStreak: boolean;
     }
 
-    // Keep the rain subtle and sparse, with every drop falling straight down.
     const droplets: Droplet[] = Array.from({ length: 18 }, (_, i) => {
       const isStreak = i < 3;
       return {
@@ -66,13 +64,11 @@ const WaterDropletOverlay: React.FC = () => {
         Math.PI * 2
       );
 
-      // Dark bottom shadow for 3D lens bead depth
       ctx.shadowColor = "rgba(10, 2, 20, 0.85)";
       ctx.shadowBlur = r * 1.5;
       ctx.shadowOffsetX = r * 0.25;
       ctx.shadowOffsetY = r * 0.45;
 
-      // Colorful refraction gradient
       const grad = ctx.createRadialGradient(
         x - r * 0.25,
         y - r * 0.3,
@@ -89,13 +85,11 @@ const WaterDropletOverlay: React.FC = () => {
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Crisp specular Rim Highlight
       ctx.shadowColor = "transparent";
       ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.5})`;
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
-      // Tiny specular glint dot
       ctx.beginPath();
       ctx.arc(x - r * 0.28, y - r * 0.32, Math.max(0.7, r * 0.22), 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.2)})`;
@@ -137,7 +131,6 @@ const WaterDropletOverlay: React.FC = () => {
   );
 };
 
-// Contact channels
 const CONTACT_CHANNELS = [
   {
     code: "CONTACT 01",
@@ -278,9 +271,7 @@ export default function ContactPage() {
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden bg-[#0c0617] text-white selection:bg-[#ff2a85] selection:text-white">
-        {/* Background artwork and comic panel grid */}
       <div className="fixed inset-0 z-0">
-        {/* Sunset background artwork */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
           style={{
@@ -289,7 +280,6 @@ export default function ContactPage() {
           }}
         />
 
-        {/* Sunset color overlay */}
         <div
           className="absolute inset-0"
           style={{
@@ -298,7 +288,6 @@ export default function ContactPage() {
           }}
         />
 
-        {/* Subtle Comic-Book Halftone & Manga Grid Lines (matching Yuvaan Home Page) */}
         <div
           className="absolute inset-0 opacity-20"
           style={{
@@ -311,24 +300,17 @@ export default function ContactPage() {
           }}
         />
 
-        {/* Ambient Neon Lens Flares */}
         <div className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-[#ff2a85]/30 blur-[130px]" />
         <div className="pointer-events-none absolute top-1/3 right-10 h-96 w-96 rounded-full bg-[#ff8c42]/25 blur-[140px]" />
         <div className="pointer-events-none absolute bottom-0 left-1/3 h-80 w-[36rem] rounded-full bg-[#6366f1]/25 blur-[130px]" />
       </div>
 
-      {/* Subtle falling water drops */}
       <WaterDropletOverlay />
 
-      {/* 3. FOREGROUND CONTENT */}
       <div className="relative z-30 mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 lg:px-8">
-        {/* Hero header */}
         <section className="relative mb-16 flex flex-col items-center text-center">
-          {/* Centerpiece title */}
           <div className="relative my-2 flex flex-col items-center justify-center">
-            {/* Decorative backdrop lettering */}
             <div className="relative flex items-center justify-center select-none">
-              {/* Starburst Glints */}
               <div className="pointer-events-none absolute -top-3 right-12 z-20 h-6 w-6 animate-pulse">
                 <div className="absolute inset-0 rotate-45 bg-white blur-[2px]" />
                 <div className="absolute top-1/2 left-[-18px] h-[2px] w-12 -translate-y-1/2 bg-gradient-to-r from-transparent via-white to-transparent" />
@@ -352,7 +334,6 @@ export default function ContactPage() {
               </span>
             </div>
 
-            {/* Contact page title */}
             <div className="-mt-10 sm:-mt-14 relative z-10 flex flex-col items-center">
               <span className="bg-[#0f172a] border-2 border-white px-3 py-0.5 text-xs sm:text-sm font-black tracking-[0.22em] text-white uppercase -rotate-2 shadow-[4px_4px_0px_#ff2a85]">
                 CONTACT YUVAAN
@@ -373,9 +354,7 @@ export default function ContactPage() {
           </div>
         </section>
 
-        {/* Contact information and message form */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
-          {/* Contact channels and campus location */}
           <div className="lg:col-span-5 flex flex-col gap-5">
             {CONTACT_CHANNELS.map((item, idx) => {
               const extra = EXTRA_CONTACT_DETAILS[item.code];
@@ -387,7 +366,6 @@ export default function ContactPage() {
                   key={idx}
                   className="group relative overflow-hidden rounded-none border-2 border-pink-400/50 bg-[#120824]/80 p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#facc15] shadow-[6px_6px_0px_rgba(247,37,133,0.55)] hover:shadow-[8px_8px_0px_#facc15]"
                 >
-                  {/* Top Gradient Accent Bar */}
                   <div
                     className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${item.badgeColor}`}
                   />
@@ -439,7 +417,6 @@ export default function ContactPage() {
               );
             })}
 
-            {/* Campus location */}
             <div className="relative overflow-hidden border-2 border-[#ff9e00]/70 bg-[#120824]/85 p-5 backdrop-blur-xl shadow-[6px_6px_0px_#ff9e00]">
               <div className="flex items-center justify-between border-b border-pink-500/30 pb-3 mb-3">
                 <div>
@@ -476,13 +453,10 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Message form */}
           <div className="lg:col-span-7">
             <div className="relative overflow-visible border-2 border-[#ff8c42] bg-[#130726]/85 p-6 sm:p-8 backdrop-blur-2xl shadow-[10px_10px_0px_#d6299b]">
-              {/* Accent bar */}
               <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#3b5bdb] via-[#f72585] to-[#ff9e00]" />
 
-              {/* Form heading */}
               <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-pink-500/30 pb-5 mb-6">
                 <div>
                   <span className="inline-block bg-[#facc15] px-2 py-0.5 text-[10px] font-black tracking-[0.22em] text-black uppercase">
@@ -496,7 +470,6 @@ export default function ContactPage() {
                   </h2>
                 </div>
 
-                {/* Yuvaan logo */}
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
                   <Image
                     src="/brand/yuvaan-logo.jpg"
@@ -679,7 +652,6 @@ export default function ContactPage() {
                     />
                   </div>
 
-                  {/* Submit button */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <span className="text-[11px] font-mono text-pink-200/75">
                       Our team will respond as soon as possible.

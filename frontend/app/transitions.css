@@ -1,4 +1,3 @@
-/* Keep navigation stationary while the page beneath it changes. */
 body > header {
   view-transition-name: site-header;
 }

@@ -76,7 +76,6 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
     document.body.style.overflow = "hidden";
     dialog.showModal();
 
-    // Measure the closed book before moving it back to the selected issue.
     const cover = coverRef.current!.getBoundingClientRect();
     if (cover.width && cover.height && origin?.width && origin.height) {
       dialog.style.setProperty("--dx", (origin.x + origin.width / 2 - cover.x - cover.width / 2) + "px");
@@ -84,7 +83,6 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
       dialog.style.setProperty("--zoom", String(Math.min(1, origin.width / cover.width, origin.height / cover.height)));
     }
     dialog.dataset.phase = "closed";
-    // Commit the starting pose before sliding the page or turning the cover.
     dialog.getBoundingClientRect();
     const frame = requestAnimationFrame(() => {
       if (dialog.dataset.phase === "closed") dialog.dataset.phase = "open";
@@ -101,7 +99,6 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
     const dialog = dialogRef.current!;
     if (dialog.dataset.phase === "closing") return;
     dialog.dataset.phase = "closing";
-    // Wait for actual transitions, including interrupted turns and reduced motion.
     const turns = dialog.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition);
     void Promise.allSettled(turns.map(a => a.finished)).then(() => {
       if (dialog.open) onClose();

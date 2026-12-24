@@ -187,7 +187,6 @@ export default function SchedulePage() {
     setActiveDay(day);
   };
 
-  // Comic-book KACHOW effect
   const handleKachow = (
     event: MouseEvent<HTMLElement>
   ) => {
@@ -221,7 +220,6 @@ export default function SchedulePage() {
       className={styles.page}
       onClickCapture={handleKachow}
     >
-      {/* BACKGROUND CHARACTERS */}
 
       <div
         className={styles.characterBackgrounds}
@@ -243,7 +241,6 @@ export default function SchedulePage() {
         />
       </div>
 
-      {/* KACHOW EFFECT */}
 
       {kachow && (
         <div
@@ -263,7 +260,6 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {/* PAGE HEADING */}
 
       <header className={styles.pageHeader}>
         <span className={styles.eyebrow}>
@@ -275,10 +271,8 @@ export default function SchedulePage() {
         </h1>
       </header>
 
-      {/* INTERACTIVE TRACK & DAY SELECTORS */}
 
       <section className={styles.scheduleSection}>
-        {/* TRACK HEADER */}
 
         <div className={styles.trackHeader}>
           <div>
@@ -294,7 +288,6 @@ export default function SchedulePage() {
           <span className={styles.trackName}>{trackNames[activeDay]}</span>
         </div>
 
-        {/* EXISTING 3D TRACK */}
 
         <div className={styles.trackContainer}>
           <RaceTrackScene
@@ -306,7 +299,6 @@ export default function SchedulePage() {
           />
         </div>
 
-        {/* LEGEND */}
 
         <div className={styles.legend}>
           {sectorColors.map((color, index) => (
@@ -320,7 +312,6 @@ export default function SchedulePage() {
           ))}
         </div>
 
-        {/* DAY SELECTOR */}
 
         <div className={styles.daySelector}>
           {festivalDays.map((day) => (
@@ -345,7 +336,6 @@ export default function SchedulePage() {
         </div>
       </section>
 
-      {/* EVENT DETAILS */}
 
       <section className={styles.detailsSection}>
         <div className={styles.detailsLabel}>
@@ -397,7 +387,6 @@ export default function SchedulePage() {
         </div>
       </section>
 
-      {/* FOOTER */}
 
       <footer className={styles.pageFooter}>
         <span>YUVAAN 2K27</span>

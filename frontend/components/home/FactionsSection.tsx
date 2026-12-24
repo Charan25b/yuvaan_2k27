@@ -54,7 +54,6 @@ const factionsBottomDividerPath =
 export function FactionsSection() {
   return (
     <section data-home-section="factions" className="py-16 sm:py-24 bg-[var(--color-surface)] relative overflow-hidden">
-      {/* Halftone texture */}
       <div className="absolute inset-0 comic-dots-subtle pointer-events-none opacity-40" />
 
       <svg
@@ -102,7 +101,6 @@ export function FactionsSection() {
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <div className="flex items-center gap-2">
-                        {/* White small box: Sigil box with default tilt & hover animation */}
                         <span className={`comic-small-box ${style.sigilTilt} text-xs font-black px-2.5 py-1 rounded-md bg-white border-2 border-[#121110] shadow-[2.5px_2.5px_0px_#121110] select-none text-[#121110]`}>
                           {style.sigil}
                         </span>
@@ -110,7 +108,6 @@ export function FactionsSection() {
                           {f.element}
                         </span>
                       </div>
-                      {/* Tagline: static without hover animation */}
                       <Badge variant={style.badgeVariant} className="text-[10px]">
                         DIVISION
                       </Badge>

@@ -24,22 +24,18 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  // Red button -> inverts to Yellow on hover with cool pop shadow
   primary:
     "bg-[#f04b2b] text-white border-2 border-[#121110] shadow-[4px_4px_0px_#121110] hover:bg-[#F2AE30] hover:text-[#121110] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#121110] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0px_#121110]",
   accent:
     "bg-[var(--color-orange)] text-white border-2 border-[#121110] shadow-[4px_4px_0px_#121110] hover:bg-[#F2AE30] hover:text-[#121110] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#121110] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0px_#121110]",
-  // Yellow button -> inverts to Red on hover with cool pop shadow (like VIEW ALL 6+ EVENTS)
   gold:
     "bg-[#F2AE30] text-[#121110] border-2 border-[#121110] shadow-[4px_4px_0px_#121110] hover:bg-[#f04b2b] hover:text-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#121110] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0px_#121110]",
   secondary:
     "bg-[#F2AE30] text-[#121110] border-2 border-[#121110] shadow-[4px_4px_0px_#121110] hover:bg-[#f04b2b] hover:text-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#121110] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0px_#121110]",
-  // White button -> inverts to Black on hover
   outline:
     "bg-white text-[#121110] border-2 border-[#121110] shadow-[4px_4px_0px_#121110] hover:bg-[#121110] hover:text-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#121110] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0px_#121110]",
   white:
     "bg-white text-[#121110] border-2 border-[#121110] shadow-[4px_4px_0px_#121110] hover:bg-[#121110] hover:text-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#121110] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0px_#121110]",
-  // Black button -> inverts to White on hover
   black:
     "bg-[#121110] text-white border-2 border-[#121110] shadow-[4px_4px_0px_#121110] hover:bg-white hover:text-[#121110] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#121110] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0px_#121110]",
   cyan:

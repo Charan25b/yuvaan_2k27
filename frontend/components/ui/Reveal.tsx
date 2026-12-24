@@ -13,7 +13,6 @@ export function Reveal({ children, delay = 0, className = "", threshold = 0.08, 
     const element = ref.current;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     if (!element || reduced.matches || !("IntersectionObserver" in window)) return;
-    // Content stays visible in SSR/no-JS and when reduced motion is requested.
     element.dataset.reveal = "pending";
     const show = () => { delete element.dataset.reveal; };
     const observer = new IntersectionObserver(([entry]) => {

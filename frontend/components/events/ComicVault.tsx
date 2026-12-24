@@ -25,7 +25,6 @@ function ComicBook({ event, index }: { event: EventItem; index: number }) {
         aria-label={`Open ${event.title} book`} aria-haspopup="dialog"
         onClick={e => { e.currentTarget.focus({ preventScroll: true }); selectEventBook(event.slug); }}>
         <ComicCover event={event} artwork={artwork} issue={index + 1} lazy={index >= 3} />
-        {/* These points move with the printed cover, including during perspective transforms. */}
         {["tl", "tr", "bl", "br"].map(corner => (
           <span key={corner} data-corner={corner} className={styles.corner} aria-hidden="true" />
         ))}

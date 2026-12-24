@@ -25,7 +25,6 @@ function weave(books: Corners[], anchors: Point[], elapsed: number) {
     const end = between(left, right, .5);
     if (end.y <= start.y) return;
 
-    // The tip reaches the paper first. The strand then opens out from the impact.
     const travel = clamp(age / flight);
     const open = 1 - (1 - clamp((age - flight) / spreadDuration)) ** 3;
     const length = Math.hypot(end.x - start.x, end.y - start.y);
@@ -39,8 +38,6 @@ function weave(books: Corners[], anchors: Point[], elapsed: number) {
       return;
     }
 
-    // The silk changes direction at the lip of the cover. Keep the loose ends
-    // in the cover's own coordinates so they follow its tilt during a drag.
     let previousTail: Point | undefined;
     const tips = spread.map((u, j) => {
       const variation = Math.sin(i * 13 + j * 2.3);
@@ -68,7 +65,6 @@ function weave(books: Corners[], anchors: Point[], elapsed: number) {
       return (t: number) => between(between(neck, control, t), between(control, lip, t), t);
     });
 
-    // Uneven cross-links sag between the stronger fibres, with open gaps.
     for (const radius of [.37, .56, .73, .9]) {
       let last = neck;
       tips.forEach((along, j) => {
@@ -90,7 +86,6 @@ function weave(books: Corners[], anchors: Point[], elapsed: number) {
   return { cord, web, threads, heads };
 }
 
-// Nozzle centres in the transparent 900 × 300 prop sheet.
 const shooterSheet = "/vault/shooters.webp";
 const outlets = [147, 451, 752];
 const nozzleY = 43;
@@ -141,7 +136,6 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
 
     const draw = (time: number, initial = false) => {
       frame = 0;
-      // The beam stays fixed as the books move below it.
       if (!anchors.length) {
         const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
         links = suspension(mounts.map(mount =>
@@ -167,7 +161,6 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
           if (anchor) shooter.setAttribute("transform", `translate(${anchor.x},0)`);
         });
       }
-      // Start on a painted frame so hydration time cannot skip the shot.
       if (launching && ready && !initial) launchTime ??= time;
       const elapsed = launching && !reduced.matches && !pointer ? time - (launchTime ?? time) : Infinity;
       const releaseAt = flight + (anchors.length - 1) * stagger + 65;
@@ -199,7 +192,6 @@ export function WebNetwork({ grid, count }: { grid: RefObject<HTMLUListElement |
         Math.hypot(position.x, position.y, velocity.x, velocity.y) > .3);
       if (moving && (!reduced.matches || grab)) {
         simulate(states, books, links, grab, elapsed < releaseAt ? 0 : dt, {
-          // Reserve the full beam width so a swinging corner cannot clip any nozzle.
           top: nozzleY + 18,
           left: 12 - origin.left, right: document.documentElement.clientWidth - origin.left - 16,
           bottom: origin.height + 100,

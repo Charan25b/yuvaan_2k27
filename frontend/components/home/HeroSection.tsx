@@ -82,10 +82,8 @@ export function HeroSection() {
     let lastTime = 0;
     const update = (time: number) => {
       frame = 0;
-      // On mobile the stage scrolls normally. Pop before the bubble leaves the viewport.
       const exitDistance = pinnedDistance || stageHeight * 0.35;
       const progress = Math.max(0, Math.min(1, (window.scrollY - top) / exitDistance));
-      // Ignore bounce near the boundary.
       if (!exited && progress >= 1) {
         exited = true;
         element.dataset.intro = "standard";
@@ -96,7 +94,6 @@ export function HeroSection() {
       }
       if (!pinnedDistance) return;
       const target = progress * progress * (3 - 2 * progress);
-      // Ease wheel steps and touch flings equally across display refresh rates.
       const elapsed = lastTime ? Math.min(time - lastTime, 48) : 16;
       reveal += (target - reveal) * (1 - Math.exp(-elapsed / 70));
       if (Math.abs(target - reveal) < 0.001) {
