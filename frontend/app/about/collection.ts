@@ -17,15 +17,14 @@ export const collection: Album[] = [
   {id:"daft-punk",artwork:"/about/artwork/daft-punk.webp",artist:"Daft Punk",title:"Discovery",chapter:"Technology & culture",world:"digital",track:3,color:"#a8b7c0",position:[2.53,1.20,-1.82],fallback:[73,49],format:"cd"},
   {id:"chase-atlantic",artwork:"/about/artwork/chase-atlantic.webp",artist:"Chase Atlantic",title:"Chase Atlantic",chapter:"After dark",world:"night",track:3,color:"#b4a0d0",position:[-1.25,.81,.91],fallback:[76,51],format:"mp3"},
   {id:"weeknd",artwork:"/about/artwork/weeknd.webp",artist:"The Weeknd",title:"House of Balloons",chapter:"Headline performances",world:"night",track:3,color:"#b8b8b0",position:[-1.25,.81,.91],fallback:[76,51],format:"mp3"},
-  {id:"olivia-rodrigo",artwork:"/about/artwork/guts-listening-copy.webp",artist:"Olivia Rodrigo",title:"GUTS",chapter:"Individual expression",world:"generation",track:3,color:"#b69bd2",position:[-.85,.81,.91],fallback:[81,52],format:"phone"},
-  {id:"tv-girl",artwork:"/about/artwork/tv-girl.webp",artist:"TV Girl",title:"Who Really Cares",chapter:"Memories",world:"generation",track:3,color:"#cf91ac",position:[-.85,.81,.91],fallback:[81,52],format:"phone"},
+  {id:"olivia-rodrigo",artwork:"/about/artwork/guts-listening-copy.webp",artist:"Olivia Rodrigo",title:"GUTS",chapter:"Individual expression",world:"generation",track:3,color:"#b69bd2",position:[-.45,1.655,-1.86],fallback:[81,52],format:"phone"},
+  {id:"tv-girl",artwork:"/about/artwork/tv-girl.webp",artist:"TV Girl",title:"Who Really Cares",chapter:"Memories",world:"generation",track:3,color:"#cf91ac",position:[-.45,1.655,-1.86],fallback:[81,52],format:"phone"},
   {id:"indian-radio",artist:"India on air",title:"Radio frequencies",chapter:"Indian sound",world:"radio",track:4,color:"#d1ad72",position:[3.65,1.82,-3.10],fallback:[79,34],format:"radio"},
   {id:"roots",artist:"Assam · India",title:"Yuvaan TV",chapter:"Our culture",world:"roots",track:4,color:"#b1b6a9",position:[2.78,1.91,-3.45],fallback:[69,31],format:"tv"},
   {id:"encore",artist:"YUVAAN 2027",title:"All-access pass",chapter:"The encore",world:"concert",track:5,color:"#d7c4a0",position:[3.35,2.9,-3.75],fallback:[48,54],format:"ticket"},
 ];
 export const deviceNames:Partial<Record<Format,string>>={record:"Turntable",cassette:"Cassette deck",cd:"CD player",mp3:"MP3 player",phone:"Pocket playlist",radio:"FM radio",tv:"Yuvaan TV"};
 
-// Bright accents from the album artwork and its chapter's palette.
 export const albumGlow:Record<string,string>={
   culture:"#f2d7a5",
   "pink-floyd":"#83dfff",
@@ -56,10 +55,10 @@ export const deviceGlow:Record<Format,string>={
   ticket:albumGlow.encore,
 };
 export const spectrum = [
-  {letter:"Y",color:"#ed3538",text:"Youth is the beginning of every possibility."},
-  {letter:"U",color:"#f28839",text:"United by our differences, connected through culture."},
-  {letter:"V",color:"#f6d442",text:"Vision transforms imagination into reality."},
-  {letter:"A",color:"#59b965",text:"Art gives our individuality a voice."},
-  {letter:"A",color:"#418adf",text:"Ambition drives us beyond the ordinary."},
-  {letter:"N",color:"#9275ce",text:"Nexus of talent, creativity and community."},
+  {letter:"Y",light:[255,38,24],photo:"crowdHands"},
+  {letter:"U",light:[255,118,14],photo:"group"},
+  {letter:"V",light:[255,214,40],photo:"vocalist"},
+  {letter:"A",light:[44,222,98],photo:"day1CreativeWork"},
+  {letter:"A",light:[36,132,255],photo:"mandala"},
+  {letter:"N",light:[124,58,255],photo:"day2Crowd"},
 ] as const;

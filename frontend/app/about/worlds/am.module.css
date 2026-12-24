@@ -1,0 +1,37 @@
+.world{background:#050505;color:#f5f5f2;overflow-y:auto!important}
+.world::after{content:"";position:absolute;inset:0;background:url(/about/kit/toner.webp);filter:invert(1);opacity:.1;pointer-events:none;mix-blend-mode:screen}
+.stage{position:relative;height:100%;min-height:640px}
+.picture{overflow:hidden;position:absolute;top:0;width:52%;height:56%;left:calc(var(--slot) / 5 * 48%)}
+.picture figure{height:100%;margin:0}
+.picture img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.32) brightness(.92)}
+.picture figcaption{position:absolute;top:18px;right:14px;max-width:250px;text-align:right;background:#050505c9;padding:6px 9px;font-size:12px;line-height:1.35;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000}
+.noPhoto{height:100%;display:grid;place-items:end start;font-size:clamp(9rem,24vw,24rem);line-height:.74;letter-spacing:-.07em;font-weight:700;color:#1c1c1b}
+.title{position:absolute;z-index:3;left:clamp(16px,3vw,42px);top:86px;font-weight:700;font-size:clamp(1.05rem,1.5vw,1.4rem);line-height:1.15;letter-spacing:-.01em;color:#fff;max-width:9em;text-shadow:0 0 14px #000,0 0 4px #000}
+.wave{position:absolute;z-index:2;left:0;right:0;top:37%;height:38%;mix-blend-mode:difference}
+.wave svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.wave nav{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
+.wave button{display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;translate:0 26px;color:#fff;font-size:clamp(.95rem,1.35vw,1.25rem);font-weight:500}
+.wave button span{padding:6px 4px;border-bottom:2px solid transparent}
+.wave button[aria-pressed="true"] span{border-color:#fff;font-weight:700}
+.wave button:hover span{border-color:#fff8}
+.copy{position:absolute;bottom:96px;left:clamp(16px,calc(var(--slot) / 5 * 62% + 3vw),64%);width:min(36%,540px);top:83%}
+.copy h2{font-size:clamp(1.5rem,2.5vw,2.5rem);font-weight:700;letter-spacing:-.035em;line-height:1.02;margin:0 0 10px}
+.copy p{font-size:1rem;line-height:1.42;color:#d5d5d1;max-width:58ch}
+.aside{position:absolute;bottom:26px;left:0;right:0;margin:auto;text-align:center;font-size:.85rem;color:#a9a9a5;width:40%}
+.aside a{color:#fff;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+@keyframes cut{from{opacity:0;clip-path:inset(0 0 60% 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes pulse{0%{transform:scaleY(.12)}55%{transform:scaleY(1.16)}100%{transform:scaleY(1)}}
+@media(max-width:800px){
+  .stage{height:auto;min-height:0;display:flex;flex-direction:column}
+  .title{position:static;order:-1;padding:76px 18px 16px;max-width:none;font-size:1.25rem}
+  .picture{overflow:hidden;position:relative;width:100%;left:0;height:46svh;order:1}
+  .picture figcaption{top:auto;bottom:12px;right:14px}
+  .wave{position:relative;top:auto;order:2;height:auto;margin-top:-62px;mix-blend-mode:normal}
+  .wave svg{position:relative;height:124px;mix-blend-mode:difference}
+  .wave nav{position:static;grid-template-columns:repeat(3,1fr);gap:0 4px;padding:0 12px}
+  .wave button{translate:none;min-height:46px;align-items:center;font-size:1rem}
+  .copy{position:static;order:3;width:auto;padding:22px 18px 0}
+  .copy h2{font-size:1.9rem}
+  .aside{position:static;order:4;width:auto;text-align:left;padding:22px 18px 0}
+  .world{padding-bottom:110px}
+}

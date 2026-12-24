@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { Outlines } from "@react-three/drei";
 import type { Point } from "./collection";
 
-// Screen-space silhouettes follow the actual mesh and stay narrow as the camera moves.
 export function PickableEdge({active,color}:{active:boolean;color:string}) {
   return <>
     <Outlines thickness={active?5:4} color={color} opacity={active?.2:.12} transparent toneMapped={false}/>

@@ -1,0 +1,11 @@
+import {Caveat,Dela_Gothic_One,Inter_Tight,Kalam,Krona_One,Reenie_Beanie,Rozha_One,Saira_Stencil,Special_Elite,VT323} from "next/font/google";
+export const stencil=Saira_Stencil({weight:"800",subsets:["latin"],preload:false,display:"swap"});
+export const typewriter=Special_Elite({weight:"400",subsets:["latin"],preload:false,display:"swap"});
+export const scrawl=Reenie_Beanie({weight:"400",subsets:["latin"],preload:false,display:"swap"});
+export const pen=Kalam({weight:["400"],subsets:["latin"],preload:false,display:"swap"});
+export const wide=Krona_One({weight:"400",subsets:["latin"],preload:false,display:"swap"});
+export const pop=Dela_Gothic_One({weight:"400",subsets:["latin"],preload:false,display:"swap"});
+export const grotesk=Inter_Tight({weight:["500","700"],subsets:["latin"],preload:false,display:"swap"});
+export const cursive=Caveat({weight:["500"],subsets:["latin"],preload:false,display:"swap"});
+export const poster=Rozha_One({weight:"400",subsets:["latin","devanagari"],preload:false,display:"swap"});
+export const terminal=VT323({weight:"400",subsets:["latin"],preload:false,display:"swap"});

@@ -1,0 +1,24 @@
+.world{background:#2b2041;color:#fbeee6;overflow-y:auto!important}
+.stage{position:relative;height:100%;min-height:620px;overflow:hidden}
+.field,.socket{position:absolute;inset:0;width:100%;height:100%;display:block}
+.socket{pointer-events:none;clip-path:inset(50%)}
+.ball{position:absolute;left:0;top:0}
+.stage h1{position:absolute;left:clamp(16px,3vw,42px);top:96px;font-size:clamp(1.1rem,1.6vw,1.6rem);line-height:1.1;color:#f9c9a8}
+.copy{position:absolute;left:clamp(16px,3vw,42px);bottom:96px;width:min(27vw,390px)}
+.copy h2{font-size:clamp(1.5rem,2.5vw,2.5rem);line-height:1.02;color:#f9c9a8;margin:0 0 8px}
+.copy time{display:block;font-size:1rem;color:#d3c1e6;margin-bottom:8px}
+.copy p{font-size:1.07rem;line-height:1.48}
+.look{position:absolute;left:0;top:0;border-radius:50%}
+.eye{position:absolute;left:0;top:0;display:flex;align-items:flex-end;justify-content:center;font-size:.98rem;font-weight:600;line-height:1.25;white-space:nowrap;color:#e6d9ee;padding-bottom:4px}
+.eye:hover,.eye[aria-pressed="true"]{color:#ffd9bf}
+.photo figure{margin:0;background:#2b2041;padding:12px;color:#fbeee6}
+.photo img{display:block;width:auto;max-width:100%;height:auto;max-height:76dvh;margin:auto}
+.photo figcaption{padding:10px 4px 0;line-height:1.4}
+@media(max-width:800px){
+  .stage{min-height:730px}
+  .stage h1{left:auto;right:16px;top:25px;font-size:.98rem;text-align:right;max-width:9em}
+  .copy{left:24px;right:24px;width:auto;top:max(calc(27dvh + 31.5vw + 178px),calc(31.5vw + 340px));bottom:auto}
+  .copy h2{font-size:1.65rem}.copy p{font-size:1.03rem;line-height:1.45}
+  .eye{font-size:.84rem}
+  .world>button:last-of-type{position:absolute;left:8px;top:calc(max(100dvh,730px) - 66px);bottom:auto;margin:0}
+}

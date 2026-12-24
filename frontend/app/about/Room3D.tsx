@@ -7,8 +7,8 @@ import * as THREE from "three";
 import { collection, albumGlow, deviceGlow, type Album, type Point, type Format } from "./collection";
 import { Amp, Box, PickableEdge, Cable, Cylinder, Drumkit, Guitar, Keyboard, makeTexture, Monitor, Pedal, Stand, Table, useTextures, Paper, Plant, Headphones } from "./StudioProps";
 import styles from "./studio.module.css";
-import {CDTray, DialScale, MediaTransfer, PlayerScreen, RadioNeedle, Tonearm, TVPower, Wheel, type PlaybackClock} from "./Playback3D";
-import {PLAYBACK_MS, RETURN_MS, devicePoints, playerPoint, smooth} from "./playback";
+import {CDTray, DialScale, Handheld, MediaTransfer, PlayerScreen, RadioNeedle, Tonearm, TVPower, Wheel, type PlaybackClock} from "./Playback3D";
+import {between,devicePoints,doorAngle,isLoaded,playbackMs,playerPoint,recordSpin,RETURN_MS,smooth} from "./playback";
 
 type Props = { paused: boolean; returning:boolean; target: Album | null; interactive: boolean; reduced: boolean; onSelect: (album: Album) => void; onDevice: (format: Format) => void; onReady: () => void; onUnavailable: () => void };
 
@@ -92,7 +92,6 @@ function Cover({ album, width, height }: {album:Album;width:number;height:number
   return <mesh position={[0,0,.052]}><planeGeometry args={[width,height]}/><meshStandardMaterial map={texture} roughness={.72} emissive="#ffffff" emissiveMap={texture} emissiveIntensity={.3}/></mesh>;
 }
 
-// A single hit area per object keeps the hover stable across its decorative meshes.
 function usePortalInteraction(interactive:boolean, onSelect:()=>void) {
   const [hovered,setHovered]=useState(false);
   const canvas=useThree(state=>state.gl.domElement);
@@ -134,7 +133,6 @@ function RecordDisplay({album,onSelect,interactive,selected}: {
       <boxGeometry args={[1.66,1.19,.20]}/>
       <meshBasicMaterial/>
     </mesh>
-    {/* A stained-wood mount and brass lip support the sleeve and exposed vinyl. */}
     <Box pos={[.18,0,-.09]} size={[1.52,1.18,.075]} color="#332c28" roughness={.55}/>
     <Box pos={[.18,-.59,.01]} size={[1.53,.045,.23]} color="#6c523b" roughness={.48}/>
     <Box pos={[.18,-.565,.13]} size={[1.53,.022,.021]} color="#c6a573" metal={.55}/>
@@ -195,7 +193,7 @@ function PortalObject({album,onSelect,interactive,selected,clock}: {album:Album;
 function Turntable({pos,interactive,onSelect,reduced,active,clock,edgeColor}:{pos:Point;interactive:boolean;onSelect:()=>void;reduced:boolean;active:boolean;clock:PlaybackClock;edgeColor:string}) {
   const record=useRef<THREE.Group>(null);
   const {hover,handlers}=usePortalInteraction(interactive,onSelect);
-  useFrame((_,dt)=>{if(record.current&&!reduced&&active)record.current.rotation.y+=dt*3.49;});
+  useFrame(()=>{if(record.current)record.current.rotation.y=active&&!reduced?recordSpin(clock.current):0;});
   return <group position={pos}>
     <mesh position={[0,.12,0]} visible={false} {...handlers}><boxGeometry args={[1.09,.32,.85]}/><meshBasicMaterial/></mesh>
     <RoundedBox args={[1.03,.16,.79]} radius={.022} smoothness={3}><meshStandardMaterial color="#61594c" roughness={.48}/><PickableEdge active={hover} color={edgeColor}/></RoundedBox><Box pos={[0,.004,.403]} size={[1.0,.014,.012]} color="#cbb88e" glow/><Box pos={[0,.087,0]} size={[1,.025,.75]} color="#c6bcaa"/>
@@ -212,7 +210,7 @@ function Turntable({pos,interactive,onSelect,reduced,active,clock,edgeColor}:{po
 }
 function CassetteDeck({pos,active,clock,highlighted,edgeColor}:{pos:Point;active:boolean;clock:PlaybackClock;highlighted:boolean;edgeColor:string}) {
   const door=useRef<THREE.Group>(null);
-  useFrame(()=>{if(door.current){const t=active?clock.current:0;door.current.rotation.x=.9*smooth((t-.55)/.45)*(1-smooth((t-1.78)/.35));}});
+  useFrame(()=>{if(door.current)door.current.rotation.x=active?doorAngle(clock.current):0;});
   return <group position={pos}><Box size={[.95,.32,.49]} color="#53554f" highlighted={highlighted} edgeColor={edgeColor}/><Box pos={[0,0,.25]} size={[.92,.30,.025]} color="#b8b2a3"/><Box pos={[-.17,.035,.27]} size={[.44,.23,.022]} color="#151715"/>
     <group ref={door} position={[-.17,-.09,.32]}><Box pos={[0,.015,0]} size={[.45,.035,.018]} color="#5b5a54"/><Box pos={[0,.225,0]} size={[.45,.03,.018]} color="#5b5a54"/>
       {[-.215,.215].map(x=><Box key={x} pos={[x,.12,0]} size={[.025,.22,.018]} color="#65635c"/>)}
@@ -242,12 +240,12 @@ function DeviceModel({format,clock,target,highlighted}:{format:Format;clock:Play
     const phone=format==="phone";
     const active=target?.format===format;
     const items=collection.filter(album=>album.format===format);
-    return <group rotation={[-1.45,0,.09]}>
+    return <Handheld clock={clock} active={active}>
       <RoundedBox args={[phone?.25:.19,phone?.46:.33,.045]} radius={phone?.021:.012} smoothness={3}><meshStandardMaterial color={phone?"#202326":"#aab0af"} metalness={.55} roughness={.27}/><PickableEdge active={highlighted} color={edgeColor}/></RoundedBox>
       <RoundedBox position={[0,phone?0:.09,.025]} args={[phone?.233:.172,phone?.42:.139,.01]} radius={.005} smoothness={3}><meshStandardMaterial color="#161c21" roughness={.22}/></RoundedBox>
       <PlayerScreen albums={items} target={active?target:null} phone={phone} clock={clock}/>
       {phone?<><Box pos={[0,.207,.033]} size={[.055,.006,.002]} color="#222526"/><Cylinder pos={[.052,.207,.034]} radius={.005} height={.003} rotation={[Math.PI/2,0,0]} color="#33434c"/><Box pos={[-.126,.10,0]} size={[.008,.055,.012]} color="#50565a"/></>:<Wheel clock={clock} active={active}/>}
-    </group>;
+    </Handheld>;
   }
   if(format==="cd")return <group>
     <Box pos={[0,-.042,0]} size={[.76,.075,.49]} color="#b6b8b1" metal={.5} highlighted={highlighted} edgeColor={edgeColor}/>
@@ -322,22 +320,24 @@ function Room({target,returning,interactive,reduced,onSelect,onDevice,onReady}:O
         if(returning)returnStart.current=clock.current;
       }
       const elapsed=performance.now()-startTime.current;
-      clock.current=returning?returnStart.current*(1-smooth(elapsed/RETURN_MS)):Math.min(PLAYBACK_MS/1000,elapsed/1000);
+      clock.current=returning?returnStart.current*(1-smooth(elapsed/RETURN_MS)):Math.min(playbackMs(target.format)/1000,elapsed/1000);
       const t=clock.current;
       const device=playerPoint(target);
       firstLook.set(...selected);
       if(target.format==="record")first.set(selected[0]-2.0,selected[1]+.16,selected[2]+.45);
+      else if(target.format==="cassette")first.set(device[0]+.28,device[1]+.92,device[2]+1.62);
       else first.set(selected[0]-.5,selected[1]+.60,selected[2]+1.20);
       lastLook.set(...device);
       if(target.format==="record"||target.format==="cd")last.set(device[0]-.34,device[1]+1.05,device[2]+1.10);
       else if(target.format==="mp3"||target.format==="phone")last.set(device[0]-.06,device[1]+.77,device[2]+.45);
       else if(target.format==="cassette")last.set(device[0]-.13,device[1]+.16,device[2]+1.0);
       else last.set(device[0]-.1,device[1]+.18,device[2]+1.3);
-      const initial=smooth(t/.8);
-      const movement=smooth((t-.8)/1.6);
+      const media=isLoaded(target.format);
+      const initial=between(t,0,media?1:.85);
+      const movement=between(t,media?.95:.7,media?2.25:2.1);
       pos.copy(idle).lerp(first,initial).lerp(last,movement);
       look.copy(idleLook).lerp(firstLook,initial).lerp(lastLook,movement);
-      if(t>2.4){const zoom=smooth((t-2.4)/1.25);pos.lerp(lastLook,.38*zoom);}
+      pos.lerp(lastLook,.40*between(t,media?2.7:2.2,media?4.7:3.9));
       camera.position.lerp(pos,reduced?1:1-Math.exp(-dt*11));
       focus.current.lerp(look,reduced?1:1-Math.exp(-dt*11));
     }else{
@@ -370,7 +370,6 @@ function Room({target,returning,interactive,reduced,onSelect,onDevice,onReady}:O
     {[-2.88,-1.75].map(x=><group key={x} position={[x,2.06,-3.0]}><Box size={[1.06,.62,.075]} color="#202426"/><Box pos={[0,0,.044]} size={[.99,.54,.012]} color="#343e3e"/><Box pos={[0,-.49,0]} size={[.35,.065,.29]} color="#333633"/><Stand a={[0,-.4,0]} b={[0,-.2,0]} radius={.026}/>{Array.from({length:8},(_,i)=><Box key={i} pos={[-.43+i*.115,-.04,.053]} size={[.09,.065+(i%3)*.04,.006]} color="#7f9885" glow/>)}</group>)}
     <Keyboard pos={[-2.45,1.66,-2.23]} width={1.35}/>
     <group position={[-.80,1.61,-2.32]}><Box size={[.65,.13,.45]} color="#303432"/>{Array.from({length:8},(_,i)=><group key={i} position={[-.27+i*.075,.08,0]}><Cylinder radius={.019} height={.024} color="#929890"/><Box pos={[0,0,.12]} size={[.035,.015,.09]} color="#7f8178"/></group>)}</group>
-    {/* Separate listening zones keep the studio desk clear. */}
     <Box pos={[4.02,.70,-1.25]} size={[1.32,1.38,1.12]} color="#8c7053" texture={textures.wood}/>
     <Box pos={[4.02,1.39,-1.25]} size={[1.39,.13,1.22]} color="#9c825f" texture={textures.wood}/>
     <Turntable pos={devicePoints.record!} interactive={interactive} reduced={reduced} onSelect={()=>onDevice("record")} active={target?.format==="record"} clock={clock} edgeColor={target?.format==="record"?albumGlow[target.id]:deviceGlow.record}/>
@@ -407,15 +406,15 @@ function Room({target,returning,interactive,reduced,onSelect,onDevice,onReady}:O
     <Pedal pos={[2.15,.06,.40]} color="#9b7e59" rotation={.32}/>
     <Box pos={[-.73,.06,-.08]} size={[.27,.05,.15]} color="#4e5049" rotation={[0,.8,0]}/>
     <Drumkit pos={[-4.05,.025,-.58]}/>
-    <Amp pos={[-3.0,.02,-1.25]} texture={textures.grille}/>
-    <Guitar pos={[-2.42,.02,-.62]} bass color="#73553c" rotation={[-.11,0,.17]}/>
+    <Amp pos={[-.42,.02,-1.42]} texture={textures.grille}/>
+    <Guitar pos={[.14,.02,-1.02]} bass color="#73553c" rotation={[-.11,0,.17]}/>
     <Amp pos={[3.82,.02,.58]} texture={textures.grille}/>
     <Guitar pos={[3.29,.02,.77]} color="#8d4340" rotation={[-.06,-.1,-.19]}/>
     <group position={[4.45,0,.85]} rotation={[-.04,0,.08]}><Guitar pos={[0,0,0]} color="#b18353" rotation={[0,0,0]}/></group>
     <Table pos={[3.23,0,1.68]} size={[1.56,.59]} texture={textures.wood}><Keyboard pos={[0,1.53,0]} width={1.43}/></Table>
 
     <Pedal pos={[-1.48,.07,1.42]} color="#8e797b" rotation={-.23}/><Pedal pos={[-.98,.07,1.60]} color="#56665b" rotation={.16}/><Pedal pos={[-.52,.07,1.42]} color="#c2b38a" rotation={-.1}/>
-    <Cable points={[[-2.45,.12,-.62],[-2.7,.04,.56],[-1.9,.04,1.17],[-1.48,.07,1.42],[-1.10,.04,1.96],[-.98,.07,1.6]]}/>
+    <Cable points={[[-.32,.12,-1.0],[-.75,.04,.2],[-1.6,.04,.9],[-1.48,.07,1.42],[-1.10,.04,1.96],[-.98,.07,1.6]]}/>
     <Cable points={[[-.98,.07,1.6],[-.65,.035,1.97],[-.21,.035,1.81],[-.52,.07,1.42],[.45,.045,.95],[1.8,.045,.73],[3.75,.13,.38]]}/>
     <Cable points={[[1.05,1.55,-2.88],[1.12,.72,-2.91],[1.1,.03,-2.6],[.5,.032,-1.3],[-.20,.032,-1.5],[-.53,.032,-1.1],[-.2,.032,-.8]]}/>
     <Cable points={[[2.97,1.55,-3],[2.81,.05,-3.13],[3.63,.033,-2.9],[3.55,.033,-1.7],[3.87,.1,.02]]}/>
@@ -426,7 +425,7 @@ function Room({target,returning,interactive,reduced,onSelect,onDevice,onReady}:O
   </>;
 }
 export default function Room3D(props:Props) {
-  return <Canvas frameloop={props.paused?"never":"always"} shadows camera={{position:[-2.6,2.7,7],fov:54,near:.1,far:65}} dpr={[1,1.25]} gl={{antialias:true,powerPreference:"high-performance"}} fallback={<div className={styles.roomFallback} />} onCreated={({gl})=>{const lost=(e:Event)=>{e.preventDefault();props.onUnavailable();};gl.domElement.addEventListener("webglcontextlost",lost,{once:true});}}>
+  return <Canvas frameloop={props.paused?"never":"always"} shadows="percentage" camera={{position:[-2.6,2.7,7],fov:54,near:.1,far:65}} dpr={[1,1.25]} gl={{antialias:true,powerPreference:"high-performance"}} fallback={<div className={styles.roomFallback} />} onCreated={({gl})=>{const lost=(e:Event)=>{e.preventDefault();props.onUnavailable();};gl.domElement.addEventListener("webglcontextlost",lost,{once:true});}}>
     <Room {...props}/>
   </Canvas>;
 }
