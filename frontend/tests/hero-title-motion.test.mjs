@@ -29,6 +29,7 @@ function mount({ enabled = true, mobile = false } = {}) {
       if (name.includes('useMotion')) return { useMotion: () => ({ enabled }) };
       if (name.endsWith('ContentProvider')) return { useItems: (_collection, defaults) => defaults, usePage: () => ({}) };
       if (name.endsWith('heroImages')) return { HERO_IMAGES: [] };
+      if (name.endsWith('HeroTitle')) return { HeroTitle: () => null };
       if (name.endsWith('.css')) return { default: {} };
       if (name.startsWith('next/')) return { default: () => null };
       throw Error(name);
