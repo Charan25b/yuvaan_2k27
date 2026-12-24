@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { GameWorldPreviewTrigger } from "./GameWorldPreviewTrigger";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -82,6 +83,8 @@ export default function GameWorldPage() {
                 </li>
               ))}
             </ul>
+
+            <GameWorldPreviewTrigger />
 
             <div className={styles.divider} />
 

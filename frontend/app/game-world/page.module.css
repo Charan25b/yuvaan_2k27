@@ -218,6 +218,59 @@
   color: #3f4d68;
 }
 
+.previewCtaWrap {
+  margin-top: 26px;
+}
+
+.previewCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 28px;
+  border-radius: 8px;
+  border: 2.5px solid #142039;
+  background: #c42026;
+  color: #fbf6ea;
+  box-shadow: 4px 4px 0 #142039;
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(0.86rem, 1.8vw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.previewCta:hover,
+.previewCta:focus-visible {
+  background: #a51a1f;
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 #142039;
+}
+
+.previewCta:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #142039;
+}
+
+.previewCta:focus-visible {
+  outline: 2px solid #f4b72f;
+  outline-offset: 3px;
+}
+
+.previewCtaArrow {
+  display: inline-block;
+  font-size: 1.15em;
+  transition: transform 140ms ease;
+}
+
+.previewCta:hover .previewCtaArrow,
+.previewCta:focus-visible .previewCtaArrow {
+  transform: translateX(3px);
+}
+
 .divider {
   height: 1.5px;
   margin: 28px 0 24px;
@@ -256,16 +309,16 @@
   padding: 12px 20px;
   border-radius: 7px;
   border: 2px solid #142039;
-  background: #c42026;
+  background: #142039;
   color: #fbf6ea;
-  box-shadow: 3px 3px 0 #142039;
+  box-shadow: 3px 3px 0 rgba(20, 32, 57, 0.35);
 }
 
 .primaryAction:hover,
 .primaryAction:focus-visible {
-  background: #a51a1f;
+  background: #213459;
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #142039;
+  box-shadow: 4px 4px 0 rgba(20, 32, 57, 0.45);
 }
 
 .secondaryAction {
