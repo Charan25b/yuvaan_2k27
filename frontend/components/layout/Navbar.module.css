@@ -13,8 +13,6 @@
   --action-text: #121110;
   --action-border: #121110;
   --action-shadow: #121110;
-  --signal: #dc2626;
-  --signal-glow: #ef4444;
   --corner-radius: 8px;
 
   position: sticky;
@@ -59,8 +57,6 @@
   --action-text: #2d1b11;
   --action-border: #57231b;
   --action-shadow: #581318;
-  --signal: #a91418;
-  --signal-glow: #e32624;
   --corner-radius: 12px;
 }
 
@@ -80,8 +76,6 @@
   --action-text: #fff0ce;
   --action-border: #805522;
   --action-shadow: #9a6d39;
-  --signal: #ffd16b;
-  --signal-glow: #ffad44;
   --corner-radius: 4px;
 }
 
@@ -104,21 +98,17 @@
 }
 
 .header[data-theme="team"] {
-  --header-text: #f1eee8;
-  --header-accent: #ff9c94;
-  --header-border: #633735;
-  --header-divider: #d15a5540;
-  --header-background:
-    repeating-linear-gradient(0deg, #00000024 0 1px, transparent 1px 4px),
-    linear-gradient(100deg, #302021, #141416 48%, #22191c);
-  --drawer-background: #20191a;
-  --header-trim: linear-gradient(90deg, #c9484c, #633735 32%, #633735 68%, #c9484c);
-  --action-background: linear-gradient(180deg, #8e292e, #681e26);
-  --action-text: #fff1e4;
-  --action-border: #d15a55;
-  --action-shadow: #0b0c0e;
-  --signal: #ffcd84;
-  --signal-glow: #ffab61;
+  --header-text: #f6f2fb;
+  --header-accent: #9be15d;
+  --header-border: #7a4fd0;
+  --header-divider: #7a4fd055;
+  --header-background: linear-gradient(100deg, #24103f, #160a24 55%, #24103f);
+  --drawer-background: #1b0c30;
+  --header-trim: linear-gradient(90deg, #9be15d 0 12%, #7a4fd0 12% 88%, #9be15d 88%);
+  --action-background: #9be15d;
+  --action-text: #160a24;
+  --action-border: #c9f59f;
+  --action-shadow: #3b1c6b;
   --corner-radius: 2px;
 }
 
@@ -137,8 +127,6 @@
   --action-text: #f3dca0;
   --action-border: #8d7039;
   --action-shadow: #050403;
-  --signal: #ecc97c;
-  --signal-glow: #ffdf9a;
   --corner-radius: 0px;
 }
 
@@ -157,8 +145,6 @@
   --action-text: #261025;
   --action-border: #ffbe7d;
   --action-shadow: #7a286c;
-  --signal: #8d1756;
-  --signal-glow: #c51b75;
   --corner-radius: 2px;
 }
 
@@ -176,8 +162,6 @@
   --action-text: #25251c;
   --action-border: #e3d1aa;
   --action-shadow: #171916;
-  --signal: #704638;
-  --signal-glow: #aa674c;
   --corner-radius: 6px;
 }
 
@@ -221,6 +205,10 @@
   text-decoration: underline;
   text-decoration-thickness: 2px;
 }
+.desktopLinks a { position: relative; }
+.desktopLinks a[aria-current] { text-decoration: none; }
+.mark { display: none; }
+.desktopLinks .mark { display: block; position: absolute; inset: auto 0 0; height: 2px; background: var(--header-accent); }
 .linkArrow { display: none; }
 
 .gameButton {
@@ -261,13 +249,6 @@
 }
 .loginButton span { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; }
 .loginButton:hover { background: var(--header-accent); color: var(--header-border); }
-.pulseIndicator { position: relative; display: flex; flex: 0 0 12px; width: 12px; height: 12px; }
-.pulse, .dot { position: absolute; inset: 0; border-radius: 999px; }
-.pulse { background: var(--signal-glow); opacity: .75; animation: gameButtonPing 1s cubic-bezier(0, 0, .2, 1) infinite; }
-.dot { background: var(--signal); box-shadow: 0 0 8px var(--signal-glow); transition: background-color .18s ease, box-shadow .18s ease; }
-.gameButton:hover .pulse { background: #4ade80; }
-.gameButton:hover .dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-@keyframes gameButtonPing { 75%, 100% { transform: scale(2); opacity: 0; } }
 
 .homeLogo {
   display: grid;

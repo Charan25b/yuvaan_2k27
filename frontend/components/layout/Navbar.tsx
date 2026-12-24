@@ -30,6 +30,9 @@ function SiteNavbar({ pathname }: { pathname: string }) {
   const member = useMemberName();
   const menuOpen = openPath === pathname;
   const close = () => setOpenPath(null);
+  const order = ["/", ...pages.map((page) => `/${page}`), "/login", "/account", "/game-world"];
+  const place = order.indexOf(activeHref ?? pathname);
+  const toward = (href: string) => [order.indexOf(href) < place ? "nav-back" : "nav-forward"];
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -55,23 +58,13 @@ function SiteNavbar({ pathname }: { pathname: string }) {
   }, [menuOpen]);
 
   const links = navItems.filter(([label]) => label).map(([label, href]) => (
-    <Link key={href} href={href} onClick={close}
+    <Link key={href} href={href} transitionTypes={toward(href)} onClick={close}
       aria-current={activeHref === href ? "page" : undefined}>
-      {label}<span className={styles.linkArrow} aria-hidden="true">↗</span>
+      {label}{activeHref === href && <span className={styles.mark} data-nav-mark="" aria-hidden="true" />}<span className={styles.linkArrow} aria-hidden="true">↗</span>
     </Link>
   ));
-  const gameEntryContent = (
-    <>
-      <span className={styles.pulseIndicator} aria-hidden="true">
-        <span className={styles.pulse} />
-        <span className={styles.dot} />
-      </span>
-      <span>✦ {site.gameLabel} →</span>
-    </>
-  );
-
   const account = (
-    <Link href={member ? "/account" : "/login"} onClick={close} className={styles.loginButton} aria-label={member ? `Your account, ${member}` : undefined}>
+    <Link href={member ? "/account" : "/login"} transitionTypes={["nav-forward"]} onClick={close} className={styles.loginButton} aria-label={member ? `Your account, ${member}` : undefined}>
       <span>{member ? member.split(" ")[0] : "Log in"}</span>
     </Link>
   );
@@ -82,7 +75,7 @@ function SiteNavbar({ pathname }: { pathname: string }) {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) close();
       }}>
       <div className={styles.bar}>
-        <Link href="/" onClick={close} className={styles.brand} aria-current={pathname === "/" ? "page" : undefined} aria-label={`YUVAAN ${site.year} — ${site.campus} home`}>
+        <Link href="/" transitionTypes={["nav-back"]} onClick={close} className={styles.brand} aria-current={pathname === "/" ? "page" : undefined} aria-label={`YUVAAN ${site.year} — ${site.campus} home`}>
           <span className={styles.homeLogo}>
             <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" />
           </span>
@@ -92,9 +85,9 @@ function SiteNavbar({ pathname }: { pathname: string }) {
         <nav className={styles.desktopLinks} aria-label="Main navigation">{links}</nav>
         <div className={styles.actions}>
           {account}
-          <a href="/game-world" className={`${styles.gameButton} ${styles.desktopAction}`} onClick={close}>
-            {gameEntryContent}
-          </a>
+          <Link href="/game-world" transitionTypes={["nav-forward"]} className={`${styles.gameButton} ${styles.desktopAction}`} onClick={close}>
+            {site.gameLabel}
+          </Link>
         </div>
         <button ref={toggle} className={styles.toggle} aria-controls="mobile-navigation"
           aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -106,7 +99,7 @@ function SiteNavbar({ pathname }: { pathname: string }) {
       </div>
       <div id="mobile-navigation" className={styles.drawer} hidden={!menuOpen}>
         <nav aria-label="Mobile navigation">{links}</nav>
-        <a href="/game-world" className={styles.gameButton} onClick={close}>{gameEntryContent}</a>
+        <Link href="/game-world" transitionTypes={["nav-forward"]} className={styles.gameButton} onClick={close}>{site.gameLabel}</Link>
         <p className={styles.caption}>{site.dates.toUpperCase()} · {site.campus.toUpperCase()}</p>
       </div>
     </header>

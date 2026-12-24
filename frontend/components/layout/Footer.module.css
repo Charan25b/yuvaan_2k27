@@ -1,22 +1,30 @@
-.footer::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(105deg, #ff4935 0 46%, #ffd43b 46% 64%, #47cff5 64%);
-  transform-origin: left;
-  scale: clamp(0, calc(2 - 2 * var(--scroll-offset, 0)), 1) 1;
+.footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px clamp(28px, 5vw, 80px);
+  margin-top: auto;
+  padding: 30px clamp(20px, 4.5vw, 72px);
+  background: #0d0c0f;
+  color: #f3efe8;
+  font-family: var(--font-barlow), Arial, sans-serif;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .columns > :nth-child(2) { --stagger: .06; }
-  .columns > :nth-child(3) { --stagger: .12; }
-  .columns > :nth-child(4) { --stagger: .18; }
-  .columns > *, .credits {
-    --hidden: max(var(--scroll-offset, 0), calc(-1 * var(--scroll-offset, 0)));
-  }
-  .columns > :not(:has(:focus-visible)) > *, .credits:not(:has(:focus-visible)) > * {
-    translate: 0 calc(22px * var(--scroll-offset, 0));
-    opacity: calc(1 - var(--hidden) * (1 + var(--stagger, 0)));
-  }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { border-radius: 8px; background: #fff; }
+.brand strong { display: block; font: 400 1.75rem/1 var(--font-bangers), Impact, sans-serif; letter-spacing: .02em; }
+.brand small { display: block; margin-top: 4px; font-size: .95rem; color: #bdb6ad; }
+.footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 24px; }
+.footer nav a { display: inline-flex; align-items: center; min-height: 40px; font-size: 1.05rem; font-weight: 600; transition: color .2s; }
+.footer nav a:hover { color: #f4b72f; }
+.footer address { font-size: 1rem; font-style: normal; line-height: 1.45; color: #bdb6ad; text-align: right; }
+.footer a:focus-visible { outline: 3px solid #f4b72f; outline-offset: 4px; }
+@media (max-width: 1100px) {
+  .footer { grid-template-columns: minmax(0, 1fr) auto; }
+  .footer nav { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .footer { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .footer nav { grid-row: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer nav a { min-height: 44px; }
+  .footer address { text-align: left; }
 }
