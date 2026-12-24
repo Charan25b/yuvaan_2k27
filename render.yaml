@@ -14,9 +14,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: yuvaan-accounts
-          property: connectionString
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -35,12 +33,6 @@ services:
 
   - type: keyvalue
     name: yuvaan-sessions
-    region: singapore
-    plan: free
-    ipAllowList: []
-
-databases:
-  - name: yuvaan-accounts
     region: singapore
     plan: free
     ipAllowList: []
