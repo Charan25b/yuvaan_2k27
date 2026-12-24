@@ -25,11 +25,11 @@ export const TEAMS: Team[] = [
   {
     id: "technical",
     name: "Technical Team",
-    faction: "THE HEROES",
+    faction: "",
     description: "Technical setup and systems.",
-    color: "#173c59",
-    accent: "#43c8ff",
-    symbol: "⚡",
+    color: "#1c1526",
+    accent: "#54c7dc",
+    symbol: "電",
     members: [
       {
         id: 1,
@@ -76,11 +76,11 @@ export const TEAMS: Team[] = [
   {
     id: "sponsorship",
     name: "Sponsorship Team",
-    faction: "THE VILLAINS",
+    faction: "",
     description: "Sponsorship and partner outreach.",
-    color: "#541b23",
-    accent: "#ff454f",
-    symbol: "☠",
+    color: "#2a0f3d",
+    accent: "#f3c54f",
+    symbol: "金",
     members: [
       {
         id: 5,
@@ -127,11 +127,11 @@ export const TEAMS: Team[] = [
   {
     id: "design",
     name: "Design Team",
-    faction: "THE ILLUSIONISTS",
+    faction: "",
     description: "Design and visual identity.",
-    color: "#38234e",
-    accent: "#c18bff",
-    symbol: "✦",
+    color: "#24324a",
+    accent: "#e8674a",
+    symbol: "絵",
     members: [
       {
         id: 9,
@@ -158,11 +158,11 @@ export const TEAMS: Team[] = [
   {
     id: "marketing",
     name: "Marketing Team",
-    faction: "THE MANIPULATORS",
+    faction: "",
     description: "Marketing and communications.",
-    color: "#594020",
-    accent: "#ffbd55",
-    symbol: "◈",
+    color: "#1f8fd8",
+    accent: "#ffd21f",
+    symbol: "噂",
     members: [
       {
         id: 11,
@@ -189,11 +189,11 @@ export const TEAMS: Team[] = [
   {
     id: "management",
     name: "Management Team",
-    faction: "THE OVERLORDS",
+    faction: "",
     description: "Festival operations and coordination.",
-    color: "#34383c",
-    accent: "#d7d7d7",
-    symbol: "♛",
+    color: "#211a2b",
+    accent: "#e84d86",
+    symbol: "時",
     members: [
       {
         id: 13,
@@ -220,11 +220,11 @@ export const TEAMS: Team[] = [
   {
     id: "content",
     name: "Content Team",
-    faction: "THE STORYTELLERS",
+    faction: "",
     description: "Festival writing and communications.",
-    color: "#4b2932",
-    accent: "#ff8d9d",
-    symbol: "✎",
+    color: "#0f7f86",
+    accent: "#ff8a1f",
+    symbol: "球",
     members: [
       {
         id: 15,
@@ -252,17 +252,17 @@ export const TEAMS: Team[] = [
 
 export const FEST_HEADS: Team = {
   id: "fest-heads",
-  name: "FEST HEADS",
-  faction: "FESTIVAL LEADERSHIP",
+  name: "Fest Heads",
+  faction: "",
   description: "Overall leadership and coordination for Yuvaan 2027.",
-  color: "#3b301c",
-  accent: "#e2be68",
-  symbol: "★",
+  color: "#160a24",
+  accent: "#9be15d",
+  symbol: "令",
   members: [
     {
       id: 3,
       name: "B. Siri Chandana",
-      alias: "THE ORCHESTRATOR",
+      alias: "",
       character: "",
       role: "Cultural Secretary, SGC; Fest Head",
       threat: "",
@@ -272,7 +272,7 @@ export const FEST_HEADS: Team = {
     {
       id: 1,
       name: "Harsh Brijesh Dubey",
-      alias: "THE KINGPIN",
+      alias: "",
       character: "",
       role: "President, SGC; Sponsorship Team Head",
       threat: "",
@@ -282,7 +282,7 @@ export const FEST_HEADS: Team = {
     {
       id: 2,
       name: "Sagar Raghav",
-      alias: "THE UNDERBOSS",
+      alias: "",
       character: "",
       role: "Vice-President, SGC; Sponsorship Team Head",
       threat: "",
@@ -292,7 +292,7 @@ export const FEST_HEADS: Team = {
     {
       id: 4,
       name: "Venkata Charan Boggavarapu",
-      alias: "THE KERNEL",
+      alias: "",
       character: "",
       role: "Technical Team Head",
       threat: "",
@@ -302,7 +302,7 @@ export const FEST_HEADS: Team = {
     {
       id: 5,
       name: "Tahoor",
-      alias: "THE CODEBREAKER",
+      alias: "",
       character: "",
       role: "Technical Team Head",
       threat: "",
@@ -312,7 +312,7 @@ export const FEST_HEADS: Team = {
     {
       id: 6,
       name: "Lokesh",
-      alias: "THE ILLUSIONIST",
+      alias: "",
       character: "",
       role: "Design Team Head",
       threat: "",
@@ -322,7 +322,7 @@ export const FEST_HEADS: Team = {
     {
       id: 7,
       name: "Ridhima",
-      alias: "THE FORGER",
+      alias: "",
       character: "",
       role: "Design Team Head",
       threat: "",
@@ -332,7 +332,7 @@ export const FEST_HEADS: Team = {
     {
       id: 8,
       name: "Yogamruth Bhukya",
-      alias: "THE DIPLOMAT",
+      alias: "",
       character: "",
       role: "PR Team Head",
       threat: "",
@@ -342,7 +342,7 @@ export const FEST_HEADS: Team = {
     {
       id: 9,
       name: "Navya",
-      alias: "THE SPOKESMAN",
+      alias: "",
       character: "",
       role: "PR Team Head",
       threat: "",
@@ -352,7 +352,7 @@ export const FEST_HEADS: Team = {
     {
       id: 10,
       name: "Lekith Kukunuri",
-      alias: "THE COORDINATOR",
+      alias: "",
       character: "",
       role: "EM Team Head",
       threat: "",
@@ -362,7 +362,7 @@ export const FEST_HEADS: Team = {
     {
       id: 11,
       name: "Dhruv Agarwal",
-      alias: "THE STRATEGIST",
+      alias: "",
       character: "",
       role: "EM Team Head",
       threat: "",
@@ -372,7 +372,7 @@ export const FEST_HEADS: Team = {
     {
       id: 12,
       name: "Gaurav Dwivedi",
-      alias: "THE WATCHER",
+      alias: "",
       character: "",
       role: "Media/Marketing Team Head",
       threat: "",
@@ -382,7 +382,7 @@ export const FEST_HEADS: Team = {
     {
       id: 13,
       name: "Moksh Parmar",
-      alias: "THE CHRONICLER",
+      alias: "",
       character: "",
       role: "Media/Marketing Team Head",
       threat: "",
@@ -402,6 +402,6 @@ export type TeamEntry = { id: string; name: string; faction: string; description
 export const TEAM_LIST: TeamEntry[] = [FEST_HEADS, ...TEAMS].map(({ id, name, faction, description, color, accent, symbol }) =>
   ({ id, name: TEAM_DISPLAY_NAMES[id] ?? name, faction, description, color, accent, symbol }));
 
-export type MemberEntry = { id: string; team: string; name: string; alias: string; role: string; character: string; photo?: string };
+export type MemberEntry = { id: string; team: string; name: string; alias: string; role: string; level?: string; character: string; photo?: string };
 export const MEMBER_LIST: MemberEntry[] = FEST_HEADS.members.map(({ id, name, alias, role, character }) =>
   ({ id: `head-${id}`, team: FEST_HEADS.id, name, alias, role, character }));
