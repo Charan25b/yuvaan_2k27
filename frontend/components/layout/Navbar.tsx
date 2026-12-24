@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { usePage } from "@/components/content/ContentProvider";
 import { hidesSiteChrome } from "@/lib/intro";
+import { useMemberName } from "@/lib/member";
 import styles from "./Navbar.module.css";
 
 const pages = ["events", "schedule", "merchandise", "sponsors", "team", "gallery", "contact", "about"] as const;
@@ -26,6 +27,7 @@ function SiteNavbar({ pathname }: { pathname: string }) {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const member = useMemberName();
   const menuOpen = openPath === pathname;
   const close = () => setOpenPath(null);
 
@@ -68,6 +70,12 @@ function SiteNavbar({ pathname }: { pathname: string }) {
     </>
   );
 
+  const account = (
+    <Link href={member ? "/account" : "/login"} onClick={close} className={styles.loginButton} aria-label={member ? `Your account, ${member}` : undefined}>
+      <span>{member ? member.split(" ")[0] : "Log in"}</span>
+    </Link>
+  );
+
   return (
     <header ref={header} className={styles.header} data-theme={theme}
       onBlur={(event) => {
@@ -82,9 +90,12 @@ function SiteNavbar({ pathname }: { pathname: string }) {
             <span className={styles.institute}>{site.campus.toUpperCase()}</span></span>
         </Link>
         <nav className={styles.desktopLinks} aria-label="Main navigation">{links}</nav>
-        <a href="/game-world" className={`${styles.gameButton} ${styles.desktopAction}`} onClick={close}>
-          {gameEntryContent}
-        </a>
+        <div className={styles.actions}>
+          {account}
+          <a href="/game-world" className={`${styles.gameButton} ${styles.desktopAction}`} onClick={close}>
+            {gameEntryContent}
+          </a>
+        </div>
         <button ref={toggle} className={styles.toggle} aria-controls="mobile-navigation"
           aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setOpenPath(menuOpen ? null : pathname)}>

@@ -10,7 +10,7 @@ import { resendVerificationEmail } from "./auth.service.js";
 import { resendVerificationRateLimit } from "./auth.rate-limit.js";
 import { loginSchema } from "./auth.schemas.js";
 import { authenticateUser } from "./auth.service.js";
-import { loginRateLimit } from "./auth.rate-limit.js";
+import { accountNetworkRateLimit, loginRateLimit, registerRateLimit } from "./auth.rate-limit.js";
 import { requireAuth } from "./auth.middleware.js";
 import { forgotPasswordSchema } from "./auth.schemas.js";
 import { forgotPasswordRateLimit } from "./auth.rate-limit.js";
@@ -23,7 +23,7 @@ import { csrfProtection } from "../../middleware/csrf.middleware.js";
 
 export const authRouter = Router();
 
-authRouter.post("/register", async (req, res, next) => {
+authRouter.post("/register", accountNetworkRateLimit, registerRateLimit, async (req, res, next) => {
   try {
     const parsed = registerSchema.safeParse(req.body);
 
@@ -44,18 +44,21 @@ authRouter.post("/register", async (req, res, next) => {
 
     const result = await registerUser(parsed.data);
 
-    await sendVerificationEmail({
-      email: result.user.email,
-      name: result.user.name,
-      token: result.verificationToken,
-    });
+    if (result) {
+      await sendVerificationEmail({
+        email: result.user.email,
+        name: result.user.name,
+        token: result.verificationToken,
+      });
+    } else {
+      await resendVerificationEmail({ email: parsed.data.email });
+    }
 
     res.status(201).json({
       success: true,
       data: {
-        user: result.user,
         message:
-          "Account created. Check your email to verify your account.",
+          "Check your email for a link to finish signing up. If you already have an account, log in instead.",
       },
     });
   } catch (error) {
@@ -150,7 +153,7 @@ authRouter.post("/resend-verification",
   }
 });
 
-authRouter.post("/login", loginRateLimit, async (req, res, next) => {
+authRouter.post("/login", accountNetworkRateLimit, loginRateLimit, async (req, res, next) => {
   try {
     const parsed = loginSchema.safeParse(req.body);
 
