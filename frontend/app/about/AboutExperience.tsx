@@ -7,6 +7,7 @@ import { useSoundtrack } from "./useSoundtrack";
 import Worlds,{preloadWorld} from "./Worlds";
 import styles from "./studio.module.css";
 import {isLoaded,playbackMs,RETURN_MS,REVEAL_MS} from "./playback";
+import {StudioLoader} from "./StudioLoader";
 import SpotifyPlayer from "./SpotifyPlayer";
 import {albumListening} from "./spotify";
 import {albumSongs,songPage,studioSong} from "./songs";
@@ -37,6 +38,7 @@ export default function AboutExperience() {
   const [device,setDevice]=useState<Format|null>(null);
   const [stored,setStored]=useState(false);
   const [ready,setReady]=useState(false);
+  const [entered,setEntered]=useState(false);
   const [sceneFailed,setFallback]=useState(false);
   const webGL=useSyncExternalStore(subscribeWebGL,readWebGLSupport,serverWebGL);
   const fallback=sceneFailed||webGL===false;
@@ -55,6 +57,7 @@ export default function AboutExperience() {
   const audio=useSoundtrack(song,(phase==="approach"&&album!==null&&isLoaded(album.format))||(Boolean(listening)&&spotifyOpen));
   const sounding=audio.status==="playing";
   const clear=()=>{transportAudio.current?.pause();transportAudio.current=null;if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}if(revealTimer.current!==null){clearTimeout(revealTimer.current);revealTimer.current=null;}};
+  const onEntered=useCallback(()=>setEntered(true),[]);
   const onReady=useCallback(()=>setReady(true),[]);
   const onUnavailable=useCallback(()=>setFallback(true),[]);
 
@@ -109,6 +112,7 @@ export default function AboutExperience() {
       const item=collection.find(x=>x.id===window.location.hash.slice(1));
       setSpotifyOpen(false);
       setAlbum(item??null);setPhase(item?"world":"room");
+      if(item)setEntered(true);
       if(item)setVisited(old=>old.includes(item.id)?old:[...old,item.id]);
     };
     readLocation();
@@ -157,16 +161,16 @@ export default function AboutExperience() {
   return <div ref={studio} className={styles.studio} data-native-cursor data-phase={phase} data-immersive={phase!=="room"&&phase!=="return"} data-ready={ready} data-fallback={fallback}>
     <div className={styles.roomLayer} aria-hidden={phase==="world"&&album?.format!=="notebook"}>
       <div className={styles.roomFallback}/>
-      {webGL===true&&!fallback&&<SceneBoundary onError={onUnavailable}><Room paused={phase==="world"&&ready} returning={phase==="return"} target={phase!=="room"?album:null} interactive={phase==="room"&&!collectionOpen} reduced={reduced} onSelect={navigate} onDevice={onDevice} onReady={onReady} onUnavailable={onUnavailable} /></SceneBoundary>}
+      {webGL===true&&!fallback&&<SceneBoundary onError={onUnavailable}><Room paused={phase==="world"&&ready} returning={phase==="return"} target={phase!=="room"?album:null} interactive={entered&&phase==="room"&&!collectionOpen} reduced={reduced} onSelect={navigate} onDevice={onDevice} onReady={onReady} onUnavailable={onUnavailable} /></SceneBoundary>}
       {fallback&&phase==="room"&&<div className={styles.fallbackMessage}>Explore every record and device through the collection.</div>}
-      {!ready&&!fallback&&<div className={styles.loading}>Preparing the studio…</div>}
-    </div>
+      </div>
+    {!entered&&phase==="room"&&<StudioLoader ready={ready||fallback} onDone={onEntered}/>}
     {phase==="room"&&<h1 className={styles.srOnly}>About Yuvaan</h1>}
     {phase==="approach"&&album&&!revealing&&<><div className={styles.playbackCaption} data-caption><strong>{album.title}</strong><span>{album.artist}</span></div><button className={styles.skipButton} data-skip onClick={skip}>Skip playback →</button></>}
     {album&&(phase==="world"||((phase==="return"||phase==="approach")&&revealing))&&<div ref={worldRef} className={styles.worldLayer} data-world={album.id} data-returning={phase==="return"} inert={phase!=="world"} tabIndex={-1}><ListeningContext value={setStation}><Worlds key={album.id} album={album} onClose={toStudio}/></ListeningContext></div>}
     {(phase==="world"||phase==="approach")&&<button className={styles.backButton} onClick={toStudio}>← Back to studio</button>}
 
-    {phase==="room"&&<div className={styles.collectionControls}>
+    {phase==="room"&&entered&&<div className={styles.collectionControls}>
       <button ref={collectionButton} className={styles.collectionButton} onClick={()=>{setDevice(null);setCollectionOpen(!collectionOpen);}} aria-expanded={collectionOpen} aria-controls="studio-collection"><span className={styles.discIcon}/> <span>Collection</span> <span className={styles.collectionCount}>{visited.length}/{collection.length}</span></button>
       {collectionOpen&&<div className={styles.collectionDrawer} id="studio-collection" aria-label="Studio collection">
         <div className={styles.collectionHeader}><strong>{device?deviceNames[device]:"Choose your sound"}</strong><button aria-label="Close collection" onClick={()=>{setCollectionOpen(false);collectionButton.current?.focus();}}>×</button></div>
@@ -180,7 +184,7 @@ export default function AboutExperience() {
     </div>}
 
     {listening&&spotifyOpen?<SpotifyPlayer key={listening.uri} listening={listening} onClose={()=>setSpotifyOpen(false)}/>
-    :<aside className={styles.player} aria-label="Music">
+    :(entered||phase!=="room")&&<aside className={styles.player} aria-label="Music">
       <button className={styles.playButton} data-sound-toggle onClick={()=>{if(sounding){transportAudio.current?.pause();transportAudio.current=null;}audio.toggle();}} aria-label={sounding?`Pause ${song.title}`:`Play ${song.title}`} aria-pressed={sounding}><i className={sounding?styles.pauseIcon:styles.playIcon}/></button>
       <div className={styles.trackInfo} data-song><a href={songPage(song)} target="_blank" rel="noreferrer" aria-label={`${song.title} by ${song.artist} on Apple Music`}>{song.title}</a><span role="status">{audio.status==="error"?"Couldn’t load, try again":audio.status==="blocked"?"Tap anywhere to play":song.artist}</span></div>
       <label className={styles.volume}><span className={styles.srOnly}>Volume</span><input type="range" value={audio.volume} min={0} max={1} step={.05} onChange={e=>audio.setVolume(Number(e.target.value))}/></label>
