@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import {
   useState,
   useRef,
@@ -40,14 +41,16 @@ const sectorColors = [
 ];
 
 const tracks: Record<number, string> = {
-  1: "monza",
-  2: "spa",
+  1: "pond",
+  2: "hostel",
 };
 
 const trackNames: Record<number, string> = {
-  1: "MONZA",
-  2: "SPA-FRANCORCHAMPS",
+  1: "Pond Circuit",
+  2: "Hostel Circuit",
 };
+
+const isSet = (value?: string) => Boolean(value) && !/^(tbd|tba|to be announced)$/i.test(value ?? "");
 
 const festivalDays = [1, 2] as const;
 
@@ -92,10 +95,14 @@ export default function SchedulePage() {
     0
   );
 
+  const announced = slots.some((slot) => isSet(slot.title));
+
   const eventPosition =
     (activeDay === 2 ? (schedule[1]?.length ?? 0) : 0) +
     selectedEvent +
     1;
+
+  const facts = ([["Time", currentEvent?.time], ["Where", currentEvent?.venue], ["Type", currentEvent?.category]] as const).filter(([, value]) => isSet(value));
 
   const handleEventChange = (index: number) => {
     if (!events.length) return;
@@ -106,8 +113,9 @@ export default function SchedulePage() {
     }));
   };
 
-  const handleDayChange = (day: 1 | 2) => {
+  const choose = (day: 1 | 2, index: number) => {
     setActiveDay(day);
+    setSelectedByDay((prev) => ({ ...prev, [day]: index }));
   };
 
   const handleKachow = (
@@ -144,26 +152,6 @@ export default function SchedulePage() {
       onClickCapture={handleKachow}
     >
 
-      <div
-        className={styles.characterBackgrounds}
-        aria-hidden="true"
-      >
-        <img
-          src="/mater.webp"
-          alt=""
-          className={styles.materBackground}
-          draggable={false}
-          sizes="(max-width: 768px) 50vw, 25vw"
-        />
-
-        <img
-          src="/doc-hudson.webp"
-          alt=""
-          className={styles.docBackground}
-          draggable={false}
-        />
-      </div>
-
       {kachow && (
         <div
           key={kachow.id}
@@ -182,133 +170,78 @@ export default function SchedulePage() {
         </div>
       )}
 
-      <header className={styles.pageHeader}>
-        <span className={styles.eyebrow}>
-          {text.eyebrow}
-        </span>
-
-        <h1 className={styles.pageTitle}>
-          {text.title} <span>{text.titleAccent}</span>
-        </h1>
+      <header className={styles.masthead}>
+        <div className={styles.mastheadText} data-open="title">
+          <h1>{text.title} <span>{text.titleAccent}</span></h1>
+          <p>{text.eyebrow}. {announced ? `Two days, two circuits, ${totalEvents} events around campus.` : "Two days, two circuits. Events will be announced soon."}</p>
+        </div>
+        <Image src="/doc-hudson.webp" alt="" width={881} height={463} priority draggable={false} className={styles.mastheadCar} data-open="slide" />
       </header>
 
-      <section className={styles.scheduleSection}>
-
-        <div className={styles.trackHeader}>
-          <div>
-            <span className={styles.sectionEyebrow}>
-              LIVE CIRCUIT VIEW
-            </span>
-
-            <h2>
-              {text.trackTitle}<span>.</span>
-            </h2>
+      <section className={styles.circuit} data-rise="" aria-labelledby="track-title">
+        <div className={styles.circuitBar}>
+          <div className={styles.dayTabs}>
+            {festivalDays.map((day) => (
+              <button key={day} type="button" aria-pressed={activeDay === day} className={styles.dayTab} onClick={() => setActiveDay(day)}>
+                <b aria-hidden="true">{day}</b>
+                <span><strong>{dayLabels[day]}</strong><small>Day {day}, {trackNames[day]}</small></span>
+              </button>
+            ))}
           </div>
-
-          <span className={styles.trackName}>{trackNames[activeDay]}</span>
+          <h2 id="track-title">{text.trackTitle}</h2>
         </div>
-
         <div className={styles.trackContainer}>
           <RaceTrackScene
-            day={activeDay}
-            trackFile={tracks[activeDay]}
+            circuit={tracks[activeDay]}
             events={events}
             selectedEvent={selectedEvent}
             onEventChange={handleEventChange}
           />
         </div>
-
-        <div className={styles.legend}>
-          {sectorColors.map((color, index) => (
-            <div
-              key={index}
-              className={styles.legendItem}
-            >
-              <span style={{ backgroundColor: color }} />
-              SECTOR 0{index + 1}
-            </div>
-          ))}
-        </div>
-
-        <div className={styles.daySelector}>
-          {festivalDays.map((day) => (
-            <button
-              key={day}
-              type="button"
-              aria-pressed={activeDay === day}
-              className={`${styles.dayButton} ${
-                activeDay === day ? styles.activeDay : ""
-              }`}
-              onClick={() => handleDayChange(day)}
-            >
-              <span>DAY 0{day}</span>
-
-              <strong>
-                {dayLabels[day]}
-              </strong>
-
-              <span className={styles.dayArrow} aria-hidden="true">↗</span>
-            </button>
-          ))}
-        </div>
       </section>
 
-      <section className={styles.detailsSection}>
-        <div className={styles.detailsLabel}>
-          <span className={styles.sectionEyebrow}>
-            SELECTED EVENT
-          </span>
-
-          <h2>
-            RACE
-            <br />
-            INTEL<span>.</span>
-          </h2>
-        </div>
-
-        <div className={styles.detailsContent}>
-          <div className={styles.detailsTop}>
-            <span
-              className={styles.detailsSector}
-              style={{ color: sectorColors[selectedEvent % sectorColors.length] }}
-            >
-              SECTOR 0{selectedEvent + 1}
-            </span>
-
-            <span>
-              EVENT {String(currentEvent ? eventPosition : 0).padStart(2, "0")} / {String(totalEvents).padStart(2, "0")}
-            </span>
-          </div>
-
-          <h3>{currentEvent?.title ?? "To Be Announced"}</h3>
-
+      {announced && <section className={styles.programme}>
+        <article className={styles.pitBoard} data-rise="" style={{ "--sector-color": sectorColors[selectedEvent % 4] } as CSSProperties}>
+          <header>
+            <b>{selectedEvent + 1}</b>
+            <span>{dayLabels[activeDay]}<small>Event {currentEvent ? eventPosition : 0} of {totalEvents}</small></span>
+          </header>
+          <h2>{currentEvent?.title ?? "To Be Announced"}</h2>
           <p>{currentEvent?.description ?? "Event details will be announced soon."}</p>
+          {facts.length > 0 && (
+            <dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          )}
+        </article>
 
-          <div className={styles.detailsInfo}>
-            <div>
-              <span>TIME</span>
-              <strong>{currentEvent?.time ?? "TBD"}</strong>
-            </div>
-
-            <div>
-              <span>LOCATION</span>
-              <strong>{currentEvent?.venue ?? "TBD"}</strong>
-            </div>
-
-            <div>
-              <span>CATEGORY</span>
-              <strong>{currentEvent?.category ?? "TBD"}</strong>
-            </div>
-          </div>
+        <div className={styles.timing}>
+          {festivalDays.map((day) => (
+            <section key={day} data-rise="" aria-label={dayLabels[day]}>
+              <h2><span>{dayLabels[day]}</span> Day {day}</h2>
+              <ol>
+                {(schedule[day] ?? []).map((event, index) => {
+                  const chosen = day === activeDay && index === selectedEvent;
+                  return (
+                    <li key={event.id}>
+                      <button type="button" aria-pressed={chosen} style={{ "--sector-color": sectorColors[index % 4] } as CSSProperties} onClick={() => choose(day, index)}>
+                        <b>{index + 1}</b>
+                        <span>
+                          <strong>{event.title}</strong>
+                          {isSet(event.venue) && <small>{event.venue}</small>}
+                        </span>
+                        {isSet(event.time) && <time>{event.time}</time>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
         </div>
-      </section>
+      </section>}
 
-      <footer className={styles.pageFooter}>
-        <span>YUVAAN 2K27</span>
-
-        <span>
-          {text.closing}
-        </span>
+      <footer className={styles.finish}>
+        <p data-rise="">{text.closing}</p>
+        <Image data-rise="" src="/mater.webp" alt="" width={1199} height={1280} sizes="(max-width: 768px) 200px, 340px" draggable={false} />
       </footer>
     </div>
   );
