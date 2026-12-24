@@ -20,9 +20,12 @@ const covers: Record<string, [string, string]> = {
   dance: ["#7544ab", "#ffc145"],
 };
 
-export function eventArt(event: { id: string; slug: string }) {
-  const slug = Object.hasOwn(palettes, event.id) ? event.id : event.slug;
-  const [accent, gem, base] = palettes[slug] ?? ["#ffd43b", "#fa542b", "#142039"];
-  const [ink, paper] = covers[slug] ?? [gem, accent];
-  return { accent, gem, base, ink, paper, artwork: `/events/${slug}.webp`, crystal: `/events/crystals/${Object.hasOwn(palettes, slug) ? slug : "mr-ms-yuvaan"}.webp` };
+export const LOOKS = Object.keys(palettes);
+
+export function eventArt(event: { id: string; slug: string; cover?: string; look?: string }) {
+  const known = [event.id, event.slug].find((key) => Object.hasOwn(palettes, key));
+  const look = event.look && Object.hasOwn(palettes, event.look) ? event.look : known ?? "mr-ms-yuvaan";
+  const [accent, gem, base] = palettes[look];
+  const [ink, paper] = covers[look];
+  return { accent, gem, base, ink, paper, artwork: event.cover || (known ? `/events/${known}.webp` : "/events/surprise.webp"), crystal: `/events/crystals/${look}.webp` };
 }

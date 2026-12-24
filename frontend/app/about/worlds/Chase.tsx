@@ -1,16 +1,18 @@
 "use client";
+import {useCopy} from "@/components/content/ContentProvider";
 import {useState} from "react";
 import {Shot,type ArchiveId} from "./archive";
 import {Credits} from "./kit";
 import {usePointerDrift,useStage} from "../motion";
 import s from "./chase.module.css";
 
-const scenes:{place:string;id:"outside"|"floor"|"wings";photo:ArchiveId;line:string;text:string;inset?:ArchiveId}[]=[
+const scenesCopy:{place:string;id:"outside"|"floor"|"wings";photo:ArchiveId;line:string;text:string;inset?:ArchiveId}[]=[
   {place:"Outside",id:"outside",photo:"campusDusk",line:"The lights come on.",text:"Classes are done. The main building at Bongora goes blue, and the walk to the stage starts here."},
   {place:"The floor",id:"floor",photo:"crowdRed",line:"Nobody is standing still.",text:"First night of Yuvaan 2025, seen from the stage. Bands, then dancing, then whatever the crowd wants next.",inset:"crowdHands"},
   {place:"Side stage",id:"wings",photo:"archive23Backstage",line:"The best seat isn’t a seat.",text:"Sunrise, 2023. Cultural nights ran beside the daytime competitions, and this is what they looked like from the wings.",inset:"archive23RedCrowd"},
 ];
 export default function Chase(){
+  const scenes=useCopy(scenesCopy);
   const [active,setActive]=useState(0);
   const scene=scenes[active];
   const root=useStage(s,active,({first,dir,from,wipe,lines})=>{

@@ -2,38 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-
-interface MerchItem {
-  id: string;
-  tag: string;
-  price: string;
-  title: string;
-  image: string;
-}
-
-const MERCH_ITEMS: MerchItem[] = [
-  {
-    id: "yuvaan-hoodie",
-    tag: "COMING SOON",
-    price: "TBD",
-    title: "YUVAAN MERCH",
-    image: "/merchandise/coming-soon.jpg",
-  },
-  {
-    id: "festival-cap",
-    tag: "COMING SOON",
-    price: "TBD",
-    title: "YUVAAN MERCH",
-    image: "/merchandise/coming-soon.jpg",
-  },
-  {
-    id: "graphic-tee",
-    tag: "COMING SOON",
-    price: "TBD",
-    title: "YUVAAN MERCH",
-    image: "/merchandise/coming-soon.jpg",
-  },
-];
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { MERCH_LIST, type MerchEntry } from "@/lib/data/merchandise";
 
 const MapDustParticles: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -115,20 +85,22 @@ export default function MerchandisePage() {
   const headingRef = useRef<HTMLDivElement | null>(null);
   const cardsGridRef = useRef<HTMLDivElement | null>(null);
 
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const text = usePage("merchandise");
+  const items = useItems("merchandise", MERCH_LIST);
+  const [details, setDetails] = useState<MerchEntry | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [showZoro, setShowZoro] = useState(false);
   const [luffyBehindCard, setLuffyBehindCard] = useState(false);
   const [zoroInFront, setZoroInFront] = useState(false);
 
   useEffect(() => {
-    if (!detailsOpen) return;
+    if (!details) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDetailsOpen(false);
+      if (event.key === "Escape") setDetails(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [detailsOpen]);
+  }, [details]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -312,7 +284,7 @@ export default function MerchandisePage() {
           className="merch-page-header w-full text-left"
         >
           <span className="merch-page-eyebrow">
-            YUVAAN 2027
+            {text.eyebrow}
           </span>
 
           <h1 className="merch-page-title">
@@ -328,12 +300,12 @@ export default function MerchandisePage() {
           ref={cardsGridRef}
           className="grid w-full max-w-6xl grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10"
         >
-          {MERCH_ITEMS.map((item) => (
+          {items.map((item, index) => (
             <article
               key={item.id}
               className="group isolate relative mx-auto flex w-full max-w-[370px] flex-col opacity-0 transition-all duration-300 hover:-translate-y-2"
             >
-              {item.id === "graphic-tee" && (
+              {index === items.length - 1 && (
                 <>
                   <div className={`pointer-events-none absolute right-0 top-[6px] aspect-square w-32 -translate-x-16 -translate-y-[87%] sm:w-36 md:-right-4 xl:-right-16 xl:-translate-x-24 ${luffyBehindCard ? "z-0" : "z-30"}`}>
                     <button
@@ -444,7 +416,7 @@ export default function MerchandisePage() {
                         {!imgErrors[item.id] ? (
                           <img
                             src={item.image}
-                            alt="YUVAAN MERCH — Coming Soon"
+                            alt={[item.title, item.tag].filter(Boolean).join(", ")}
                             onError={() =>
                               setImgErrors((prev) => ({
                                 ...prev,
@@ -530,7 +502,7 @@ export default function MerchandisePage() {
                     <div className="relative z-10 mt-4 px-0.5">
                       <button
                         type="button"
-                        onClick={() => setDetailsOpen(true)}
+                        onClick={() => setDetails(item)}
                         className="font-merch-display w-full cursor-pointer rounded border-2 border-[#d49b4b] bg-gradient-to-b from-[#a81818] via-[#780f0f] to-[#420505] py-2.5 px-4 text-center text-sm sm:text-[15px] font-bold tracking-[0.12em] text-[#fdf3dd] uppercase shadow-[0_4px_12px_rgba(66,5,5,0.5),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all duration-200 hover:brightness-110 hover:border-[#fde68a] active:scale-[0.98]"
                       >
                         VIEW DETAILS
@@ -545,10 +517,10 @@ export default function MerchandisePage() {
         </div>
       </div>
 
-      {detailsOpen && (
+      {details && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setDetailsOpen(false)}
+          onClick={() => setDetails(null)}
         >
           <div
             role="dialog"
@@ -563,7 +535,7 @@ export default function MerchandisePage() {
               </span>
               <button
                 type="button"
-                onClick={() => setDetailsOpen(false)}
+                onClick={() => setDetails(null)}
                 aria-label="Close merchandise details"
                 className="cursor-pointer text-[#5c1313] transition-transform hover:scale-110"
               >
@@ -577,20 +549,20 @@ export default function MerchandisePage() {
               id="merch-details-heading"
               className="font-merch-display mt-4 text-2xl font-black uppercase text-[#241304]"
             >
-              YUVAAN MERCH
+              {details.details ? details.title : text.detailTitle}
             </h3>
 
             <p className="mt-3 text-base font-bold text-[#7c1d12] leading-snug">
-              Exclusive Yuvaan-themed merchandise is coming soon!
+              {details.details ? details.price : text.detailLead}
             </p>
 
             <p className="mt-2 text-sm font-medium text-[#4a2f10] leading-relaxed">
-              Explore our upcoming collection of Yuvaan merchandise. More details will be announced shortly.
+              {details.details || text.detailText}
             </p>
 
             <button
               type="button"
-              onClick={() => setDetailsOpen(false)}
+              onClick={() => setDetails(null)}
               className="font-merch-display mt-6 w-full cursor-pointer border-2 border-[#d49b4b] bg-gradient-to-b from-[#a81818] to-[#420505] py-2.5 text-sm font-bold tracking-[0.14em] text-[#fdf3dd] uppercase shadow-md hover:brightness-110"
             >
               CLOSE

@@ -42,19 +42,19 @@ export async function snapshot() {
       GALLERY_DATA: gallery.map(g => ({ id: g.id, title: g.title, caption: g.description ?? '', category: g.category,
         year: 'Yuvaan ' + g.eventYear, imageSrc: g.imageUrl ?? undefined, imageAlt: g.altText })),
     },
-    'app/schedule/page.tsx': { schedule },
-    'app/sponsors/page.tsx': {
+    'lib/data/schedule.ts': { schedule },
+    'lib/data/sponsors.ts': {
       hiddenPlaceholderNames: new Set(sponsors.filter(s => !s.isActive && s.placeholderView === 'home').map(s => s.name)),
       sponsorPlaceholders: sponsors.filter(s => !s.isActive && s.placeholderView === 'directory').map(sponsorItem),
     },
-    'app/merchandise/page.tsx': { MERCH_ITEMS: merch.map(m => ({ id: m.id, title: m.name, tag: m.tag ?? '',
+    'lib/data/merchandise.ts': { MERCH_ITEMS: merch.map(m => ({ id: m.id, title: m.name, tag: m.tag ?? '',
       price: m.price == null ? '' : '₹' + Number(m.price).toLocaleString('en-IN', { maximumFractionDigits: 2 }), image: m.imageUrl ?? '' })) },
-    'app/team/page.tsx': { TEAMS: teams.map(t => ({ id: t.id, name: t.name, faction: t.factionLabel ?? '',
+    'lib/data/team.ts': { TEAMS: teams.map(t => ({ id: t.id, name: t.name, faction: t.factionLabel ?? '',
       description: t.description ?? '', color: t.color ?? '', accent: t.accent ?? '', symbol: t.symbol ?? '',
       members: t.members.map((m, i) => ({ id: /^\d+$/.test(m.id.slice(t.id.length + 1)) ? Number(m.id.slice(t.id.length + 1)) : i + 1,
         name: m.name, alias: m.alias ?? '', character: m.character ?? '', role: m.designation, threat: m.threat ?? '',
         ability: m.ability ?? '', status: m.statusLabel ?? '', photo: m.photoUrl ?? undefined })) })) },
-    'app/contact/page.tsx': {
+    'lib/data/contact.ts': {
       CONTACT_CHANNELS: channels.map(c => ({ code: c.id, role: c.role, title: c.title, email: c.email,
         phone: c.phone, location: c.location, badgeColor: c.color })),
       INQUIRY_TYPES: inquiries.map(c => ({ value: c.id, label: c.label, icon: c.icon, color: c.color })),

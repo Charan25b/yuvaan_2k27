@@ -1,12 +1,13 @@
 "use client";
+import {useCopy,useSay} from "@/components/content/ContentProvider";
 import {useState} from "react";
 import {scrawl,stencil,typewriter} from "./fonts";
-import {photoDate,Shot,type ArchiveId} from "./archive";
+import {Shot,usePhotos,type ArchiveId} from "./archive";
 import {Credits,Piece} from "./kit";
 import {useStage} from "../motion";
 import s from "./hybrid.module.css";
 
-const sheets:{tab:string;title:string;text:string;photo:ArchiveId;note:string}[]=[
+const sheetsCopy:{tab:string;title:string;text:string;photo:ArchiveId;note:string}[]=[
   {tab:"Wings",title:"From the wings",text:"Two days in March 2023: competitions through the afternoon, workshops in the lecture halls, a stage running into the night at Tech City, Bongora. This is the side of it the audience never faced.",photo:"archive23Backstage",note:"stage left"},
   {tab:"Clubs",title:"The clubs ran it",text:"The Literary Club put together IIITG’s first Model United Nations. Fine Arts took face painting on the 4th and a comic and manga contest on the 5th. Student clubs, their own programmes, one festival.",photo:"archive23MunGroup",note:"first ever MUN"},
   {tab:"Sound",title:"Before the first set",text:"Every act needs a console, a line check and someone standing by it. The desk on the Sunrise stage, photographed on 4 March 2023.",photo:"archive23StageConsole",note:"levels!!"},
@@ -20,6 +21,9 @@ function Wing({className}:{className:string}){
   </g></svg>;
 }
 export default function Hybrid(){
+  const say=useSay();
+  const sheets=useCopy(sheetsCopy);
+  const archive=usePhotos();
   const [active,setActive]=useState(0);
   const item=sheets[active];
   const root=useStage(s,active,({tl,first,dir,q,from,wipe,lines,chars})=>{
@@ -40,11 +44,11 @@ export default function Hybrid(){
   return <section ref={root} className={`${s.world} ${typewriter.className}`}>
     <div className={s.wall} aria-hidden="true"><Wing className={s.wingA}/><Wing className={s.wingB}/><Piece src="smear-black" className={s.smear}/><Piece src="smear-red" className={s.smearRed}/><i className={s.toner}/></div>
     <div className={s.stage}>
-      <h1 className={`${s.title} ${stencil.className}`}><span>Behind</span><span>the</span><span>scenes</span></h1>
+      <h1 className={`${s.title} ${stencil.className}`}>{say("Behind the scenes").split(" ").map(word=><span key={word}>{word}</span>)}</h1>
       <article className={s.focus} key={active} aria-live="polite">
         <div className={s.print}><Shot id={item.photo} caption={false} eager sizes="(max-width: 800px) 92vw, 46vw"/><Piece src="tape-black" className={s.tapeA}/><Piece src="tape-red" className={s.tapeB}/></div>
         <p className={`${s.scribble} ${scrawl.className}`} aria-hidden="true">{item.note}</p>
-        <div className={s.sheet}><h2 className={stencil.className}>{item.title}</h2><p>{item.text}</p><small>Photo: {photoDate(item.photo)}</small></div>
+        <div className={s.sheet}><h2 className={stencil.className}>{item.title}</h2><p>{item.text}</p><small>Photo: {archive[item.photo].when}</small></div>
       </article>
       <nav data-rise="each" className={s.scraps} aria-label="Production wall">{sheets.map((sheet,i)=><button key={sheet.tab} data-i={i} aria-pressed={active===i} onClick={()=>setActive(i)}><Shot id={sheet.photo} caption={false} sizes="220px"/><span className={stencil.className}>{sheet.tab}</span></button>)}</nav>
     </div>

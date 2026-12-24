@@ -1,21 +1,24 @@
 "use client";
+import {useCopy} from "@/components/content/ContentProvider";
 import {useEffect,useRef,useState} from "react";
 import {terminal} from "./fonts";
-import {Shot,photoDate,archive,type ArchiveId} from "./archive";
+import {Shot,usePhotos,type ArchiveId} from "./archive";
 import {Credits,Piece} from "./kit";
 import {useStage} from "../motion";
 import s from "./crt.module.css";
 
-const channels:{name:string;text:string;reel:ArchiveId[]}[]=[
+const channelsCopy:{name:string;text:string;reel:ArchiveId[]}[]=[
   {name:"Dance",text:"Solos and crews from the second night of Yuvaan 2025.",reel:["mandala","day2DanceLeap","danceSeated","danceArms","day2GroupDance"]},
   {name:"Live",text:"Bands, soloists and a keyboard, day one of Yuvaan 2025.",reel:["day1RedStage","day1Guitar","vocalist","day1Keys"]},
   {name:"Assam",text:"Sunrise 2023 celebrated the Northeast. The Central Bureau of Communication brought cultural artists from Sualkuchi, the silk-weaving town near Guwahati.",reel:["regionalDance","night"]},
   {name:"Rewind",text:"Four stages, nine years.",reel:["earlyStage","yearbook","archive23StageBanner","day1Banner"]},
   {name:"Teaser",text:"The official teaser for Yuvaan 2023, from the festival’s own YouTube channel.",reel:["archive23Recording"]},
 ];
-const TEASER=channels.length-1;
+const TEASER=channelsCopy.length-1;
 const still=()=>typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 export default function CRT(){
+  const channels=useCopy(channelsCopy);
+  const archive=usePhotos();
   const [on,setOn]=useState(true);
   const [channel,setChannel]=useState(0);
   const [frame,setFrame]=useState(0);
@@ -61,7 +64,7 @@ export default function CRT(){
       </div>
       <aside data-rise className={s.guide}>
         <nav aria-label="Channels">{channels.map((x,i)=><button key={x.name} aria-pressed={on&&i===channel} onClick={()=>tune(i)}><span className={terminal.className}>{i+1}</span>{x.name}</button>)}</nav>
-        <div aria-live="polite" className={s.info}><p key={current.name}>{current.text}</p><p className={s.caption} key={on?photo:"off"}>{on?<><b>{photoDate(photo)}</b> {archive[photo].caption}</>:"The set is off."}</p></div>
+        <div aria-live="polite" className={s.info}><p key={current.name}>{current.text}</p><p className={s.caption} key={on?photo:"off"}>{on?<><b>{archive[photo].when}</b> {archive[photo].caption}</>:"The set is off."}</p></div>
         <div className={s.remote}><button onClick={()=>setPlaying(!playing)}>{playing?"Pause":"Play"}</button><button onClick={()=>setFrame(f=>f+1)} disabled={current.reel.length<2}>Next picture</button><button onClick={()=>{setOn(!on);setTeaser(false);}}>{on?"Turn off":"Turn on"}</button></div>
       </aside>
     </div>

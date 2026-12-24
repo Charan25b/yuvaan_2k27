@@ -1,27 +1,37 @@
 "use client";
-import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import Image from "next/image";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { galleryRegions } from "@/lib/data/galleryPhotos";
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { AREA_LIST, PHOTO_LIST } from "@/lib/data/galleryPhotos";
 import { calm, gsap, useGSAP, usePointerDrift, useTouchFeedback } from "../about/motion";
 import { Embers } from "./Embers";
 import { Inspect, type Entry } from "./Inspect";
 import { useLightbox } from "./useLightbox";
 import styles from "./gallery.module.css";
 
-const entries: Entry[] = galleryRegions.flatMap((region) => region.photos.map((photo, place) => ({ photo, region, place })));
-const starts = galleryRegions.map((_, i) => galleryRegions.slice(0, i).reduce((sum, region) => sum + region.photos.length, 0));
 const loading = ["erdtree", "grace", "torrent", "mine", "stormveil"];
 const clean = "transform,opacity,visibility";
 
 export function GalleryExperience({ fonts }: { fonts: string }) {
+  const text = usePage("gallery");
+  const areas = useItems("areas", AREA_LIST);
+  const photos = useItems("photos", PHOTO_LIST);
+  const { galleryRegions, entries, starts } = useMemo(() => {
+    const regions = areas.map((area) => ({ ...area, photos: photos.filter((photo) => photo.area === area.id) })).filter((area) => area.photos.length);
+    return {
+      galleryRegions: regions,
+      entries: regions.flatMap((region): Entry[] => region.photos.map((photo, place) => ({ photo, region, place }))),
+      starts: regions.map((_, i) => regions.slice(0, i).reduce((sum, region) => sum + region.photos.length, 0)),
+    };
+  }, [areas, photos]);
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const [preview, setPreview] = useState(0);
-  const [destination, setDestination] = useState(galleryRegions[0].name);
+  const [destination, setDestination] = useState(galleryRegions[0]?.name ?? "");
   const [current, setCurrent] = useState(-1);
   const box = useLightbox(entries);
 
@@ -123,10 +133,10 @@ export function GalleryExperience({ fonts }: { fonts: string }) {
     const screen = veil.current;
     if (!screen) return;
     const found = galleryRegions.findIndex((region) => region.id === id);
-    const picture = screen.querySelectorAll("[data-loading]")[found < 0 ? loading.indexOf("grace") : found];
+    const picture = screen.querySelectorAll("[data-loading]")[found < 0 ? Math.min(1, galleryRegions.length - 1) : found];
     const fill = screen.querySelector("i");
     gsap.killTweensOf([screen, fill, ...screen.querySelectorAll("[data-loading]")]);
-    setPreview(found < 0 ? loading.indexOf("grace") : found);
+    setPreview(found < 0 ? Math.min(1, galleryRegions.length - 1) : found);
     setDestination(found < 0 ? "Site of Grace" : galleryRegions[found].name);
     gsap.timeline()
       .set(screen, { display: "block" })
@@ -149,7 +159,7 @@ export function GalleryExperience({ fonts }: { fonts: string }) {
         <div className={styles.heroCopy} data-hero-copy="">
           <h1 className={styles.engraved} data-title="" aria-label="Gallery"><span>G</span>ALLER<span>Y</span></h1>
           <span className={styles.heroLine} data-hero-line="" aria-hidden="true" />
-          <p data-hero-foot="">{entries.length} photographs, 2022 to 2025</p>
+          <p data-hero-foot="">{entries.length} photographs, {text.range}</p>
         </div>
       </section>
 
@@ -225,14 +235,14 @@ export function GalleryExperience({ fonts }: { fonts: string }) {
 
       <section className={styles.close} data-close="" aria-label="End of gallery">
         <div className={styles.closeArt} data-close-art="" aria-hidden="true"><Image src="/gallery/elden-ring/erdtree.webp" alt="" fill sizes="(orientation: portrait) 180vh, 100vw" /></div>
-        <a href="#site-of-grace" onClick={(event) => travel(event, "site-of-grace")}>Return to the Site of Grace</a>
+        <a href="#site-of-grace" onClick={(event) => travel(event, "site-of-grace")}>{text.closing}</a>
         <p>Game art: ELDEN RING™ &amp; ©BANDAI NAMCO Entertainment Inc. / ©2022 FromSoftware, Inc.<br />Fan tribute, not affiliated with either company.</p>
       </section>
 
       <div ref={veil} className={styles.veil} aria-hidden="true">
         {galleryRegions.map((region, i) => (
           <div key={region.id} className={styles.loading} data-loading={region.id} data-active={preview === i || undefined}>
-            <Image src={`/gallery/elden-ring/${loading[i]}.webp`} alt="" fill sizes="(orientation: portrait) 180vh, 100vw" loading="eager" fetchPriority="low" />
+            <Image src={`/gallery/elden-ring/${loading[i % loading.length]}.webp`} alt="" fill sizes="(orientation: portrait) 180vh, 100vw" loading="eager" fetchPriority="low" />
           </div>
         ))}
         <div className={styles.veilCopy}><p>{destination}</p><span className={styles.progress}><i /></span></div>

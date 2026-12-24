@@ -3,7 +3,8 @@
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { eventArt } from "@/lib/data/eventArt";
-import { FESTIVAL_CAMPUS, FESTIVAL_DATES, type EventItem } from "@/lib/data/festivalData";
+import { usePage } from "@/components/content/ContentProvider";
+import type { EventItem } from "@/lib/data/festivalData";
 import { ComicCover } from "./ComicCover";
 import styles from "./OpenComicBookModal.module.css";
 
@@ -14,9 +15,10 @@ export interface OpenComicBookModalProps {
 }
 
 function Masthead({ number }: { number: string }) {
+  const site = usePage("site");
   return (
     <div className={styles.masthead}>
-      <strong>Yuvaan ’27</strong>
+      <strong>Yuvaan ’{site.year.slice(-2)}</strong>
       <span aria-hidden="true">★ ★ ★</span>
       <span>Issue #{number}</span>
     </div>
@@ -24,6 +26,7 @@ function Masthead({ number }: { number: string }) {
 }
 
 function EventDetails({ event, number }: { event: EventItem; number: string }) {
+  const site = usePage("site");
   const schedule = [event.day, event.time].filter(Boolean).join(" · ");
   return (
     <section className={styles.page}>
@@ -38,8 +41,8 @@ function EventDetails({ event, number }: { event: EventItem; number: string }) {
           <h2 data-long={event.title.length > 14}>{event.title}</h2>
           <p className={styles.balloon}>{event.shortDescription}</p>
           <dl className={styles.facts}>
-            <div><dt>When</dt><dd>{FESTIVAL_DATES}{schedule && <small>{schedule}</small>}</dd></div>
-            <div><dt>Where</dt><dd>{FESTIVAL_CAMPUS}{event.venue && <small>{event.venue}</small>}</dd></div>
+            <div><dt>When</dt><dd>{site.dates}{schedule && <small>{schedule}</small>}</dd></div>
+            <div><dt>Where</dt><dd>{site.campus}{event.venue && <small>{event.venue}</small>}</dd></div>
             {event.teamSize && <div><dt>Team size</dt><dd>{event.teamSize}</dd></div>}
             {event.registrationStatus && <div><dt>Registration</dt><dd>{event.registrationStatus}</dd></div>}
           </dl>

@@ -1,19 +1,19 @@
 "use client";
+import {useCopy,useSay} from "@/components/content/ContentProvider";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Eyeball,{type Gaze,type Wire} from "./Eyeball";
 import {wide} from "./fonts";
-import {archive,Shot,type ArchiveId} from "./archive";
+import {Shot,usePhotos,type ArchiveId} from "./archive";
 import {Credits,Sheet} from "./kit";
 import {useStage} from "../motion";
 import s from "./currents.module.css";
 
-const works:{name:string;date:string;text:string;photo:ArchiveId}[]=[
+const worksCopy:{name:string;date:string;text:string;photo:ArchiveId}[]=[
   {name:"Paper",date:"4 March 2023",text:"Cut, folded and glued in a lecture hall while Sunrise ran outside. The Fine Arts Club painted faces on campus the same day.",photo:"archive23Craft"},
   {name:"Drawing",date:"5 March 2023",text:"The Fine Arts Club’s comic strip and manga contest, held on Sunrise’s second day. The photograph is from a drawing session in 2025.",photo:"day1CreativeWork"},
   {name:"Photography",date:"Sunrise 2023",text:"Canon ran a photography workshop at the festival. The photograph shows a phone filming the Sunrise stage.",photo:"archive23Recording"},
   {name:"Painted sets",date:"1 March 2025",text:"Skylines painted by hand across tall panels, photographed standing in the hall on day one of Yuvaan 2025.",photo:"panels"},
 ];
-const source=(id:ArchiveId)=>`/about/archive/${archive[id].file}.webp`;
 const clamp=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(v:number)=>{const t=clamp(v);return t*t*t*(t*(t*6-15)+10);};
 
@@ -38,6 +38,9 @@ const outline=(gap:Gap,step=8)=>{
 };
 
 export default function Currents(){
+  const say=useSay();
+  const works=useCopy(worksCopy);
+  const archive=usePhotos();
   const [active,setActive]=useState(0);
   const [large,setLarge]=useState(false);
   const stage=useRef<HTMLDivElement>(null),field=useRef<HTMLCanvasElement>(null),socket=useRef<HTMLDivElement>(null),ball=useRef<HTMLDivElement>(null),look=useRef<HTMLButtonElement>(null);
@@ -53,7 +56,7 @@ export default function Currents(){
     const root=stage.current,canvas=field.current,ctx=canvas?.getContext("2d"),eye=gaze.current;
     if(!root||!canvas||!ctx)return;
     const still=matchMedia("(prefers-reduced-motion: reduce)").matches,touch=matchMedia("(pointer: coarse)").matches;
-    const images=works.map(work=>{const image=new Image();image.onload=()=>wake();image.src=source(work.photo);return image;});
+    const images=works.map(work=>{const image=new Image();image.onload=()=>wake();image.src=archive[work.photo].src;return image;});
     let W=0,H=0,dpr=1,frame=0,last=0,alive=true,current=0,pending=-1;
     let lids=still?1:0,blink=0,blinkFrom=0,opening=!still,openedAt=0;
     let nap:ReturnType<typeof setTimeout>,recentre:ReturnType<typeof setTimeout>;
@@ -157,7 +160,7 @@ export default function Currents(){
     void document.fonts.ready.then(()=>wake());
     rest();
     return ()=>{alive=false;cancelAnimationFrame(frame);clearTimeout(nap);clearTimeout(recentre);observer.disconnect();root.removeEventListener("pointermove",watch);root.removeEventListener("pointerdown",watch);};
-  },[]);
+  },[works,archive]);
 
   const root=useStage(s,active,({first,lines,chars,from})=>{
     const at=first?.75:.05;
@@ -167,8 +170,8 @@ export default function Currents(){
   return <section ref={root} className={s.world}>
     <div className={s.stage} ref={stage}>
       <canvas ref={field} className={s.field} aria-hidden="true"/>
-      <div className={s.socket} ref={socket} aria-hidden="true"><div className={s.ball} ref={ball}><Eyeball src={source(item.photo)} gaze={gaze} onReady={wire}/></div></div>
-      <h1 className={wide.className} ref={title}>Creative currents</h1>
+      <div className={s.socket} ref={socket} aria-hidden="true"><div className={s.ball} ref={ball}><Eyeball src={archive[item.photo].src} gaze={gaze} onReady={wire}/></div></div>
+      <h1 className={wide.className} ref={title}>{say("Creative currents")}</h1>
       <article className={s.copy} ref={copy} aria-live="polite"><div key={active}><h2 className={wide.className}>{item.name}</h2><time>{item.date}</time><p>{item.text}</p></div></article>
       <button className={s.look} ref={look} onClick={()=>{setLarge(true);dialog.current?.showModal();}} aria-label={`See the whole photo: ${archive[item.photo].caption}`}/>
       <nav aria-label="Creative work">{works.map((work,i)=><button key={work.name} ref={node=>{eyes.current[i]=node;}} className={s.eye} aria-pressed={i===active} onClick={()=>choose.current(i)}>{work.name}</button>)}</nav>

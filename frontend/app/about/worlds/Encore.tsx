@@ -1,14 +1,16 @@
 "use client";
+import {usePage,useSay} from "@/components/content/ContentProvider";
 import {useState} from "react";
 import Link from "next/link";
-import {FESTIVAL_CAMPUS,FESTIVAL_DATES} from "@/lib/data/festivalData";
 import {Shot} from "./archive";
 import {Credits} from "./kit";
 import {calm,gsap,useStage} from "../motion";
 import s from "./encore.module.css";
 
 export default function Encore(){
+  const say=useSay();
   const [open,setOpen]=useState(false);
+  const site=usePage("site");
   const root=useStage(s,Number(open),({first,from,chars,lines})=>{
     if(!open){from(".entrance button",{y:-420,rotation:14,duration:1.3},.1);return;}
     if(first)return;
@@ -26,16 +28,16 @@ export default function Encore(){
     <div className={s.haze} aria-hidden="true"/>
     <div className={s.banner} inert={!open}>
       <svg className={s.ropes} viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d="M40 80V0M560 80V0" stroke="#0d0b10" strokeWidth="4"/></svg>
-      <div className={s.cloth}><h1><span>Yuvaan</span><b>2027</b></h1></div>
+      <div className={s.cloth}><h1><span>Yuvaan</span><b>{site.year}</b></h1></div>
     </div>
     <article className={s.programme} inert={!open}>
-      <p className={s.date}>{FESTIVAL_DATES}<br/>{FESTIVAL_CAMPUS}</p>
-      <p>There was no main festival in 2026. Yuvaan is planned to return with a Comic-Con theme.</p>
-      <nav aria-label="Yuvaan 2027"><Link href="/events">Explore events</Link><Link href="/schedule">See the schedule</Link></nav>
+      <p className={s.date}>{site.dates}<br/>{site.campus}</p>
+      <p>{say("There was no main festival in 2026. Yuvaan is planned to return with a Comic-Con theme.")}</p>
+      <nav aria-label="Yuvaan 2027"><Link href="/events">{say("Explore events")}</Link><Link href="/schedule">{say("See the schedule")}</Link></nav>
     </article>
-    <p className={s.caption}>Stage photo: Yuvaan, 2 March 2025</p>
+    <p className={s.caption}>{say("Stage photo: Yuvaan, 2 March 2025")}</p>
     <div className={s.curtainLeft} aria-hidden="true"/><div className={s.curtainRight} aria-hidden="true"/>
-    {!open&&<div className={s.entrance}><button onClick={enter}><span>All-access pass</span><strong>Go on stage</strong><i aria-hidden="true"/></button></div>}
+    {!open&&<div className={s.entrance}><button onClick={enter}><span>{say("All-access pass")}</span><strong>{say("Go on stage")}</strong><i aria-hidden="true"/></button></div>}
     {open&&<Credits photos={["concertWide"]} notes={["The photograph is from Yuvaan 2025, not a preview of the 2027 stage. Curtain fabric: Poly Haven, CC0. Banner: original."]}/>}
   </section>;
 }

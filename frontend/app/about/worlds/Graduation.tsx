@@ -1,6 +1,6 @@
 "use client";
+import {useCopy,usePage,useSay} from "@/components/content/ContentProvider";
 import {useRef,useState,type ReactNode} from "react";
-import {FESTIVAL_CAMPUS,FESTIVAL_DATES} from "@/lib/data/festivalData";
 import {pop} from "./fonts";
 import {Shot,type ArchiveId} from "./archive";
 import {Credits} from "./kit";
@@ -36,7 +36,7 @@ const art:Record<string,ReactNode>={
   "2026":<Island seed={8} tone={["#9c93b5","#6b4a86","#8a6ba5"]}><P d="M244 226V126h34v100ZM322 226V126h34v100Z" f="#fff1dc" w={4}/><Tree x={138} y={246} h={.7}/><Tree x={470} y={248} h={.7}/></Island>,
   "2027":<Island seed={9} tone={["#ffd45e","#e0393e","#f4694d"]}><P d="M300 12l26 46 52-26-6 54 66-6-40 50 58 26-60 26 28 46H176l30-46-62-26 58-26-40-50 66 6-6-54 52 26Z" f="#fff1dc" w={4}/><P d="M300 50l16 30 34-14-4 34 42 0-26 32 34 18-38 16 14 30H228l16-30-38-16 34-18-26-32h42l-4-34 34 14Z" f="#e0393e"/><P d="M274 218v-72h52v72Z" f="#2a1140"/><Star x={104} y={184} r={20}/><Star x={492} y={170} r={24}/><Person x={300} y={256}/><Person x={336} y={262} c="#ffe08a"/><Person x={262} y={262}/></Island>,
 };
-const years:{year:string;title:string;text:string;photos?:ArchiveId[]}[]=[
+const yearsCopy:{year:string;title:string;text:string;photos?:ArchiveId[]}[]=[
   {year:"2016",title:"First on record",text:"12–14 February. Singing, group dance, painting, stories and quizzes, set down in the institute’s annual report.",photos:["earlyStage"]},
   {year:"2017",title:"Genesis",text:"3–4 March. IIITG releases its first yearbook, Genesis, on the Yuvaan stage.",photos:["yearbook"]},
   {year:"2018",title:"Three days in March",text:"16–18 March. The dates are on record. The photographs are still missing."},
@@ -46,11 +46,14 @@ const years:{year:string;title:string;text:string;photos?:ArchiveId[]}[]=[
   {year:"2024",title:"Enchanted Carnival Escapade",text:"The sixth edition ran three days and closed with Elina Chauhan, according to the organisers’ recap."},
   {year:"2025",title:"Two days, on camera",text:"Photographed on 1 and 2 March: bands, dance crews, a quiz, cricket and a DJ set.",photos:["day1Banner","crowdLights"]},
   {year:"2026",title:"Paused",text:"The main festival did not take place."},
-  {year:"2027",title:"The return",text:`${FESTIVAL_DATES}, ${FESTIVAL_CAMPUS}. A Comic-Con themed Yuvaan is planned.`},
+  {year:"2027",title:"The return",text:"A Comic-Con themed Yuvaan is planned."},
 ];
 const Cloud=({className}:{className:string})=><svg className={className} viewBox="0 0 520 170" aria-hidden="true"><path d="M20 150c-26-40 18-74 56-60C82 40 150 20 186 56c26-52 112-52 130 0 44-26 96 4 92 46 50-14 92 14 88 48Z" fill="#f7b3b0"/><path d="M60 150c-10-28 24-44 50-32 14-36 62-38 82-8 30-34 84-28 96 8 34-14 72 2 74 32Z" fill="#ffd9c0"/></svg>;
 
 export default function Graduation(){
+  const say=useSay();
+  const years=useCopy(yearsCopy);
+  const site=usePage("site");
   const [index,setIndex]=useState(0);
   const start=useRef<number|null>(null);
   const go=(i:number)=>setIndex(Math.max(0,Math.min(years.length-1,i)));
@@ -71,12 +74,12 @@ export default function Graduation(){
       <div className={s.far}>{[0,1,2].map(i=><svg key={i} viewBox="0 0 1600 340" preserveAspectRatio="none"><path d="M0 340V210l90-60 80 40 120-110 130 120 90-50 140 90 110-100 160 110 120-70 140 60 130-110 120 90 100-40 70 40v130Z" fill="#8d3f8c"/><path d="M0 340v-60l200-40 180 46 220-60 240 60 210-46 240 50 170-30 140 30v50Z" fill="#6c2c7c"/><g fill="#542067"><path d="M430 300v-86h44v-22h150v22h44v86ZM980 300v-60h28v-20h96v20h28v60Z"/><path d="M536 192v-26h26v26"/></g><g fill="#ffd07a">{Array.from({length:18},(_,k)=><rect key={k} x={446+(k%9)*24} y={228+Math.floor(k/9)*28} width="10" height="13"/>)}</g></svg>)}</div>
       <div className={s.clouds}>{Array.from({length:7},(_,i)=><Cloud key={i} className={s[`cloud${i%3}`]}/>)}</div>
     </div>
-    <h1 className={s.title}>Yuvaan, year by year</h1>
+    <h1 className={s.title}>{say("Yuvaan, year by year")}</h1>
     <div className={s.track}>
       <svg className={s.flight} viewBox="0 0 10000 300" preserveAspectRatio="none" aria-hidden="true"><path d={`M0 170${Array.from({length:10},(_,i)=>`Q${i*1000+500} ${i%2?20:290} ${(i+1)*1000} 170`).join("")}`} fill="none" stroke="#fff3e0" strokeWidth="3" strokeDasharray="2 16" strokeLinecap="round" vectorEffect="non-scaling-stroke"/></svg>
       {years.map((item,i)=><article key={item.year} className={s.stop} data-current={i===index} data-gap={item.year==="2020–22"} aria-hidden={i!==index} inert={i!==index}>
         <div className={s.island}>{art[item.year]}{item.photos?.map((id,k)=><div key={id} className={s.billboard} data-k={k}><Shot id={id} sizes="(max-width: 800px) 60vw, 26vw"/></div>)}</div>
-        <div className={s.text}><strong className={pop.className}>{item.year}</strong><h2 className={pop.className}>{item.title}</h2><p>{item.text}</p></div>
+        <div className={s.text}><strong className={pop.className}>{item.year}</strong><h2 className={pop.className}>{item.title}</h2><p>{item.year==="2027"&&`${site.dates}, ${site.campus}. `}{item.text}</p></div>
       </article>)}
     </div>
     <nav className={s.years} aria-label="Years"><button onClick={()=>go(index-1)} disabled={!index} aria-label="Previous year">←</button><div>{years.map(({year},i)=><button key={year} aria-pressed={index===i} onClick={()=>setIndex(i)}>{year}</button>)}</div><button onClick={()=>go(index+1)} disabled={index===years.length-1} aria-label="Next year">→</button></nav>

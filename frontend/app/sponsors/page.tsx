@@ -1,45 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { R2D2SpaceLayer } from "@/components/effects/R2D2SpaceLayer";
 import styles from "./page.module.css";
-import { SPONSORS_DATA, type SponsorItem } from "@/lib/data/festivalData";
-
-const hiddenPlaceholderNames = new Set([
-  "National Technology Partner",
-  "Regional Innovation Board",
-  "Audio & Entertainment Collective",
-  "Campus Refreshment Brand",
-  "Gaming Gear Manufacturer",
-  "Youth Media Network",
-]);
-
-const sponsorPlaceholders: SponsorItem[] = [
-  {
-    id: "placeholder-title",
-    name: "Title sponsor to be announced",
-    tier: "Title Sponsor",
-    description: "",
-    category: "PLACEHOLDER",
-  },
-  {
-    id: "placeholder-powered-by",
-    name: "Powered by sponsor to be announced",
-    tier: "Powered By",
-    description: "",
-    category: "PLACEHOLDER",
-  },
-  {
-    id: "placeholder-event-partner",
-    name: "Event partner to be announced",
-    tier: "Associate Partner",
-    description: "",
-    category: "PLACEHOLDER",
-  },
-];
-
-function isPlaceholder(sponsor: SponsorItem) {
-  return sponsor.category === "PLACEHOLDER";
-}
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { SPONSOR_LIST, type SponsorEntry } from "@/lib/data/sponsors";
 
 function StarField() {
   return (
@@ -94,13 +60,18 @@ function TierHeading({
   );
 }
 
-function AnnouncementPanel({
-  label,
-  large = false,
-}: {
-  label: string;
-  large?: boolean;
-}) {
+function AnnouncementPanel({ sponsor, large = false }: { sponsor: SponsorEntry; large?: boolean }) {
+  const label = sponsor.tier.toUpperCase();
+  if (!sponsor.secret) {
+    return (
+      <div className={styles.announcementPanel}>
+        <span className={styles.panelLabel}>{label}</span>
+        {sponsor.logo
+          ? <Image src={sponsor.logo} alt={`${sponsor.name} logo`} width={640} height={320} unoptimized className={styles.sponsorLogo} />
+          : <strong className={`${styles.panelTitle} ${large ? styles.panelTitleLarge : ""}`}>{sponsor.name}</strong>}
+      </div>
+    );
+  }
   return (
     <div className={styles.announcementPanel}>
       <div className={styles.announcementGrid} aria-hidden="true">
@@ -126,23 +97,25 @@ function AnnouncementPanel({
   );
 }
 
-function SponsorStatus({ sponsor }: { sponsor: SponsorItem }) {
+function SponsorStatus({ sponsor }: { sponsor: SponsorEntry }) {
+  const label = sponsor.secret ? "TO BE REVEALED" : sponsor.category;
+  return label ? <span className={styles.statusTag}>{label}</span> : null;
+}
+
+function SponsorDescription({ sponsor }: { sponsor: SponsorEntry }) {
+  if (sponsor.secret) return null;
   return (
-    <span className={styles.statusTag}>
-      {isPlaceholder(sponsor) ? "TO BE REVEALED" : sponsor.category}
-    </span>
+    <>
+      {sponsor.description && <p className={styles.sponsorDescription}>{sponsor.description}</p>}
+      {sponsor.link && <a className={styles.sponsorLink} href={sponsor.link} target="_blank" rel="noreferrer">Visit {sponsor.name}</a>}
+    </>
   );
 }
 
-function SponsorDescription({ sponsor }: { sponsor: SponsorItem }) {
-  if (isPlaceholder(sponsor) || !sponsor.description.trim()) return null;
-  return <p className={styles.sponsorDescription}>{sponsor.description}</p>;
-}
-
-function TitleSponsorCard({ sponsor, index }: { sponsor: SponsorItem; index: number }) {
+function TitleSponsorCard({ sponsor, index }: { sponsor: SponsorEntry; index: number }) {
   return (
     <article className={styles.titleCard} data-tone="yellow" data-r2-block>
-      <AnnouncementPanel label={sponsor.tier.toUpperCase()} large />
+      <AnnouncementPanel sponsor={sponsor} large />
       <div className={styles.titleCardDetails}>
         <SponsorStatus sponsor={sponsor} />
         <h3>{sponsor.name}</h3>
@@ -160,24 +133,25 @@ function PartnerCard({
   index,
   featured = false,
 }: {
-  sponsor: SponsorItem;
+  sponsor: SponsorEntry;
   index: number;
   featured?: boolean;
 }) {
+  const site = usePage("site");
   return (
     <article
       className={styles.partnerCard}
       data-tone={featured ? "cyan" : "silver"}
       data-r2-block
     >
-      <AnnouncementPanel label={sponsor.tier.toUpperCase()} />
+      <AnnouncementPanel sponsor={sponsor} />
       <div className={styles.partnerCardDetails}>
         <SponsorStatus sponsor={sponsor} />
         <h3>{sponsor.name}</h3>
         <SponsorDescription sponsor={sponsor} />
       </div>
       <div className={styles.partnerCardMeta}>
-        <span>{featured ? "YUVAAN 2027" : sponsor.tier.toUpperCase()}</span>
+        <span>{featured ? `YUVAAN ${site.year}` : sponsor.tier.toUpperCase()}</span>
         {featured && <span>{String(index + 1).padStart(2, "0")}</span>}
       </div>
     </article>
@@ -185,10 +159,9 @@ function PartnerCard({
 }
 
 export default function SponsorsPage() {
-  const confirmedSponsors = SPONSORS_DATA.filter(
-    (sponsor) => !hiddenPlaceholderNames.has(sponsor.name)
-  );
-  const sponsors = confirmedSponsors.length ? confirmedSponsors : sponsorPlaceholders;
+  const text = usePage("sponsors");
+  const site = usePage("site");
+  const sponsors = useItems("sponsors", SPONSOR_LIST);
   const titleSponsors = sponsors.filter((sponsor) => sponsor.tier === "Title Sponsor");
   const poweredBy = sponsors.filter((sponsor) => sponsor.tier === "Powered By");
   const partners = sponsors.filter(
@@ -208,10 +181,10 @@ export default function SponsorsPage() {
       <div className={styles.content}>
         <section className={styles.hero} aria-labelledby="sponsors-title">
           <p className={styles.eyebrow}>
-            YUVAAN 2027 <span>/</span> THE ALLIANCE
+            YUVAAN {site.year} <span>/</span> THE ALLIANCE
           </p>
-          <h1 id="sponsors-title">SPONSORS</h1>
-          <p className={styles.tagline}>THE FORCE BEHIND YUVAAN.</p>
+          <h1 id="sponsors-title">{text.title}</h1>
+          <p className={styles.tagline}>{text.tagline}</p>
           <span className={styles.heroRule} aria-hidden="true" />
         </section>
 
@@ -258,11 +231,11 @@ export default function SponsorsPage() {
         <section className={styles.contactPanel} data-r2-block aria-labelledby="sponsor-contact-title">
           <div>
             <p className={styles.contactEyebrow}>SPONSOR YUVAAN</p>
-            <h2 id="sponsor-contact-title">Sponsorship enquiries</h2>
-            <p>Contact us to discuss sponsorship for Yuvaan 2027.</p>
+            <h2 id="sponsor-contact-title">{text.contactTitle}</h2>
+            <p>{text.contactText}</p>
           </div>
           <Link className={styles.contactLink} href="/contact">
-            <span>CONTACT THE TEAM</span>
+            <span>{text.contactButton}</span>
             <svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
               <path d="M4 14 14 4M5 4h9v9" />
             </svg>

@@ -9,7 +9,7 @@ test('fresh import preserves content and a second import respects editorial chan
   assert.match(new URL(process.env.DATABASE_URL).pathname, /^\/yuvaan_import_test(?:_\d+)?$/);
   const counts = {
     eventCategory: 7, event: 8, programmeSlot: 10, faction: 4, sponsor: 9, team: 6,
-    teamMember: 16, merchandise: 3, galleryImage: 8, contactChannel: 3, inquiryCategory: 5,
+    teamMember: 16, merchandise: 3, galleryImage: 6, contactChannel: 3, inquiryCategory: 5,
   };
   async function checkCounts(expected) {
     for (const [model, count] of Object.entries(expected)) {

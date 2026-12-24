@@ -10,6 +10,8 @@ export interface EventItem {
   rules?: string[];
   teamSize?: string;
   registrationStatus?: "Open" | "Closing Soon" | "Invite Only";
+  cover?: string;
+  look?: string;
 }
 
 export const FESTIVAL_DATES = "20–21 March 2027";

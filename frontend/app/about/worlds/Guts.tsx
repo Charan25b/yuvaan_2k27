@@ -1,4 +1,5 @@
 "use client";
+import {useSay} from "@/components/content/ContentProvider";
 import {useState,type ReactNode} from "react";
 import {scrawl,typewriter} from "./fonts";
 import {Shot,type ArchiveId} from "./archive";
@@ -17,24 +18,26 @@ function Note({label,children,className}:{label:string;children:ReactNode;classN
 }
 const pages=["Stories","Mono act","Extempore","Paint"];
 function Spread({page}:{page:number}){
+  const say=useSay();
   if(page===0)return <>
-    <div className={`${s.page} ${s.lined}`}><Cutout text="write it down" as="h1"/><p className={s.body}>Short story writing was a contest at the first documented Yuvaan, 12 to 14 February 2016. A room, a prompt, a clock.</p><Piece src="star-1" className={s.starA}/><Note label="open me" className={s.noteA}>None of those 2016 stories have surfaced. If one of them is yours, the team would love to put it on this page.</Note></div>
-    <div className={`${s.page} ${s.lilac}`}><div className={`${s.mount} ${s.mountTall}`}><Shot id="speaker" position="55% 50%"/><Piece src="tape-black" className={s.tapeA}/></div><Pin className={s.pin}/><p className={`${s.doodle} ${scrawl.className}`} aria-hidden="true">say it out loud</p><Piece src="star-2" className={s.starB}/></div>
+    <div className={`${s.page} ${s.lined}`}><Cutout text={say("write it down")} as="h1"/><p className={s.body}>{say("Short story writing was a contest at the first documented Yuvaan, 12 to 14 February 2016. A room, a prompt, a clock.")}</p><Piece src="star-1" className={s.starA}/><Note label={say("open me")} className={s.noteA}>{say("None of those 2016 stories have surfaced. If one of them is yours, the team would love to put it on this page.")}</Note></div>
+    <div className={`${s.page} ${s.lilac}`}><div className={`${s.mount} ${s.mountTall}`}><Shot id="speaker" position="55% 50%"/><Piece src="tape-black" className={s.tapeA}/></div><Pin className={s.pin}/><p className={`${s.doodle} ${scrawl.className}`} aria-hidden="true">{say("say it out loud")}</p><Piece src="star-2" className={s.starB}/></div>
   </>;
   if(page===1)return <>
-    <div className={`${s.page} ${s.black}`}><div className={`${s.mount} ${s.mountWide}`}><Shot id="day2Masks"/><Piece src="tape-lilac" className={s.tapeA}/></div><Piece src="star-1" className={s.starC}/><p className={`${s.doodle} ${s.doodleLight} ${scrawl.className}`} aria-hidden="true">who, me?</p></div>
-    <div className={`${s.page} ${s.lined}`}><Cutout text="be somebody else"/><p className={s.body}>Mono act: one person, every part. It was on the 2016 competition list. The masks are from 2025, when a whole group went on stage without faces.</p><div className={`${s.mount} ${s.mountSmall}`}><Shot id="danceKick"/><Piece src="tape-cream" className={s.tapeA}/></div></div>
+    <div className={`${s.page} ${s.black}`}><div className={`${s.mount} ${s.mountWide}`}><Shot id="day2Masks"/><Piece src="tape-lilac" className={s.tapeA}/></div><Piece src="star-1" className={s.starC}/><p className={`${s.doodle} ${s.doodleLight} ${scrawl.className}`} aria-hidden="true">{say("who, me?")}</p></div>
+    <div className={`${s.page} ${s.lined}`}><Cutout text={say("be somebody else")}/><p className={s.body}>{say("Mono act: one person, every part. It was on the 2016 competition list. The masks are from 2025, when a whole group went on stage without faces.")}</p><div className={`${s.mount} ${s.mountSmall}`}><Shot id="danceKick"/><Piece src="tape-cream" className={s.tapeA}/></div></div>
   </>;
   if(page===2)return <>
-    <div className={`${s.page} ${s.lilac}`}><Cutout text="no script"/><div className={`${s.mount} ${s.mountWide} ${s.tilt}`}><Shot id="vocalScreen"/><Piece src="tape-black" className={s.tapeA}/></div><Piece src="star-2" className={s.starA}/></div>
-    <div className={`${s.page} ${s.lined}`}><p className={`${s.body} ${s.big}`}>Extempore, 2016. They give you a topic. You start talking.</p><Note label="pick a topic" className={s.noteB}>“Something you changed your mind about.” You have a minute. Go.</Note><div className={`${s.mount} ${s.mountSmall}`}><Shot id="host"/><Pin className={s.pinSmall}/></div></div>
+    <div className={`${s.page} ${s.lilac}`}><Cutout text={say("no script")}/><div className={`${s.mount} ${s.mountWide} ${s.tilt}`}><Shot id="vocalScreen"/><Piece src="tape-black" className={s.tapeA}/></div><Piece src="star-2" className={s.starA}/></div>
+    <div className={`${s.page} ${s.lined}`}><p className={`${s.body} ${s.big}`}>{say("Extempore, 2016. They give you a topic. You start talking.")}</p><Note label={say("pick a topic")} className={s.noteB}>{say("“Something you changed your mind about.” You have a minute. Go.")}</Note><div className={`${s.mount} ${s.mountSmall}`}><Shot id="host"/><Pin className={s.pinSmall}/></div></div>
   </>;
   return <>
-    <div className={`${s.page} ${s.lined}`}><Cutout text="make a mess"/><p className={s.body}>Painting and poster contests go back to 2016. In 2023 the Fine Arts Club added face painting, comics and manga.</p><div className={`${s.mount} ${s.mountWide}`}><Shot id="day1CreativeWork"/><Piece src="tape-lilac" className={s.tapeA}/></div></div>
+    <div className={`${s.page} ${s.lined}`}><Cutout text={say("make a mess")}/><p className={s.body}>{say("Painting and poster contests go back to 2016. In 2023 the Fine Arts Club added face painting, comics and manga.")}</p><div className={`${s.mount} ${s.mountWide}`}><Shot id="day1CreativeWork"/><Piece src="tape-lilac" className={s.tapeA}/></div></div>
     <div className={`${s.page} ${s.black}`}><div className={`${s.mount} ${s.mountPortrait}`}><Shot id="panels"/><Piece src="tape-cream" className={s.tapeA}/></div><div className={`${s.mount} ${s.mountCorner}`}><Shot id="archive23Craft"/></div><Piece src="star-1" className={s.starB}/></div>
   </>;
 }
 export default function Guts(){
+  const say=useSay();
   const [page,setPage]=useState(0);
   const root=useStage(s,page,({first,dir,from,lines})=>{
     const at=first?.25:0;
@@ -54,7 +57,7 @@ export default function Guts(){
     <div className={s.stage}>
       <div className={s.book}>
         <div className={s.spread} key={page} data-page={page}><Spread page={page}/></div>
-        <nav className={s.flags} aria-label="Scrapbook pages">{pages.map((name,i)=><button key={name} className={scrawl.className} aria-pressed={i===page} onClick={()=>setPage(i)}>{name}</button>)}</nav>
+        <nav className={s.flags} aria-label="Scrapbook pages">{pages.map((name,i)=><button key={name} className={scrawl.className} aria-pressed={i===page} onClick={()=>setPage(i)}>{say(name)}</button>)}</nav>
       </div>
       <div className={s.turn}><button onClick={()=>setPage(page-1)} disabled={!page}>← Back</button><button onClick={()=>setPage(page+1)} disabled={page===pages.length-1}>Turn the page →</button></div>
     </div>

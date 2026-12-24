@@ -3,8 +3,12 @@ import { Anton, Roboto_Mono, Permanent_Marker, Bangers, Barlow } from "next/font
 import "./globals.css";
 import "./transitions.css";
 import { Navbar } from "@/components/layout/Navbar";
-import { PointerTrails } from "@/components/effects/PointerTrails";
+import { SiteTrails } from "@/components/effects/SiteTrails";
 import { Footer } from "@/components/layout/Footer";
+import { ContentProvider } from "@/components/content/ContentProvider";
+import { applyValues, PAGES } from "@/lib/content/edits";
+import { PAGE_TEXT } from "@/lib/data/pageText";
+import { siteEdits } from "@/lib/server/content";
 
 const bangers = Bangers({ weight: "400", subsets: ["latin"], variable: "--font-bangers", display: "swap" });
 const barlow = Barlow({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-barlow", display: "swap" });
@@ -29,25 +33,27 @@ const permanentMarker = Permanent_Marker({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Yuvaan 2027 | IIIT Guwahati",
-  description:
-    "Annual Cultural & Technical Festival of Indian Institute of Information Technology Guwahati.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = applyValues(PAGE_TEXT.site, (await siteEdits())[PAGES]?.items.site);
+  return { title, description };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const edits = await siteEdits();
   return (
     <html lang="en" className={`h-full antialiased ${anton.variable} ${robotoMono.variable} ${permanentMarker.variable} ${bangers.variable} ${barlow.variable}`}>
       <body className="min-h-full flex flex-col paper-grid">
-        <a className="skip-link" href="#main-content">Skip to content</a>
-        <Navbar />
-        <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
-        <Footer />
-        <PointerTrails />
+        <ContentProvider edits={edits}>
+          <a className="skip-link" href="#main-content">Skip to content</a>
+          <Navbar />
+          <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
+          <Footer />
+          <SiteTrails />
+        </ContentProvider>
       </body>
     </html>
   );

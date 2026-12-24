@@ -3,7 +3,7 @@ import { prisma } from '../src/lib/prisma.ts';
 import { readFixture } from './read-fixture.mjs';
 
 const shared = name => readFixture('lib/data/festivalData.ts', name);
-const page = (route, name) => readFixture('app/' + route + '/page.tsx', name);
+const page = (route, name) => readFixture('lib/data/' + route + '.ts', name);
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
 const dayMs = 86_400_000;
 
@@ -88,7 +88,7 @@ function festivalRows() {
     }))),
     merchandise: page('merchandise', 'MERCH_ITEMS').map((item, sortOrder) => ({
       id: item.id, slug: item.id, name: item.title, tag: item.tag, imageUrl: item.image,
-      price: item.price.replace(/^₹/, '').replaceAll(',', ''), sortOrder, isPublished: true,
+      price: item.price === 'TBD' ? null : item.price.replace(/^₹/, '').replaceAll(',', ''), sortOrder, isPublished: true,
     })),
     galleryImage: shared('GALLERY_DATA').map((item, sortOrder) => ({
       id: item.id, title: item.title, description: item.caption, category: item.category,

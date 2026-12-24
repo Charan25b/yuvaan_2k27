@@ -1,447 +1,28 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { FEST_HEADS, MEMBER_LIST, TEAM_LIST, type MemberEntry, type TeamEntry } from "@/lib/data/team";
 import styles from "./teams.module.css";
 
-type Member = {
-  id: number;
-  name: string;
-  alias: string;
-  character: string;
-  role: string;
-  threat: string;
-  ability: string;
-  status: string;
-  photo?: string;
-};
+type Member = Partial<MemberEntry> & { id: string };
 
-type Team = {
-  id: string;
-  name: string;
-  faction: string;
-  description: string;
-  color: string;
-  accent: string;
-  symbol: string;
-  members: Member[];
-};
-
-const TEAMS: Team[] = [
-  {
-    id: "technical",
-    name: "Technical Team",
-    faction: "THE HEROES",
-    description: "Technical setup and systems.",
-    color: "#173c59",
-    accent: "#43c8ff",
-    symbol: "⚡",
-    members: [
-      {
-        id: 1,
-        name: "Name unavailable",
-        alias: "THE ARCHITECT",
-        character: "Iron Man",
-        role: "Technical Team",
-        threat: "EXTREME",
-        ability: "Engineering, technology and innovation",
-        status: "ACTIVE",
-      },
-      {
-        id: 2,
-        name: "Name unavailable",
-        alias: "THE STRATEGIST",
-        character: "Doctor Strange",
-        role: "Technical Team",
-        threat: "HIGH",
-        ability: "Problem solving and strategic thinking",
-        status: "ACTIVE",
-      },
-      {
-        id: 3,
-        name: "Name unavailable",
-        alias: "THE INVENTOR",
-        character: "Shuri",
-        role: "Technical Team",
-        threat: "HIGH",
-        ability: "Creative engineering and experimentation",
-        status: "ACTIVE",
-      },
-      {
-        id: 4,
-        name: "Name unavailable",
-        alias: "THE GUARDIAN",
-        character: "Spider-Man",
-        role: "Technical Team",
-        threat: "HIGH",
-        ability: "Adaptability and quick thinking",
-        status: "ACTIVE",
-      },
-    ],
-  },
-  {
-    id: "sponsorship",
-    name: "Sponsorship Team",
-    faction: "THE VILLAINS",
-    description: "Sponsorship and partner outreach.",
-    color: "#541b23",
-    accent: "#ff454f",
-    symbol: "☠",
-    members: [
-      {
-        id: 5,
-        name: "Name unavailable",
-        alias: "THE PUPPET MASTER",
-        character: "Loki",
-        role: "Sponsorship Team",
-        threat: "MAXIMUM",
-        ability: "Negotiation, persuasion and manipulation",
-        status: "UNDER SURVEILLANCE",
-      },
-      {
-        id: 6,
-        name: "Name unavailable",
-        alias: "THE MASTER MIND",
-        character: "Lex Luthor",
-        role: "Sponsorship Team",
-        threat: "EXTREME",
-        ability: "Strategy and resource acquisition",
-        status: "ACTIVE",
-      },
-      {
-        id: 7,
-        name: "Name unavailable",
-        alias: "THE CHAOS AGENT",
-        character: "Joker",
-        role: "Sponsorship Team",
-        threat: "MAXIMUM",
-        ability: "Unpredictable ideas and persuasion",
-        status: "WANTED",
-      },
-      {
-        id: 8,
-        name: "Name unavailable",
-        alias: "THE OVERLORD",
-        character: "Thanos",
-        role: "Sponsorship Team",
-        threat: "MAXIMUM",
-        ability: "Leadership and strategic planning",
-        status: "ACTIVE",
-      },
-    ],
-  },
-  {
-    id: "design",
-    name: "Design Team",
-    faction: "THE ILLUSIONISTS",
-    description: "Design and visual identity.",
-    color: "#38234e",
-    accent: "#c18bff",
-    symbol: "✦",
-    members: [
-      {
-        id: 9,
-        name: "Name unavailable",
-        alias: "THE ILLUSIONIST",
-        character: "Mysterio",
-        role: "Design Team",
-        threat: "HIGH",
-        ability: "Visual storytelling and creative design",
-        status: "ACTIVE",
-      },
-      {
-        id: 10,
-        name: "Name unavailable",
-        alias: "THE ENCHANTRESS",
-        character: "Scarlet Witch",
-        role: "Design Team",
-        threat: "EXTREME",
-        ability: "Art direction and visual imagination",
-        status: "ACTIVE",
-      },
-    ],
-  },
-  {
-    id: "marketing",
-    name: "Marketing Team",
-    faction: "THE MANIPULATORS",
-    description: "Marketing and communications.",
-    color: "#594020",
-    accent: "#ffbd55",
-    symbol: "◈",
-    members: [
-      {
-        id: 11,
-        name: "Name unavailable",
-        alias: "THE SHOWMAN",
-        character: "Green Goblin",
-        role: "Marketing Team",
-        threat: "HIGH",
-        ability: "Promotion and audience engagement",
-        status: "ACTIVE",
-      },
-      {
-        id: 12,
-        name: "Name unavailable",
-        alias: "THE TRICKSTER",
-        character: "Harley Quinn",
-        role: "Marketing Team",
-        threat: "HIGH",
-        ability: "Communication and creative campaigns",
-        status: "ACTIVE",
-      },
-    ],
-  },
-  {
-    id: "management",
-    name: "Management Team",
-    faction: "THE OVERLORDS",
-    description: "Festival operations and coordination.",
-    color: "#34383c",
-    accent: "#d7d7d7",
-    symbol: "♛",
-    members: [
-      {
-        id: 13,
-        name: "Name unavailable",
-        alias: "THE COMMANDER",
-        character: "Darth Vader",
-        role: "Management Team",
-        threat: "MAXIMUM",
-        ability: "Leadership and coordination",
-        status: "ACTIVE",
-      },
-      {
-        id: 14,
-        name: "Name unavailable",
-        alias: "THE MASTER PLAN",
-        character: "Doctor Doom",
-        role: "Management Team",
-        threat: "EXTREME",
-        ability: "Organisation and strategic execution",
-        status: "ACTIVE",
-      },
-    ],
-  },
-  {
-    id: "content",
-    name: "Content Team",
-    faction: "THE STORYTELLERS",
-    description: "Festival writing and communications.",
-    color: "#4b2932",
-    accent: "#ff8d9d",
-    symbol: "✎",
-    members: [
-      {
-        id: 15,
-        name: "Name unavailable",
-        alias: "THE NARRATOR",
-        character: "Riddler",
-        role: "Content Team",
-        threat: "HIGH",
-        ability: "Storytelling and communication",
-        status: "ACTIVE",
-      },
-      {
-        id: 16,
-        name: "Name unavailable",
-        alias: "THE CHAOS WRITER",
-        character: "Deadpool",
-        role: "Content Team",
-        threat: "HIGH",
-        ability: "Creative writing and humour",
-        status: "ACTIVE",
-      },
-    ],
-  },
-];
-
-const FEST_HEADS: Team = {
-  id: "fest-heads",
-  name: "FEST HEADS",
-  faction: "FESTIVAL LEADERSHIP",
-  description: "Overall leadership and coordination for Yuvaan 2027.",
-  color: "#3b301c",
-  accent: "#e2be68",
-  symbol: "★",
-  members: [
-    {
-      id: 3,
-      name: "B. Siri Chandana",
-      alias: "THE ORCHESTRATOR",
-      character: "",
-      role: "Cultural Secretary, SGC; Fest Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 1,
-      name: "Harsh Brijesh Dubey",
-      alias: "THE KINGPIN",
-      character: "",
-      role: "President, SGC; Sponsorship Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 2,
-      name: "Sagar Raghav",
-      alias: "THE UNDERBOSS",
-      character: "",
-      role: "Vice-President, SGC; Sponsorship Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 4,
-      name: "Venkata Charan Boggavarapu",
-      alias: "THE KERNEL",
-      character: "",
-      role: "Technical Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 5,
-      name: "Tahoor",
-      alias: "THE CODEBREAKER",
-      character: "",
-      role: "Technical Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 6,
-      name: "Lokesh",
-      alias: "THE ILLUSIONIST",
-      character: "",
-      role: "Design Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 7,
-      name: "Ridhima",
-      alias: "THE FORGER",
-      character: "",
-      role: "Design Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 8,
-      name: "Yogamruth Bhukya",
-      alias: "THE DIPLOMAT",
-      character: "",
-      role: "PR Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 9,
-      name: "Navya",
-      alias: "THE SPOKESMAN",
-      character: "",
-      role: "PR Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 10,
-      name: "Lekith Kukunuri",
-      alias: "THE COORDINATOR",
-      character: "",
-      role: "EM Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 11,
-      name: "Dhruv Agarwal",
-      alias: "THE STRATEGIST",
-      character: "",
-      role: "EM Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 12,
-      name: "Gaurav Dwivedi",
-      alias: "THE WATCHER",
-      character: "",
-      role: "Media/Marketing Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-    {
-      id: 13,
-      name: "Moksh Parmar",
-      alias: "THE CHRONICLER",
-      character: "",
-      role: "Media/Marketing Team Head",
-      threat: "",
-      ability: "",
-      status: "",
-    },
-  ],
-};
-
-const FEST_HEAD_ROW_SLICES = [
-  [0, 3],
-  [3, 8],
-  [8, 13],
-] as const;
-
-const TEAM_PLACEHOLDER_SLOTS: Member[] = Array.from({ length: 4 }, (_, index) => ({
-  id: index + 1,
-  name: "",
-  alias: "",
-  character: "",
-  role: "",
-  threat: "",
-  ability: "",
-  status: "",
-}));
-
-const TEAM_DISPLAY_NAMES: Record<string, string> = {
-  marketing: "PR Team",
-  management: "Event Management Team",
-  content: "Media/Marketing Team",
-};
-
-function getTeamDisplayName(team: Team) {
-  return TEAM_DISPLAY_NAMES[team.id] ?? team.name;
+function headRows(count: number) {
+  const rows: [number, number][] = [];
+  for (let start = 0; start < count; start = rows[rows.length - 1][1]) rows.push([start, Math.min(count, start + (start ? 5 : 3))]);
+  return rows;
 }
 
-function getTeamFileLabel(team: Team) {
-  const displayName = TEAM_DISPLAY_NAMES[team.id];
-  return (displayName ? displayName.replace(/ Team$/, "") : team.id).toUpperCase();
-}
-
-function getInitials(name: string) {
-  if (!name || name === "Name unavailable") return name ? "—" : "";
-
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
+const TEAM_PLACEHOLDER_SLOTS: Member[] = [1, 2, 3, 4].map((slot) => ({ id: `empty-${slot}` }));
 
 export default function TeamsPage() {
-  const [activeTeam, setActiveTeam] = useState<Team | null>(null);
+  const text = usePage("team");
+  const teamList = useItems("teams", TEAM_LIST);
+  const members = useItems("members", MEMBER_LIST);
+  const heads = teamList.find((team) => team.id === FEST_HEADS.id);
+  const teams = teamList.filter((team) => team.id !== FEST_HEADS.id);
+  const membersOf = (team: TeamEntry) => members.filter((member) => member.team === team.id);
+  const [activeTeam, setActiveTeam] = useState<TeamEntry | null>(null);
   const [activeMember, setActiveMember] = useState<Member | null>(null);
 
   const closeMember = () => setActiveMember(null);
@@ -476,16 +57,16 @@ export default function TeamsPage() {
       <section className={styles.intro}>
         <div className={styles.eyebrow}>
           <span />
-          CLASSIFIED PERSONNEL DATABASE
+          {text.eyebrow}
           <span />
         </div>
 
         <h1>
-          THE <span>WAR ROOM</span>
+          {text.title} <span>{text.titleAccent}</span>
         </h1>
 
         <p>
-          Choose a team to view its roster.
+          {text.intro}
         </p>
 
         <div className={styles.instruction}>
@@ -494,7 +75,7 @@ export default function TeamsPage() {
         </div>
       </section>
 
-      <section className={styles.headRoom} aria-label="Fest Heads">
+      {heads && <section className={styles.headRoom} aria-label="Fest Heads">
         <div className={styles.headRoomLabel}>
           <span>COMMAND TIER</span>
           <span>LEADERSHIP</span>
@@ -502,17 +83,17 @@ export default function TeamsPage() {
 
         <div className={styles.headRoomWalls}>
           <button
-            key={FEST_HEADS.id}
+            key={heads.id}
             type="button"
             className={`${styles.wallBoard} ${styles.headWallBoard}`}
             style={
               {
-                "--team-color": FEST_HEADS.color,
-                "--team-accent": FEST_HEADS.accent,
+                "--team-color": heads.color,
+                "--team-accent": heads.accent,
               } as CSSProperties
             }
-            onClick={() => setActiveTeam(FEST_HEADS)}
-            aria-label={`Investigate ${FEST_HEADS.name}`}
+            onClick={() => setActiveTeam(heads)}
+            aria-label={`Investigate ${heads.name}`}
           >
             <div className={styles.boardTop}>
               <span>FILE // 00</span>
@@ -520,7 +101,7 @@ export default function TeamsPage() {
             </div>
 
             <div className={styles.boardPhotos} aria-hidden="true">
-              {FEST_HEADS.members.slice(0, 3).map((member, i) => (
+              {membersOf(heads).slice(0, 3).map((member, i) => (
                 <div
                   key={member.id}
                   className={`${styles.miniPhoto} ${styles[`mini${i}`]}`}
@@ -531,12 +112,12 @@ export default function TeamsPage() {
             </div>
 
             <div className={styles.boardSymbol} aria-hidden="true">
-              {FEST_HEADS.symbol}
+              {heads.symbol}
             </div>
 
             <div className={styles.boardInfo}>
-              <h2>{FEST_HEADS.name}</h2>
-              <p>{FEST_HEADS.members.length} MEMBERS</p>
+              <h2>{heads.name}</h2>
+              <p>{membersOf(heads).length} MEMBERS</p>
             </div>
 
             <div className={styles.boardPin} />
@@ -548,7 +129,7 @@ export default function TeamsPage() {
           <span className={styles.tierStem} />
           <span className={styles.tierNode} />
         </div>
-      </section>
+      </section>}
 
       <section className={styles.room}>
         <div className={styles.roomLabel}>
@@ -558,12 +139,13 @@ export default function TeamsPage() {
         </div>
 
         <div className={styles.roomWalls}>
-          {TEAMS.map((team, index) => {
-            const displayName = getTeamDisplayName(team);
+          {teams.map((team, index) => {
+            const displayName = team.name;
+            const roster = membersOf(team);
             return (
               <button
                 key={team.id}
-                className={`${styles.wallBoard} ${styles[`board${index + 1}`]}`}
+                className={`${styles.wallBoard} ${styles[`board${(index % 6) + 1}`]}`}
                 style={
                   {
                     "--team-color": team.color,
@@ -574,16 +156,15 @@ export default function TeamsPage() {
                 aria-label={`Investigate ${displayName}`}
               >
                 <div className={styles.boardTop}>
-                  <span>FILE // 0{index + 1}</span>
+                  <span>FILE // {String(index + 1).padStart(2, "0")}</span>
                   <span className={styles.boardStatus}>● LIVE</span>
                 </div>
 
                 <div className={styles.boardPhotos} aria-hidden="true">
-                  {team.members.slice(0, 3).map((member, i) => (
-                    <div
-                      key={member.id}
-                      className={`${styles.miniPhoto} ${styles[`mini${i}`]}`}
-                    />
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className={`${styles.miniPhoto} ${styles[`mini${i}`]}`}>
+                      {roster[i]?.photo && <img src={roster[i].photo} alt="" />}
+                    </div>
                   ))}
                 </div>
 
@@ -593,7 +174,7 @@ export default function TeamsPage() {
 
                 <div className={styles.boardInfo}>
                   <h2>{displayName}</h2>
-                  <p>-- MEMBERS</p>
+                  <p>{roster.length || "--"} MEMBERS</p>
                 </div>
 
                 <div className={styles.boardPin} />
@@ -638,10 +219,10 @@ export default function TeamsPage() {
             <div className={styles.expandedBoardHeader}>
               <div>
                 <span className={styles.fileNumber}>
-                  CLASSIFIED FILE // {getTeamFileLabel(activeTeam)}
+                  CLASSIFIED FILE // {activeTeam.name.replace(/ Team$/, "").toUpperCase()}
                 </span>
 
-                <h2>{getTeamDisplayName(activeTeam)}</h2>
+                <h2>{activeTeam.name}</h2>
                 <h3>{activeTeam.faction}</h3>
                 <p>{activeTeam.description}</p>
               </div>
@@ -654,19 +235,17 @@ export default function TeamsPage() {
               <span>KNOWN ASSOCIATES</span>
               <span>
                 {String(
-                  activeTeam.id === FEST_HEADS.id
-                    ? activeTeam.members.length
-                    : TEAM_PLACEHOLDER_SLOTS.length
+                  membersOf(activeTeam).length || TEAM_PLACEHOLDER_SLOTS.length
                 ).padStart(2, "0")}{" "}
                 RECORDS FOUND
               </span>
             </div>
 
-            {activeTeam.id === FEST_HEADS.id ? (
+            {membersOf(activeTeam).length ? (
               <div className={styles.festHeadsMemberBoard}>
-                {FEST_HEAD_ROW_SLICES.map(([start, end], rowIndex) => (
+                {headRows(membersOf(activeTeam).length).map(([start, end], rowIndex) => (
                   <div key={rowIndex} className={styles.festHeadsMemberRow}>
-                    {activeTeam.members.slice(start, end).map((member, offset) => {
+                    {membersOf(activeTeam).slice(start, end).map((member, offset) => {
                       const index = start + offset;
                       return (
                         <button
@@ -680,7 +259,7 @@ export default function TeamsPage() {
                             } as CSSProperties
                           }
                           onClick={() => setActiveMember(member)}
-                          aria-label={member.name || "Open empty Fest Head profile"}
+                          aria-label={member.name}
                         >
                           <span className={styles.stringLine} />
 
@@ -784,7 +363,7 @@ export default function TeamsPage() {
             </div>
 
             <div className={styles.dossierContent}>
-              {activeTeam.id === FEST_HEADS.id ? (
+              {activeMember.name ? (
                 <>
                   <div className={styles.dossierPortrait}>
                     {activeMember.photo ? (
@@ -856,7 +435,7 @@ export default function TeamsPage() {
 
                     <div className={styles.detailRow}>
                       <span>TEAM</span>
-                      <strong>{getTeamDisplayName(activeTeam)}</strong>
+                      <strong>{activeTeam.name}</strong>
                     </div>
                   </div>
                 </>
@@ -865,7 +444,7 @@ export default function TeamsPage() {
 
             <div className={styles.dossierBottom}>
               <span>SUBJECT UNDER SURVEILLANCE</span>
-              <span>FILE END // 0{activeMember.id}</span>
+              <span>FILE END // {String((membersOf(activeTeam).findIndex((member) => member.id === activeMember.id) + 1) || Number(activeMember.id.split("-")[1])).padStart(2, "0")}</span>
             </div>
           </article>
         </section>

@@ -27,6 +27,8 @@ function mount({ enabled = true, mobile = false } = {}) {
       if (name === 'react') return { useRef: () => ({ current: hero }), useEffect: fn => { effect = fn; } };
       if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
       if (name.includes('useMotion')) return { useMotion: () => ({ enabled }) };
+      if (name.endsWith('ContentProvider')) return { useItems: (_collection, defaults) => defaults, usePage: () => ({}) };
+      if (name.endsWith('heroImages')) return { HERO_IMAGES: [] };
       if (name.endsWith('.css')) return { default: {} };
       if (name.startsWith('next/')) return { default: () => null };
       throw Error(name);

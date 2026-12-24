@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {spectrum} from "../collection";
-import {archive,type ArchiveId} from "./archive";
+import {usePhotos,type ArchiveId} from "./archive";
 import {Credits} from "./kit";
 import s from "./prism.module.css";
 
@@ -22,6 +22,7 @@ export default function PrismWorld(){
   const letters=useRef<(HTMLButtonElement|null)[]>([]);
   const actions=useRef<{select:(i:number)=>void;hover:(i:number)=>void}|null>(null);
   const [opened,setOpened]=useState(-1);
+  const archive=usePhotos();
 
   useEffect(()=>{
     const root=section.current,view=canvas.current,ctx=view?.getContext("2d");
@@ -33,6 +34,7 @@ export default function PrismWorld(){
     const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scene:Scene={open:-1,hover:-1,weights:[1,1,1,1,1,1],levels:[1,1,1,1,1,1],spread:0,reveal:0,time:still?INTRO:0};
     const images=new Map<string,HTMLImageElement>();
+    const photoSrc=(i:number)=>archive[photos[i]].src;
     const load=(src:string)=>{let image=images.get(src);if(!image){image=new Image();image.src=src;image.onload=()=>wake();images.set(src,image);}return image;};
     const ready=(image:HTMLImageElement)=>image.complete&&image.naturalWidth>0;
     const prism=load("/about/kit/prism-glass.webp"),haze=load("/about/kit/haze.webp");
@@ -182,7 +184,7 @@ export default function PrismWorld(){
     const observer=new ResizeObserver(resize);observer.observe(root);
     root.addEventListener("click",onClick);root.addEventListener("pointermove",onMove);
     return ()=>{alive=false;cancelAnimationFrame(frame);observer.disconnect();root.removeEventListener("click",onClick);root.removeEventListener("pointermove",onMove);actions.current=null;};
-  },[]);
+  },[archive]);
 
   return <section ref={section} className={s.world}>
     <h1 className={s.srOnly}>Yuvaan</h1>
@@ -192,4 +194,3 @@ export default function PrismWorld(){
     <Credits photos={photos} notes={["Glass prism: original ray-traced render."]}/>
   </section>;
 }
-function photoSrc(i:number){return `/about/archive/${archive[photos[i]].file}.webp`;}

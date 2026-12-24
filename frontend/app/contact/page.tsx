@@ -3,6 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { CONTACT_LIST, TOPIC_LIST } from "@/lib/data/contact";
+import { InquiryForm } from "./InquiryForm";
 
 const WaterDropletOverlay: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -131,65 +134,7 @@ const WaterDropletOverlay: React.FC = () => {
   );
 };
 
-const CONTACT_CHANNELS = [
-  {
-    code: "CONTACT 01",
-    role: "GENERAL INQUIRIES",
-    title: "General Contact",
-    email: "yuvaan@iiitg.ac.in",
-    phone: "+91 63099 57309",
-    location: "",
-    badgeColor: "from-[#4355db] via-[#d6299b] to-[#ff8c42]",
-  },
-  {
-    code: "CONTACT 02",
-    role: "SPONSORSHIPS",
-    title: "Partnership Inquiries",
-    email: "presidentsgc@iiitg.ac.in",
-    phone: "+91 95800 10704",
-    location: "",
-    badgeColor: "from-[#d6299b] via-[#ff477e] to-[#ffb703]",
-  },
-  {
-    code: "CONTACT 03",
-    role: "WEBSITE & TECHNICAL SUPPORT",
-    title: "WEBSITE SUPPORT",
-    email: "boggavarapu.charan25b@iiitg.ac.in",
-    phone: "+91 9121999466",
-    location: "",
-    badgeColor: "from-[#7209b7] via-[#f72585] to-[#ff9e00]",
-  },
-];
-
-const EXTRA_CONTACT_DETAILS: Record<
-  string,
-  { emails: string[]; phones: string[] }
-> = {
-  "CONTACT 01": {
-    emails: ["gsculturalsgc@iiitg.ac.in"],
-    phones: [],
-  },
-  "CONTACT 02": {
-    emails: ["vicepresidentsgc@iiitg.ac.in"],
-    phones: ["+91 98979 58122"],
-  },
-  "CONTACT 03": {
-    emails: ["mohammad.tahoor25b@iiitg.ac.in"],
-    phones: ["+91 6307201613"],
-  },
-};
-
-const INQUIRY_TYPES = [
-  { value: "SPONSORSHIP", label: "Sponsorship & Partnerships", icon: "partnership", color: "text-[#ff8c42]" },
-  { value: "EVENTS", label: "Event Participation & Registration", icon: "event", color: "text-[#facc15]" },
-  { value: "PROSHOW", label: "Artist & Performance Bookings", icon: "performance", color: "text-[#f72585]" },
-  { value: "ACCOMMODATION", label: "Accommodation & Travel", icon: "accommodation", color: "text-[#60a5fa]" },
-  { value: "GENERAL", label: "General Inquiry", icon: "general", color: "text-[#ff9e00]" },
-] as const;
-
-type InquiryType = (typeof INQUIRY_TYPES)[number];
-
-function InquiryTypeIcon({ type, className = "" }: { type: InquiryType["icon"]; className?: string }) {
+function InquiryTypeIcon({ type, className = "" }: { type: string; className?: string }) {
   const iconProps = {
     "aria-hidden": true as const,
     className: `h-5 w-5 shrink-0 ${className}`,
@@ -229,6 +174,10 @@ function InquiryTypeIcon({ type, className = "" }: { type: InquiryType["icon"]; 
 }
 
 export default function ContactPage() {
+  const text = usePage("contact");
+  const channels = useItems("contacts", CONTACT_LIST);
+  const editedTopics = useItems("topics", TOPIC_LIST);
+  const topics = editedTopics.length ? editedTopics : TOPIC_LIST;
   const [formState, setFormState] = useState({
     name: "",
     email: "",
@@ -242,8 +191,7 @@ export default function ContactPage() {
   const categoryTriggerRef = useRef<HTMLButtonElement | null>(null);
   const categoryOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedInquiry =
-    INQUIRY_TYPES.find((inquiry) => inquiry.value === formState.category) ??
-    INQUIRY_TYPES[INQUIRY_TYPES.length - 1];
+    topics.find((inquiry) => inquiry.id === formState.category) ?? topics[topics.length - 1];
 
   useEffect(() => {
     if (!categoryOpen) return;
@@ -256,8 +204,7 @@ export default function ContactPage() {
     return () => document.removeEventListener("pointerdown", handleOutsideClick);
   }, [categoryOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAccepted = () => {
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 4500);
     setFormState({
@@ -336,7 +283,7 @@ export default function ContactPage() {
 
             <div className="-mt-10 sm:-mt-14 relative z-10 flex flex-col items-center">
               <span className="bg-[#0f172a] border-2 border-white px-3 py-0.5 text-xs sm:text-sm font-black tracking-[0.22em] text-white uppercase -rotate-2 shadow-[4px_4px_0px_#ff2a85]">
-                CONTACT YUVAAN
+                {text.badge}
               </span>
 
               <h1
@@ -347,7 +294,7 @@ export default function ContactPage() {
                     "3px 3px 0px #000, -2px -2px 0px #000, 6px 6px 0px #f72585, 0 0 40px rgba(250, 204, 21, 0.55)",
                 }}
               >
-                Get in Touch
+                {text.title}
               </h1>
 
             </div>
@@ -356,14 +303,12 @@ export default function ContactPage() {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
           <div className="lg:col-span-5 flex flex-col gap-5">
-            {CONTACT_CHANNELS.map((item, idx) => {
-              const extra = EXTRA_CONTACT_DETAILS[item.code];
-              const emails = [item.email, ...(extra?.emails ?? [])];
-              const phones = [item.phone, ...(extra?.phones ?? [])];
+            {channels.map((item) => {
+              const { emails, phones } = item;
 
               return (
                 <div
-                  key={idx}
+                  key={item.id}
                   className="group relative overflow-hidden rounded-none border-2 border-pink-400/50 bg-[#120824]/80 p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#facc15] shadow-[6px_6px_0px_rgba(247,37,133,0.55)] hover:shadow-[8px_8px_0px_#facc15]"
                 >
                   <div
@@ -424,19 +369,19 @@ export default function ContactPage() {
                     CAMPUS LOCATION
                   </span>
                   <h4 className="text-lg font-black uppercase text-white">
-                    IIIT GUWAHATI CAMPUS
+                    {text.campus}
                   </h4>
                 </div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#facc15]">Campus map</span>
               </div>
 
               <p className="text-xs text-pink-100/80 leading-relaxed mb-4">
-                Bongora, Guwahati, Assam 781015.
+                {text.address}
               </p>
 
               <div className="flex flex-wrap gap-3">
                 <a
-                  href="https://maps.google.com/?q=IIIT+Guwahati"
+                  href={text.map}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 border-2 border-black bg-[#facc15] px-4 py-2 text-xs font-black tracking-wider text-black uppercase shadow-[3px_3px_0px_#f72585] transition-transform hover:-translate-y-0.5"
@@ -488,14 +433,14 @@ export default function ContactPage() {
                     MESSAGE RECEIVED
                   </p>
                   <h3 className="mt-2 text-3xl font-black uppercase italic text-[#facc15]">
-                    THANK YOU FOR CONTACTING YUVAAN
+                    {text.thanksTitle}
                   </h3>
                   <p className="mt-2 text-sm text-pink-100/90">
-                    Our team will get back to you as soon as possible.
+                    {text.thanksText}
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <InquiryForm draft={{ ...formState, category: selectedInquiry.id }} onAccepted={handleAccepted}>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label className="mb-1.5 block text-xs font-black tracking-[0.18em] text-pink-200 uppercase">
@@ -554,7 +499,7 @@ export default function ContactPage() {
                         INQUIRY TYPE *
                       </label>
                       <div ref={categoryDropdownRef} className="relative">
-                        <input type="hidden" name="category" value={formState.category} />
+                        <input type="hidden" name="category" value={selectedInquiry.id} />
                         <button
                           ref={categoryTriggerRef}
                           type="button"
@@ -567,8 +512,8 @@ export default function ContactPage() {
                             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                               event.preventDefault();
                               setCategoryOpen(true);
-                              const selectedIndex = INQUIRY_TYPES.findIndex(
-                                (inquiry) => inquiry.value === formState.category
+                              const selectedIndex = topics.findIndex(
+                                (inquiry) => inquiry.id === selectedInquiry.id
                               );
                               requestAnimationFrame(() => categoryOptionRefs.current[selectedIndex]?.focus());
                             } else if (event.key === "Escape") {
@@ -592,24 +537,24 @@ export default function ContactPage() {
                             aria-label="Inquiry type"
                             className="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto border-2 border-[#ff8c42] bg-[#120824] p-1 shadow-[5px_5px_0px_#d6299b]"
                           >
-                            {INQUIRY_TYPES.map((inquiry, index) => (
+                            {topics.map((inquiry, index) => (
                               <button
-                                key={inquiry.value}
+                                key={inquiry.id}
                                 ref={(node) => { categoryOptionRefs.current[index] = node; }}
                                 type="button"
                                 role="option"
-                                aria-selected={formState.category === inquiry.value}
+                                aria-selected={selectedInquiry.id === inquiry.id}
                                 onClick={() => {
-                                  setFormState({ ...formState, category: inquiry.value });
+                                  setFormState({ ...formState, category: inquiry.id });
                                   setCategoryOpen(false);
                                   categoryTriggerRef.current?.focus();
                                 }}
                                 onKeyDown={(event) => {
                                   let nextIndex: number | null = null;
-                                  if (event.key === "ArrowDown") nextIndex = (index + 1) % INQUIRY_TYPES.length;
-                                  if (event.key === "ArrowUp") nextIndex = (index - 1 + INQUIRY_TYPES.length) % INQUIRY_TYPES.length;
+                                  if (event.key === "ArrowDown") nextIndex = (index + 1) % topics.length;
+                                  if (event.key === "ArrowUp") nextIndex = (index - 1 + topics.length) % topics.length;
                                   if (event.key === "Home") nextIndex = 0;
-                                  if (event.key === "End") nextIndex = INQUIRY_TYPES.length - 1;
+                                  if (event.key === "End") nextIndex = topics.length - 1;
                                   if (event.key === "Escape") {
                                     setCategoryOpen(false);
                                     categoryTriggerRef.current?.focus();
@@ -623,7 +568,7 @@ export default function ContactPage() {
                               >
                                 <InquiryTypeIcon type={inquiry.icon} className={inquiry.color} />
                                 <span className="flex-1">{inquiry.label}</span>
-                                {formState.category === inquiry.value && (
+                                {selectedInquiry.id === inquiry.id && (
                                   <svg className="h-4 w-4 text-[#facc15]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                                     <path d="m5 12 4 4L19 6" />
                                   </svg>
@@ -654,7 +599,7 @@ export default function ContactPage() {
 
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <span className="text-[11px] font-mono text-pink-200/75">
-                      Our team will respond as soon as possible.
+                      {text.formNote}
                     </span>
 
                     <button
@@ -664,7 +609,7 @@ export default function ContactPage() {
                       SEND MESSAGE
                     </button>
                   </div>
-                </form>
+                </InquiryForm>
               )}
             </div>
           </div>

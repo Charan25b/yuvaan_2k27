@@ -3,13 +3,17 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { EventBook } from "@/components/events/EventBook";
-import { EVENTS_DATA, FESTIVAL_CAMPUS, FESTIVAL_DATES } from "@/lib/data/festivalData";
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { EVENTS_DATA } from "@/lib/data/festivalData";
 import { useScrollReveal } from "@/components/effects/useScrollReveal";
 import { CrystalEventCarousel } from "./CrystalEventCarousel";
 import styles from "./CrystalEvents.module.css";
 
 export function FeaturedEventsSection() {
   const section = useScrollReveal();
+  const events = useItems("events", EVENTS_DATA);
+  const text = usePage("home");
+  const site = usePage("site");
 
   useEffect(() => {
     const events = section.current;
@@ -41,28 +45,28 @@ export function FeaturedEventsSection() {
     return () => window.removeEventListener("wheel", stopAtEvents);
   }, [section]);
 
-  if (!EVENTS_DATA.length) return null;
+  if (!events.length) return null;
 
   return (
     <>
       <section ref={section} data-home-section="events" className={styles.section} aria-label="Featured Festival Events">
         <div className={styles.heading}>
           <div className={styles.splash}>
-            <h2>Select your event</h2>
-            <span>{FESTIVAL_DATES}, {FESTIVAL_CAMPUS}</span>
+            <h2>{text.heading}</h2>
+            <span>{site.dates}, {site.campus}</span>
           </div>
           <Link href="/events" className={styles.allEvents}>
-            All events
+            {text.allEvents}
             <svg viewBox="0 0 32 24" aria-hidden="true">
               <path fill="currentColor" d="M1 9H19L13 2H20L31 12 20 22H13L19 15H1Z" />
             </svg>
           </Link>
         </div>
         <div className={styles.reveal}>
-          <CrystalEventCarousel events={EVENTS_DATA} />
+          <CrystalEventCarousel events={events} />
         </div>
       </section>
-      <EventBook events={EVENTS_DATA} />
+      <EventBook events={events} />
     </>
   );
 }

@@ -111,3 +111,10 @@ export const galleryRegions:GalleryRegion[]=[
     {src:"/gallery/archive/campus-25.webp",width:1800,height:1289,caption:"An evening talk, February 2023"},
   ]},
 ];
+
+export type AreaEntry = { id: string; name: string; when: string; focus: string };
+export const AREA_LIST: AreaEntry[] = galleryRegions.map(({ id, name, when, focus }) => ({ id, name, when, focus }));
+
+export type PhotoEntry = { id: string; area: string; src: string; width: number; height: number; caption: string };
+export const PHOTO_LIST: PhotoEntry[] = galleryRegions.flatMap((area) =>
+  area.photos.map((photo) => ({ ...photo, id: photo.src.replace(/^\/|\.webp$/g, "").replaceAll("/", "-"), area: area.id })));

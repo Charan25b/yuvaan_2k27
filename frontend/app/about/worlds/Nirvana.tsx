@@ -1,4 +1,5 @@
 "use client";
+import {useCopy,useSay} from "@/components/content/ContentProvider";
 import {useState} from "react";
 import {scrawl,typewriter} from "./fonts";
 import {Shot,type ArchiveId} from "./archive";
@@ -6,7 +7,7 @@ import {Credits,Piece} from "./kit";
 import {useStage} from "../motion";
 import s from "./nirvana.module.css";
 
-const setlist:{song:string;title:string;text:string;photo:ArchiveId;second?:ArchiveId;position?:string}[]=[
+const setlistCopy:{song:string;title:string;text:string;photo:ArchiveId;second?:ArchiveId;position?:string}[]=[
   {song:"one voice",title:"One voice, one guitar",text:"Solo singing was a contest at the first documented Yuvaan, 12–14 February 2016. The format hasn’t changed: walk out, sit down, start.",photo:"day1Guitar",second:"day1Solo"},
   {song:"keys",title:"Just the keys",text:"One player and one keyboard in front of the whole screen, on day one of Yuvaan 2025.",photo:"day1Keys",second:"day1Guitar"},
   {song:"loud",title:"Everyone at once",text:"Chorus was on the 2016 list. In 2025 full bands played day one through red light and smoke.",photo:"vocalist",second:"day1Band"},
@@ -14,6 +15,8 @@ const setlist:{song:string;title:string;text:string;photo:ArchiveId;second?:Arch
   {song:"just talking",title:"Just a microphone",text:"Extempore in 2016 meant a topic and very little warning. A mic is still all some people need.",photo:"speaker",second:"host"},
 ];
 export default function Nirvana(){
+  const say=useSay();
+  const setlist=useCopy(setlistCopy);
   const [active,setActive]=useState(0);
   const item=setlist[active];
   const root=useStage(s,active,({tl,first,dir,q,from,wipe,lines})=>{
@@ -36,7 +39,7 @@ export default function Nirvana(){
       <i className={s.stain}/><i className={s.xerox}/>
     </div>
     <div className={s.stage}>
-      <h1 className={s.title}><span>student</span> <em className={scrawl.className}>expression</em></h1>
+      <h1 className={s.title}><span>{say("student")}</span> <em className={scrawl.className}>{say("expression")}</em></h1>
       <div className={s.pictures} key={active}>
         {item.second&&<div className={s.behind}><Shot id={item.second} caption={false} sizes="30vw"/></div>}
         <div className={s.front}><Shot id={item.photo} position={item.position} eager sizes="(max-width: 800px) 94vw, 48vw"/></div>

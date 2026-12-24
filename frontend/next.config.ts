@@ -5,7 +5,9 @@ const nextConfig: NextConfig = {
   redirects() {
     return [{ source: "/events/:slug([a-z0-9-]+)", destination: "/events?event=:slug", permanent: true }];
   },
+  serverExternalPackages: ["pg", "@electric-sql/pglite"],
   experimental: {
+    serverActions: { bodySizeLimit: "5mb" },
     agentFeedback: true,
     agentUpgrade: "security",
   },

@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState, type PointerEvent } fr
 import type { EventItem } from "@/lib/data/festivalData";
 import { eventArt } from "@/lib/data/eventArt";
 import Image from "next/image";
+import { usePage } from "@/components/content/ContentProvider";
 import { calm, gsap, useGSAP } from "@/app/about/motion";
 import { selectEventBook } from "@/components/events/EventBook";
 import { CrystalEventCard } from "./CrystalEventCard";
@@ -73,6 +74,7 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
 
   const root = useRef<HTMLDivElement>(null);
   const locking = useRef(false);
+  const text = usePage("home");
   const current = events[index];
   const extras = [current.day, current.venue, current.teamSize, current.registrationStatus].filter(Boolean).join(", ");
 
@@ -211,7 +213,7 @@ export function CrystalEventCarousel({ events }: { events: EventItem[] }) {
           {extras && <span className={styles.about}>{extras}</span>}
         </div>
         <Roster events={events} index={index} select={(i) => step(offsetOf(i))} />
-        <button type="button" className={styles.confirm} aria-haspopup="dialog" aria-label={`Select ${current.title}`} onClick={open}>Select</button>
+        <button type="button" className={styles.confirm} aria-haspopup="dialog" aria-label={`Select ${current.title}`} onClick={open}>{text.select}</button>
       </div>
     </div>
   );

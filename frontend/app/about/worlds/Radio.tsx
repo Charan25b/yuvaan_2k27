@@ -1,4 +1,5 @@
 "use client";
+import {useCopy,useSay} from "@/components/content/ContentProvider";
 import {useContext,useEffect,useState} from "react";
 import {ListeningContext} from "../listening";
 import {stationSongs} from "../songs";
@@ -9,7 +10,7 @@ import {Credits} from "./kit";
 import {useStage} from "../motion";
 import s from "./radio.module.css";
 
-const stations:{freq:string;band:string;name:string;line:string;text:string;artists:string;photo?:ArchiveId}[]=[
+const stationsCopy:{freq:string;band:string;name:string;line:string;text:string;artists:string;photo?:ArchiveId}[]=[
   {freq:"88.4",band:"golden",name:"Golden hour",line:"Songs your parents know every word of",text:"Playback singers gave Hindi cinema its voice. Actors changed, the voices stayed for decades.",artists:"Kishore Kumar, Lata Mangeshkar, Mohammed Rafi"},
   {freq:"92.7",band:"filmi",name:"Filmi",line:"Three hours, six songs, one wedding",text:"Film music still moves more people onto a dance floor than anything else in the country. College stages included.",artists:"A. R. Rahman, Arijit Singh, Amit Trivedi"},
   {freq:"96.3",band:"indie",name:"Indie",line:"No film attached",text:"Bands and songwriters in Hindi, English, Malayalam and everything between, building a crowd one campus gig at a time.",artists:"Prateek Kuhad, The Local Train, Indian Ocean, When Chai Met Toast"},
@@ -17,6 +18,8 @@ const stations:{freq:string;band:string;name:string;line:string;text:string;arti
   {freq:"105.8",band:"northeast",name:"Northeast",line:"Closer to home",text:"Dhol and pepa carry Assam’s Bihu. At Sunrise 2023, cultural artists from Sualkuchi performed on the Yuvaan stage.",artists:"Zubeen Garg, Bhupen Hazarika, Papon, Soulmate",photo:"regionalDance"},
 ];
 export default function Radio(){
+  const say=useSay();
+  const stations=useCopy(stationsCopy);
   const [station,setStation]=useState(4);
   const offer=useContext(ListeningContext);
   const item=stations[station];
@@ -50,7 +53,7 @@ export default function Radio(){
         </div>
         <i className={s.feet} aria-hidden="true"/>
       </div>
-      <p className={s.disclaimer}>These frequencies are made up. The artists are here for their music, not as a Yuvaan line-up.</p>
+      <p className={s.disclaimer}>{say("These frequencies are made up. The artists are here for their music, not as a Yuvaan line-up.")}</p>
     </div>
     <Credits tone={item.band==="desi"?"dark":"light"} photos={["regionalDance"]} facts={["sunrise","campusMusic","assam"]} notes={["Speaker cloth, wood and metal: Poly Haven and ambientCG, CC0. Gamosa-inspired pattern: original drawing.","Songs: 30-second previews from Apple Music. Full tracks open in Spotify’s player."]}/>
   </section>;
