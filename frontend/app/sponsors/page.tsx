@@ -35,6 +35,7 @@ function DeathStar() {
       height={811}
       sizes="(max-width: 700px) 440px, 560px"
       className={styles.deathStar}
+      data-r2-block="ball"
       aria-hidden="true"
     />
   );

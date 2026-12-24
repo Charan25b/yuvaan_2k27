@@ -74,6 +74,8 @@ await tx.factionMembership.create({
 }
 
 export async function registerUser(input: RegisterInput) {
+  const taken = async () => Boolean(await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } }));
+
   const passwordHash = await argon2.hash(input.password, {
     type: argon2.argon2id,
   });
@@ -113,7 +115,12 @@ export async function registerUser(input: RegisterInput) {
     });
 
     return createdUser;
+  }).catch(async (error: unknown) => {
+    if (await taken()) return null;
+    throw error;
   });
+
+  if (!user) return null;
 
   return {
     user,

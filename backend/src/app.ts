@@ -25,6 +25,7 @@ import { contactInquiriesRouter } from "./modules/contact-inquiries/contact-inqu
 const app = express();
 
 app.disable("x-powered-by");
+if (process.env.RENDER) app.set("trust proxy", 1);
 
 app.use(helmet());
 
@@ -65,7 +66,9 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
-app.use(pinoHttp());
+app.use(pinoHttp({
+  redact: ["req.headers.cookie", 'req.headers["x-yuvaan-proxy"]', 'req.headers["x-csrf-token"]', 'res.headers["set-cookie"]'],
+}));
 app.use(sessionMiddleware);
 
 app.use("/api/v1/auth", authRouter);

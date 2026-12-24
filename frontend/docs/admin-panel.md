@@ -11,7 +11,7 @@ Run `npm run dev` and open `/admin`. Without `SITE_DATABASE_URL` it keeps its da
 ## Put it online
 
 1. Create a Postgres database for the website, for example a free Supabase project. Copy the connection string of its transaction pooler.
-2. In Netlify, add these environment variables, available to both builds and functions:
+2. In the hosting settings (Vercel, Render or Netlify), add these environment variables, available to both builds and functions:
    - `SITE_DATABASE_URL`: the connection string
    - `ADMIN_SETUP_CODE`: a long random phrase
 3. Deploy, open `/admin`, and create the owner account with the setup code. Do this straight after the deploy.

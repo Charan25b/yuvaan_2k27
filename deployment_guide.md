@@ -1,5 +1,48 @@
 # Deploy the Yuvaan festival site
 
+## Public website
+
+The website in `frontend/` runs on its own. The Log in button also needs the accounts backend below; until that is connected, the login page says accounts are not open yet.
+
+### Vercel
+
+1. Import the repository and set **Root Directory** to `frontend`. Vercel detects Next.js; choose Node 24.
+2. Set the production branch to `main`.
+3. Add the variables below for Production, then deploy.
+
+### Render
+
+1. Create a **Web Service** from the repository with **Root Directory** `frontend` and the Node runtime.
+2. Build command: `npm ci && npm run build`. Start command: `npm run start -- --hostname 0.0.0.0 --port $PORT`.
+3. Set `NODE_VERSION` to `24`, add the variables below, then deploy.
+
+### Variables
+
+- `SITE_DATABASE_URL` and `ADMIN_SETUP_CODE`: see `frontend/docs/admin-panel.md`. Without them the contact form cannot save messages and `/admin` stays closed.
+- `SITE_URL`: the full `https://` address used in share links and the sitemap. Only needed for a custom domain; the Vercel or Render address is picked up on its own.
+
+After the first deploy, open `/admin` and create the owner account straight away. Check `/`, `/intro`, `/schedule` and `/contact`, then send a test message and find it in the panel.
+
+`netlify.toml` stays for the existing Netlify site.
+
+## Accounts backend on Render
+
+`render.yaml` sets up the API, its Postgres database and its session store.
+
+1. In Render choose **New > Blueprint** and pick this repository.
+2. Fill in the values it asks for:
+   - `FRONTEND_URL`: the website's exact address, such as `https://yuvaan.vercel.app`. Email links and login checks use it.
+   - `RESEND_API_KEY` and `EMAIL_FROM`: from [Resend](https://resend.com). The sender must use a domain verified there, or mail only reaches the Resend account owner.
+3. When it is live, open `https://<your-api>.onrender.com/api/v1/health`.
+4. In the website's hosting settings add `BACKEND_URL` (the API address) and `SITE_PROXY_SECRET` (copy the value Render generated), then redeploy the website.
+5. Create an account on the website and confirm it from the email.
+
+The website passes account requests on to the API, so visitors only ever use the website's address. If the website moves to a new domain, update `FRONTEND_URL`.
+
+The blueprint uses free plans for testing. Render deletes free databases after a limited time and free services sleep when idle, so move the API and database to paid plans before the fest.
+
+## Festival backend on a Linux machine
+
 This guide brings up a database-backed festival site on a Linux machine. Visitors and staff use the same address, `http://localhost:3000`. The gateway sends public pages to the current Next.js release and sends `/admin` and `/api/v1` to Express.
 
 ## First installation

@@ -222,7 +222,7 @@ export default function ContactPage() {
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
           style={{
-            backgroundImage: "url('/gta-vi-bg.jpeg')",
+            backgroundImage: "url('/gta-vi-bg.webp')",
             filter: "saturate(1.25) contrast(1.08)",
           }}
         />

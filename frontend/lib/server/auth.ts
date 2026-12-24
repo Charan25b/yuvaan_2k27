@@ -1,4 +1,5 @@
 import "server-only";
+import { clientAddress } from "@/lib/clientAddress";
 import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { sql } from "./db";
@@ -37,7 +38,7 @@ export async function endSession() {
 
 export async function visitor() {
   const list = await headers();
-  return list.get("x-nf-client-connection-ip") ?? list.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
+  return clientAddress((name) => list.get(name), process.env);
 }
 
 export async function overLimit(key: string, limit: number, minutes: number) {

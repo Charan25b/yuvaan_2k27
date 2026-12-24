@@ -521,7 +521,7 @@ function SectorCallouts({ events, selectedEvent, calloutRefs }: {
 
 function RaceCar() {
   const { scene } = useGLTF(
-    "/models/mcqueen/scene.gltf"
+    "/models/mcqueen/mcqueen.glb"
   );
 
   const car = useMemo(() => {
@@ -1065,4 +1065,4 @@ export default function RaceTrackScene({
   );
 }
 
-useGLTF.preload("/models/mcqueen/scene.gltf");
+useGLTF.preload("/models/mcqueen/mcqueen.glb");

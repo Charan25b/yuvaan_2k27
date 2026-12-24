@@ -4,10 +4,14 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { calm, gsap } from "@/app/about/motion";
+import { drift, openLane, type Drifter, type Obstacle } from "@/lib/driftPhysics";
 import styles from "./R2D2SpaceLayer.module.css";
 
-const MODEL_URL = "/models/r2d2/r2d2.glb";
+const MODEL_URL = "/models/r2d2/r2d2-web.glb";
 const CRUISE_SPEED = 0.48;
+const RADIUS = 0.62;
+const BOUNCE = 0.78;
 
 type Flight = {
   position: THREE.Vector3;
@@ -16,6 +20,10 @@ type Flight = {
   initialized: boolean;
   dragging: boolean;
   thrown: boolean;
+  spin: number;
+  target: THREE.Vector3;
+  unseen: number;
+  away: boolean;
   camera: THREE.Camera | null;
 };
 
@@ -40,6 +48,36 @@ function pointerOnFlightPlane(
   return raycaster.ray.intersectPlane(plane, new THREE.Vector3());
 }
 
+function readObstacles(elements: HTMLElement[], page: DOMRect, zoom: number) {
+  const obstacles: Obstacle[] = [];
+  const owners: HTMLElement[] = [];
+  for (const element of elements) {
+    if (!element.isConnected) continue;
+    const box = element.getBoundingClientRect();
+    const left = (box.left - page.left - page.width / 2) / zoom;
+    const top = (page.bottom - box.top) / zoom;
+    const width = box.width / zoom;
+    const height = box.height / zoom;
+    if (element.dataset.r2Block === "ball") {
+      if (box.width > page.width * 0.6) continue;
+      obstacles.push({ x: left + width / 2, y: top - height / 2, radius: width * 0.485 });
+    } else {
+      obstacles.push({ left, right: left + width, top, bottom: top - height });
+    }
+    owners.push(element);
+  }
+  return { obstacles, owners };
+}
+
+function nudge(element: HTMLElement, x: number, y: number) {
+  if (calm()) return;
+  const push = { x: 0, y: 0 };
+  const apply = () => { element.style.translate = `${push.x}px ${push.y}px`; };
+  gsap.timeline({ onUpdate: apply, onComplete: () => { element.style.translate = ""; } })
+    .to(push, { x, y, duration: 0.09, ease: "power2.out" })
+    .to(push, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.35)" });
+}
+
 function R2D2Model({
   flight,
   hitTarget,
@@ -56,6 +94,7 @@ function R2D2Model({
   const root = useRef<THREE.Group>(null);
   const { scene } = useGLTF(MODEL_URL);
   const { camera, size, viewport } = useThree();
+  const lastNudge = useRef(new WeakMap<HTMLElement, number>());
 
   const model = useMemo(() => {
     const object = scene.clone(true);
@@ -82,7 +121,6 @@ function R2D2Model({
     () => Array.from({ length: 8 }, () => new THREE.Vector3()),
     [],
   );
-  const projectedCenter = useMemo(() => new THREE.Vector3(), []);
 
   // eslint-disable-next-line react-hooks/immutability
   useFrame((_, frameDelta) => {
@@ -115,59 +153,76 @@ function R2D2Model({
     // eslint-disable-next-line react-hooks/immutability
     state.camera = camera;
 
-    if (!state.initialized) {
-      const visibleTop = Math.max(0, pageBounds.top);
-      const visibleBottom = Math.min(size.height, pageBounds.bottom);
-      const visibleWorldTop = pageHeight - (visibleTop - pageBounds.top) / zoom;
-      const visibleWorldBottom = pageHeight - (visibleBottom - pageBounds.top) / zoom;
-      const visibleWorldHeight = Math.max(0.6, visibleWorldTop - visibleWorldBottom);
-      state.position.set(
-        -pageWidth / 2 - 0.84,
-        THREE.MathUtils.randFloat(
-          visibleWorldBottom + Math.min(0.85, visibleWorldHeight * 0.25),
-          visibleWorldTop - Math.min(0.85, visibleWorldHeight * 0.25),
-        ),
-        0,
-      );
-      state.velocity.set(1, THREE.MathUtils.randFloat(-0.35, 0.35), 0);
-      state.velocity.normalize().multiplyScalar(CRUISE_SPEED);
-      state.initialized = true;
-    }
+    const halfWidth = pageWidth / 2;
+    const visibleTop = pageHeight - Math.max(0, -pageBounds.top) / zoom;
+    const visibleBottom = pageHeight - (Math.min(size.height, pageBounds.bottom) - pageBounds.top) / zoom;
+    const { obstacles, owners } = readObstacles(blockers.current, pageBounds, zoom);
 
     if (!state.dragging) {
-      if (state.thrown) {
-        const direction = state.velocity.clone().normalize();
-        const cruise = direction.multiplyScalar(CRUISE_SPEED);
-        state.velocity.lerp(cruise, 1 - Math.exp(-delta / 1.7));
-        if (Math.abs(state.velocity.length() - CRUISE_SPEED) < 0.012) {
-          state.velocity.copy(cruise);
-          state.thrown = false;
-        }
+      const outside = Math.abs(state.position.x) > halfWidth + RADIUS;
+      const scrolledPast = state.position.y > visibleTop + RADIUS || state.position.y < visibleBottom - RADIUS;
+      state.unseen = scrolledPast ? state.unseen + delta : 0;
+      if (outside || state.unseen > 1.2) state.away = true;
+    }
+
+    if (state.away) {
+      const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      const entryTop = pageHeight - Math.max(0, header - pageBounds.top) / zoom;
+      const first = !state.initialized || state.velocity.x >= 0 ? -1 : 1;
+      const reach = Math.min(RADIUS, Math.max(0, entryTop - visibleBottom) / 2);
+      for (const side of [first, -first] as (-1 | 1)[]) {
+        const y = openLane(obstacles, side, halfWidth, visibleBottom + reach, entryTop - reach, RADIUS);
+        if (y === null) continue;
+        state.position.set(side * (halfWidth + RADIUS * 0.98), y, 0);
+        state.velocity.set(-side, THREE.MathUtils.randFloat(-0.35, 0.35), 0).setLength(CRUISE_SPEED);
+        state.thrown = false;
+        state.initialized = true;
+        state.unseen = 0;
+        state.away = false;
+        break;
       }
-
-      state.position.addScaledVector(state.velocity, delta);
-
-      const radius = 0.84;
-      const halfWidth = pageWidth / 2;
-      const outsideX = state.position.x > halfWidth + radius || state.position.x < -halfWidth - radius;
-      const outsideY = state.position.y > pageHeight + radius || state.position.y < -radius;
-
-      if (outsideX || outsideY) {
-        const canEnterHorizontally = Math.abs(state.velocity.x) >= Math.abs(state.velocity.y) * 0.6;
-        if (canEnterHorizontally) {
-          state.position.x = state.velocity.x >= 0 ? -halfWidth - radius : halfWidth + radius;
-          state.position.y = THREE.MathUtils.randFloat(radius, pageHeight - radius);
-        } else {
-          state.position.y = state.velocity.y >= 0 ? -radius : pageHeight + radius;
-          state.position.x = THREE.MathUtils.randFloat(-halfWidth + radius, halfWidth - radius);
-        }
+      if (state.away) {
+        group.visible = false;
+        target.style.visibility = "hidden";
+        return;
       }
     }
 
-    const spin = state.dragging ? 1 : 4;
-    state.rotation.x += delta * 0.018 * spin;
-    state.rotation.y += delta * 0.028 * spin;
-    state.rotation.z += delta * 0.01 * spin;
+    if (state.dragging) {
+      state.velocity.copy(state.target).sub(state.position).divideScalar(Math.max(delta, 0.001)).clampLength(0, 60);
+    } else if (state.thrown) {
+      const speed = state.velocity.length();
+      if (speed < 0.01) state.velocity.set(CRUISE_SPEED, 0, 0);
+      else state.velocity.setLength(THREE.MathUtils.lerp(speed, CRUISE_SPEED, 1 - Math.exp(-delta / 1.7)));
+      if (Math.abs(state.velocity.length() - CRUISE_SPEED) < 0.012) state.thrown = false;
+    }
+
+    const body: Drifter = {
+      x: state.position.x, y: state.position.y,
+      vx: state.velocity.x, vy: state.velocity.y, spin: state.spin,
+    };
+    const hits = drift(body, obstacles, RADIUS, delta, state.dragging ? 0 : BOUNCE);
+    if (body.y > pageHeight - RADIUS && body.vy > 0) body.vy *= -BOUNCE;
+    if (body.y < RADIUS && body.vy < 0) body.vy *= -BOUNCE;
+    body.y = THREE.MathUtils.clamp(body.y, RADIUS, Math.max(RADIUS, pageHeight - RADIUS));
+    state.position.set(body.x, body.y, 0);
+    state.velocity.set(body.vx, body.vy, 0);
+    state.spin = THREE.MathUtils.clamp(body.spin, -9, 9) * Math.exp(-delta / 2.4);
+    if (hits.length && !state.dragging) state.thrown = true;
+
+    const now = performance.now();
+    for (const hit of hits) {
+      const owner = owners[hit.index];
+      if (owner.dataset.r2Block === "ball" || hit.speed < 0.3 || now - (lastNudge.current.get(owner) ?? 0) < 450) continue;
+      lastNudge.current.set(owner, now);
+      const force = Math.min(10, 2 + hit.speed * 2);
+      nudge(owner, -hit.nx * force, hit.ny * force);
+    }
+
+    const tumble = state.dragging ? 1 : 4;
+    state.rotation.x += delta * 0.018 * tumble;
+    state.rotation.y += delta * 0.028 * tumble;
+    state.rotation.z += delta * (0.01 * tumble + state.spin);
 
     group.position.copy(state.position);
     group.rotation.copy(state.rotation);
@@ -204,19 +259,6 @@ function R2D2Model({
     }
 
     const layerBounds = interactionLayer.getBoundingClientRect();
-    projectedCenter.setFromMatrixPosition(group.matrixWorld).project(camera);
-    const centerX = layerBounds.left + ((projectedCenter.x + 1) / 2) * size.width;
-    const centerY = layerBounds.top + ((1 - projectedCenter.y) / 2) * size.height;
-    const overSponsorCard = blockers.current.some((element) => {
-      if (!element.isConnected) return false;
-      const bounds = element.getBoundingClientRect();
-      return centerX >= bounds.left && centerX <= bounds.right && centerY >= bounds.top && centerY <= bounds.bottom;
-    });
-    if (overSponsorCard) {
-      target.style.visibility = "hidden";
-      return;
-    }
-
     target.style.left = `${layerBounds.left + THREE.MathUtils.clamp(left, 0, size.width)}px`;
     target.style.top = `${layerBounds.top + THREE.MathUtils.clamp(top, 0, size.height)}px`;
     target.style.width = `${Math.max(30, THREE.MathUtils.clamp(right, 0, size.width) - THREE.MathUtils.clamp(left, 0, size.width))}px`;
@@ -323,6 +365,10 @@ export function R2D2SpaceLayer() {
     initialized: false,
     dragging: false,
     thrown: false,
+    spin: 0,
+    target: new THREE.Vector3(),
+    unseen: 0,
+    away: true,
     camera: null,
   });
 
@@ -341,9 +387,9 @@ export function R2D2SpaceLayer() {
     const point = pointerOnFlightPlane(event.clientX, event.clientY, state, layer.current);
     if (!point) return;
 
-    state.position.copy(point.add(dragOffset.current));
     const now = performance.now();
     samples.current.push({ point: point.clone(), time: now });
+    state.target.copy(point).add(dragOffset.current);
     while (samples.current.length > 2 && now - samples.current[0].time > 140) {
       samples.current.shift();
     }
@@ -358,6 +404,7 @@ export function R2D2SpaceLayer() {
 
     dragOffset.current.copy(state.position).sub(point);
     state.dragging = true;
+    state.target.copy(state.position);
     state.thrown = false;
     samples.current = [{ point: state.position.clone(), time: performance.now() }];
     state.velocity.set(0, 0, 0);
@@ -408,8 +455,6 @@ export function R2D2SpaceLayer() {
     if (!direction) return;
     event.preventDefault();
     const state = flight.current;
-    state.position.x += direction[0] * 0.28;
-    state.position.y += direction[1] * 0.28;
     state.velocity.set(direction[0], direction[1], 0).normalize().multiplyScalar(2.6);
     state.thrown = true;
   };
@@ -447,5 +492,3 @@ export function R2D2SpaceLayer() {
     </>
   );
 }
-
-useGLTF.preload(MODEL_URL);
