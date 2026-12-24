@@ -9,7 +9,7 @@ export const PAGE_TEXT = {
     address1: "Bongora, Near SOS Village",
     address2: "Kamrup, Assam 781015",
     organiser: "SGC / Cultural Board",
-    gameLabel: "Game Site Entry",
+    gameLabel: "Game site",
     gameUrl: "",
   },
   menu: {
@@ -31,7 +31,7 @@ export const PAGE_TEXT = {
     burst2: "ONE FEST!",
     heading: "Select your event",
     allEvents: "All events",
-    select: "Select",
+    select: "Enter event",
   },
   schedule: {
     eyebrow: "YUVAAN 2027",
@@ -40,12 +40,12 @@ export const PAGE_TEXT = {
     trackTitle: "THE TRACK",
     day1: "SATURDAY",
     day2: "SUNDAY",
-    closing: "END OF THE LINE. START OF THE EXPERIENCE.",
+    closing: "20–21 MARCH 2027, IIIT GUWAHATI",
   },
   team: {
-    eyebrow: "CLASSIFIED PERSONNEL DATABASE",
+    eyebrow: "Yuvaan 2027 team",
     title: "THE",
-    titleAccent: "WAR ROOM",
+    titleAccent: "PILOTS",
     intro: "Choose a team to view its roster.",
   },
   sponsors: {
@@ -58,8 +58,8 @@ export const PAGE_TEXT = {
   merchandise: {
     eyebrow: "YUVAAN 2027",
     detailTitle: "YUVAAN MERCH",
-    detailLead: "Exclusive Yuvaan-themed merchandise is coming soon!",
-    detailText: "Explore our upcoming collection of Yuvaan merchandise. More details will be announced shortly.",
+    detailLead: "Merchandise is coming soon.",
+    detailText: "Designs, sizes and prices will be posted here.",
   },
   contact: {
     badge: "CONTACT YUVAAN",
@@ -68,7 +68,7 @@ export const PAGE_TEXT = {
     address: "Bongora, Guwahati, Assam 781015.",
     map: "https://maps.google.com/?q=IIIT+Guwahati",
     formNote: "Our team will respond as soon as possible.",
-    thanksTitle: "THANK YOU FOR CONTACTING YUVAAN",
+    thanksTitle: "MESSAGE SENT",
     thanksText: "Our team will get back to you as soon as possible.",
   },
   gallery: {
