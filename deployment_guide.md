@@ -1,15 +1,29 @@
 # Deploy the Yuvaan festival site
 
-## Public website on Netlify
+## Public website
 
-`netlify.toml` builds `frontend/` with Node 24. The website works without the backend described further down.
+The website in `frontend/` runs without the backend described further down. Use one host for it.
 
-1. In Netlify, check **Project configuration > Build & deploy** for the repository and branch that publish the site.
-2. Add `SITE_DATABASE_URL` and `ADMIN_SETUP_CODE`, as described in `frontend/docs/admin-panel.md`. Without them the contact form cannot save messages and `/admin` stays closed.
-3. Deploy, then open `/admin` and create the owner account straight away.
-4. Check `/`, `/intro`, `/schedule` and `/contact`. Send a test message and find it in the panel.
+### Vercel
 
-Netlify's `URL` setting supplies the address used in share links and the sitemap, so a custom domain needs no code change. To undo a bad release, publish an earlier deploy from the Deploys page.
+1. Import the repository and set **Root Directory** to `frontend`. Vercel detects Next.js; choose Node 24.
+2. Set the production branch to `main`.
+3. Add the variables below for Production, then deploy.
+
+### Render
+
+1. Create a **Web Service** from the repository with **Root Directory** `frontend` and the Node runtime.
+2. Build command: `npm ci && npm run build`. Start command: `npm run start -- --hostname 0.0.0.0 --port $PORT`.
+3. Set `NODE_VERSION` to `24`, add the variables below, then deploy.
+
+### Variables
+
+- `SITE_DATABASE_URL` and `ADMIN_SETUP_CODE`: see `frontend/docs/admin-panel.md`. Without them the contact form cannot save messages and `/admin` stays closed.
+- `SITE_URL`: the full `https://` address used in share links and the sitemap. Only needed for a custom domain; the Vercel or Render address is picked up on its own.
+
+After the first deploy, open `/admin` and create the owner account straight away. Check `/`, `/intro`, `/schedule` and `/contact`, then send a test message and find it in the panel.
+
+`netlify.toml` stays for the existing Netlify site.
 
 ## Festival backend on a Linux machine
 
