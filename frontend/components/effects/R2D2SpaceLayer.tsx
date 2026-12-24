@@ -447,5 +447,3 @@ export function R2D2SpaceLayer() {
     </>
   );
 }
-
-useGLTF.preload(MODEL_URL);

@@ -1398,42 +1398,22 @@ export function createEnvironment({ scene, camera, renderer, config, isMobile })
       uniform float uReduced;
       varying vec2 vUv;
 
-      float hash12(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-      }
-
       void main() {
         float sig = clamp(uSignal, 0.0, 1.0);
-        // 10 Hz stepped secondary animation for deliberate Spider-Verse-style glitch framing
-        float tStep = (uReduced > 0.5) ? 0.0 : floor(uTime * 10.0) / 10.0;
+        float t = uTime * (1.0 - uReduced);
         vec2 uv = vUv;
-
-        float rowBand = floor(uv.y * 18.0);
-        float rowRand = hash12(vec2(rowBand, tStep * 3.7));
-        float rowActive = step(1.0 - sig * 0.34, rowRand) * (1.0 - uReduced);
-        float rowShift = (hash12(vec2(rowBand + 4.3, tStep)) - 0.5) * 0.095 * sig * rowActive;
-        uv.x = clamp(uv.x + rowShift, 0.0, 1.0);
-
-        // Subtle chromatic cyan / crimson channel split when disturbed
-        float split = (0.007 * sig + abs(rowShift) * 0.42) * (1.0 - uReduced * 0.7);
-        vec3 base = texture2D(uMap, uv).rgb;
-        float rCh = texture2D(uMap, clamp(uv + vec2(split, 0.0), 0.0, 1.0)).r;
-        float bCh = texture2D(uMap, clamp(uv - vec2(split, 0.0), 0.0, 1.0)).b;
-        vec3 col = vec3(rCh, base.g, bCh);
-
-        // Fine CRT scanline contrast modulated by signal strength
-        float scan = 0.92 + 0.08 * sin(vUv.y * 180.0);
-        col *= mix(1.0, scan, sig * 0.48);
-
-        // Sleek sweeping crimson breach bar across the dashboard
-        float sweepY = fract(tStep * 0.42 + 0.25);
-        float barDist = abs(vUv.y - sweepY);
-        float barMask = smoothstep(0.038, 0.0, barDist) * sig * 0.65 * (1.0 - uReduced * 0.6);
+        uv.x += sin(vUv.y * 9.0 + t * 2.2) * 0.006 * sig;
+        float split = 0.005 * sig;
+        vec3 col = vec3(
+          texture2D(uMap, uv + vec2(split, 0.0)).r,
+          texture2D(uMap, uv).g,
+          texture2D(uMap, uv - vec2(split, 0.0)).b
+        );
         vec3 crimson = vec3(0.95, 0.08, 0.20);
-        col = mix(col, crimson, barMask + rowActive * sig * 0.28);
-
-        // Subtle overall crimson signal alert tint (preserves blue/amber chart readability!)
-        col = mix(col, col * vec3(1.14, 0.90, 0.94) + crimson * 0.07, sig * 0.28);
+        float light = dot(col, vec3(0.3, 0.55, 0.15));
+        col = mix(col, crimson * (0.12 + light * 1.5), sig * 0.72);
+        float sweep = fract(t * 0.22);
+        col += crimson * exp(-pow((vUv.y - 1.2 + sweep * 1.4) / 0.09, 2.0)) * sig * 0.35;
 
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
@@ -2775,60 +2755,10 @@ export function createEnvironment({ scene, camera, renderer, config, isMobile })
     scene.add(sparks);
   }
 
-  const burstCount = isMobile ? 10 : 18;
-  const bTexC = document.createElement('canvas'); bTexC.width = 24; bTexC.height = 24;
-  const bTexCtx = bTexC.getContext('2d');
-  bTexCtx.fillStyle = '#ffffff';
-  bTexCtx.beginPath();
-  bTexCtx.moveTo(12, 1); bTexCtx.lineTo(23, 12); bTexCtx.lineTo(12, 23); bTexCtx.lineTo(1, 12);
-  bTexCtx.closePath(); bTexCtx.fill();
-  const burstSparkTex = trackTex(new THREE.CanvasTexture(bTexC));
-
-  const burstGeo = trackGeo(new THREE.BufferGeometry());
-  const burstPositions = new Float32Array(burstCount * 3);
-  const burstColors = new Float32Array(burstCount * 3);
-  const burstVelocities = new Float32Array(burstCount * 3);
-  const burstLifetimes = new Float32Array(burstCount);
-  const burstAges = new Float32Array(burstCount);
-  const burstPalette = [new THREE.Color('#e0112b'), new THREE.Color('#ff3850'), new THREE.Color('#f6efe0'), new THREE.Color(theme.cyan || '#00e5ff')];
-  for (let i = 0; i < burstCount; i++) {
-    burstPositions[i * 3 + 1] = -100; burstLifetimes[i] = 1.0; burstAges[i] = 1.0;
-    const pc = burstPalette[i % burstPalette.length];
-    burstColors[i * 3] = pc.r; burstColors[i * 3 + 1] = pc.g; burstColors[i * 3 + 2] = pc.b;
-  }
-  burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPositions, 3));
-  burstGeo.setAttribute('color', new THREE.BufferAttribute(burstColors, 3));
-  const burstMat = trackMat(new THREE.PointsMaterial({
-    map: burstSparkTex, size: 0.22, sizeAttenuation: true, transparent: true,
-    opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: true, toneMapped: false,
-  }));
-  const burstPoints = new THREE.Points(burstGeo, burstMat);
-  burstPoints.frustumCulled = false; burstPoints.renderOrder = -35;
-  scene.add(burstPoints);
-
   let hovered = null;
   let touched = false;
   let steamTime = 0;
   let lampLevel = 1;
-
-  function triggerBurst(originY = 2.6) {
-    if (_disposed) return;
-    burstMat.opacity = 0.95;
-    for (let i = 0; i < burstCount; i++) {
-      const i3 = i * 3;
-      burstPositions[i3] = (Math.random() - 0.5) * 0.9;
-      burstPositions[i3 + 1] = originY + (Math.random() - 0.5) * 0.6;
-      burstPositions[i3 + 2] = (Math.random() - 0.5) * 0.9;
-      const a = (i / burstCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
-      const spd = 2.0 + Math.random() * 2.4;
-      burstVelocities[i3] = Math.cos(a) * spd;
-      burstVelocities[i3 + 1] = 1.5 + Math.random() * 2.4;
-      burstVelocities[i3 + 2] = Math.sin(a) * spd;
-      burstLifetimes[i] = 0.6 + Math.random() * 0.45;
-      burstAges[i] = 0;
-    }
-    burstGeo.attributes.position.needsUpdate = true;
-  }
 
   function setHover(key) {
     hovered = key;
@@ -2932,7 +2862,7 @@ export function createEnvironment({ scene, camera, renderer, config, isMobile })
       const sc = 0.86 + crimsonAmt * 0.24;
       riftDecal.scale.set(sc, 1, sc);
     }
-    const wooferPulse = reducedMotion ? 0 : (Math.max(crimsonAmt * 0.65, turnEnergy) * (0.5 + 0.5 * Math.sin(time * 22.0)) * 0.032) * (1 - focus);
+    const wooferPulse = reducedMotion ? 0 : (Math.max(crimsonAmt * 0.65, turnEnergy) * (0.5 + 0.5 * Math.sin(time * 11.0)) * 0.032) * (1 - focus);
     for (let i = 0; i < wooferDrivers.length; i++) {
       const wd = wooferDrivers[i];
       wd.cone.position.z = wd.coneZ + wooferPulse;
@@ -2968,25 +2898,6 @@ export function createEnvironment({ scene, camera, renderer, config, isMobile })
       }
       sparks.geometry.attributes.position.needsUpdate = true;
     }
-    let anyAlive = false;
-    for (let i = 0; i < burstCount; i++) {
-      if (burstAges[i] < burstLifetimes[i]) {
-        burstAges[i] += dt; anyAlive = true;
-        const i3 = i * 3;
-        burstVelocities[i3] *= Math.max(0, 1 - dt * 2.5);
-        burstVelocities[i3 + 1] -= dt * 4.2;
-        burstVelocities[i3 + 2] *= Math.max(0, 1 - dt * 2.5);
-        burstPositions[i3] += burstVelocities[i3] * dt;
-        burstPositions[i3 + 1] += burstVelocities[i3 + 1] * dt;
-        burstPositions[i3 + 2] += burstVelocities[i3 + 2] * dt;
-      }
-    }
-    if (anyAlive) {
-      burstGeo.attributes.position.needsUpdate = true;
-      burstMat.opacity = Math.max(0, burstMat.opacity - dt * 1.1);
-    } else {
-      burstMat.opacity = 0;
-    }
   }
 
   function resize() {}
@@ -3005,12 +2916,11 @@ export function createEnvironment({ scene, camera, renderer, config, isMobile })
     if (lampLight) scene.remove(lampLight);
     for (const b of beams) scene.remove(b.mesh);
     if (sparks) scene.remove(sparks);
-    if (burstPoints) scene.remove(burstPoints);
     for (const d of disposables) { if (d && typeof d.dispose === 'function') d.dispose(); }
     disposables.length = 0;
     outlineMeshes.length = 0;
     staticMeshes.length = 0;
   }
 
-  return { update, resize, dispose, triggerBurst, setQualityTier, setHover, activate, hits: Object.values(hotspots).flatMap((spot) => spot.hits) };
+  return { update, resize, dispose, setQualityTier, setHover, activate, hits: Object.values(hotspots).flatMap((spot) => spot.hits) };
 }

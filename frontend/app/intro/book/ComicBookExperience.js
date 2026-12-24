@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { createEnvironment } from './environment.js';
 import { createLastPageTexture, CTA_SLOT_RECT } from './lastPage.js';
 import { createSpineBindingTexture, createPageBlockEdgeTexture } from './coverComposer.js';
+import { createBurst } from './burst.js';
 import { SITE_CONFIG } from './config.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -70,6 +71,7 @@ const CONFIG = {
     coverGloss: true,
     maxDPR: 2,
     maxDPRMobile: 1.5,
+    minDPR: 0.75,
   },
   shadows: {
     mapSize: 2048,
@@ -143,6 +145,9 @@ export class ComicBookExperience {
     this._mobile = isMobile();
     this._reducedMotion = prefersReducedMotion();
     this._qualityTier = 'high';
+    this._pixelScale = 1;
+    this._lateFrames = 0;
+    this._windowFrames = 0;
 
     this._perfEnabled = new URLSearchParams(window.location.search).has('perf');
     this._frameTimes = new Float32Array(90);
@@ -191,7 +196,8 @@ export class ComicBookExperience {
       awakeAmt: 0,
       crimsonAmt: 0,
       signalAmt: 0,
-      energyPop: 0,
+      burstAmt: 0,
+      burstSpread: 0,
       portalAmt: 0,
       rigLift: 0, rigTiltX: -Math.PI / 2, rigYaw: 0, rigRollZ: 0,
       camElevation: 12 * DEG,
@@ -317,12 +323,31 @@ export class ComicBookExperience {
     this._publishPerfAttrs();
   }
 
+  _targetPixelRatio() {
+    const cap = this._mobile ? CONFIG.render.maxDPRMobile : CONFIG.render.maxDPR;
+    return Math.max(CONFIG.render.minDPR, Math.min(window.devicePixelRatio, cap) * this._pixelScale);
+  }
+
+  _easeResolution(rawMs) {
+    this._windowFrames++;
+    if (rawMs > 22) this._lateFrames++;
+    if (this._windowFrames < 40) return;
+    const late = this._lateFrames / this._windowFrames;
+    this._windowFrames = 0;
+    this._lateFrames = 0;
+    if (late < 0.12 || this._targetPixelRatio() <= CONFIG.render.minDPR) return;
+    this._pixelScale *= late > 0.5 ? 0.7 : 0.85;
+    this.renderer.setPixelRatio(this._targetPixelRatio());
+    this.renderer.render(this.scene, this.camera);
+  }
+
   _recordFramePerf(rawMs) {
     if (rawMs <= 0 || rawMs > 250) return;
     if (this._warmupFrames < 30) {
       this._warmupFrames++;
       return;
     }
+    this._easeResolution(rawMs);
     this._frameTimes[this._frameWriteIdx] = rawMs;
     this._frameWriteIdx = (this._frameWriteIdx + 1) % this._frameTimes.length;
     if (this._frameCount < this._frameTimes.length) this._frameCount++;
@@ -331,7 +356,6 @@ export class ComicBookExperience {
       const trimmedAvg = this._computeTrimmedAvg();
       if (trimmedAvg > 28) {
         this._qualityTier = 'low';
-        this.renderer?.setPixelRatio(1.0);
         this._env?.setQualityTier?.('low');
       }
     }
@@ -432,8 +456,7 @@ export class ComicBookExperience {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    const maxDPR = this._mobile ? CONFIG.render.maxDPRMobile : CONFIG.render.maxDPR;
-    renderer.setPixelRatio(this._qualityTier === 'low' ? 1 : Math.min(window.devicePixelRatio, maxDPR));
+    renderer.setPixelRatio(this._targetPixelRatio());
     renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -904,6 +927,7 @@ export class ComicBookExperience {
       const spd = 0.28 + eRand() * 0.55;
       emberMeta.push({ a, rad, hOff, spd, phase: eRand() * Math.PI * 2, lift: 0.65 + eRand() * 1.35 });
       const pc = ePal[i % ePal.length];
+      emberMeta[i].color = pc;
       emberCol[i * 3] = pc.r; emberCol[i * 3 + 1] = pc.g; emberCol[i * 3 + 2] = pc.b;
       emberPos[i * 3] = Math.cos(a) * rad;
       emberPos[i * 3 + 1] = 0.12 + hOff * 0.3;
@@ -927,94 +951,6 @@ export class ComicBookExperience {
     emberPoints.visible = false;
     this.scene.add(emberPoints);
     this._bookEmbers = { points: emberPoints, geo: emberGeo, mat: emberMat, meta: emberMeta, count: emberCount };
-
-    const energyGroup = new THREE.Group();
-    energyGroup.position.set(W / 2, 0, -0.16);
-    energyGroup.visible = false;
-    this.book.add(energyGroup);
-
-    const pulseCanvas = document.createElement('canvas');
-    pulseCanvas.width = 512; pulseCanvas.height = 512;
-    const pCtx = pulseCanvas.getContext('2d');
-    const pcx = 256, pcy = 256;
-
-    for (let y = 16; y < 496; y += 15) {
-      for (let x = 16; x < 496; x += 15) {
-        const dx = x - pcx, dy = y - pcy;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 140 && dist < 244) {
-          const ang = Math.atan2(dy, dx);
-          const sector = Math.sin(ang * 3.0 + 0.6) * 0.5 + 0.5;
-          if (sector > 0.28) {
-            const band = Math.sin(((dist - 140) / 104) * Math.PI);
-            const r = band * 5.2 * (0.45 + 0.55 * sector);
-            if (r > 1.0) {
-              pCtx.fillStyle = (dist > 205) ? '#f6efe0' : '#e0112b';
-              pCtx.beginPath(); pCtx.arc(x, y, r, 0, Math.PI * 2); pCtx.fill();
-            }
-          }
-        }
-      }
-    }
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2 + (i % 2) * 0.08;
-      if (i % 3 === 0) continue;
-      pCtx.save();
-      pCtx.translate(pcx, pcy);
-      pCtx.rotate(a);
-      pCtx.fillStyle = (i % 4 === 1) ? '#09070d' : '#ff2342';
-      pCtx.beginPath();
-      pCtx.moveTo(182, -4); pCtx.lineTo(252, 0); pCtx.lineTo(182, 6);
-      pCtx.closePath(); pCtx.fill();
-      pCtx.restore();
-    }
-    const pulseTex = trackExtra(new THREE.CanvasTexture(pulseCanvas));
-    pulseTex.colorSpace = THREE.SRGBColorSpace;
-    const pulseMat = trackExtra(new THREE.MeshBasicMaterial({
-      map: pulseTex,
-      transparent: true,
-      opacity: 0,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      toneMapped: false,
-    }));
-    const pulseMesh = new THREE.Mesh(trackExtra(new THREE.PlaneGeometry(5.6, 5.6)), pulseMat);
-    pulseMesh.renderOrder = -5;
-    energyGroup.add(pulseMesh);
-
-    const slashSpecs = [
-      { pos: [-1.72,  2.12, 0.02], rotZ:  2.36, scale: 0.95, col: 0xe0112b, len: 1.55, w: 0.24 },
-      { pos: [-1.92,  1.65, 0.01], rotZ:  2.72, scale: 0.72, col: 0x09070d, len: 1.25, w: 0.20 },
-      { pos: [ 1.78,  1.95, 0.02], rotZ:  0.64, scale: 0.90, col: 0xf6efe0, len: 1.42, w: 0.16 },
-      { pos: [ 1.98,  1.30, 0.01], rotZ:  0.22, scale: 0.85, col: 0xe0112b, len: 1.48, w: 0.22 },
-      { pos: [-1.88, -1.35, 0.02], rotZ: -2.42, scale: 0.84, col: 0xe0112b, len: 1.32, w: 0.21 },
-      { pos: [ 1.85, -1.42, 0.02], rotZ: -0.68, scale: 0.86, col: 0x09070d, len: 1.36, w: 0.23 },
-    ];
-    const slashMeshes = [];
-    for (const sp of slashSpecs) {
-      const sh = new THREE.Shape();
-      sh.moveTo(-0.12, -sp.w * 0.45);
-      sh.lineTo(sp.len, 0);
-      sh.lineTo(0.18, sp.w * 0.75);
-      sh.lineTo(-0.22, sp.w * 0.15);
-      sh.closePath();
-      const sGeo = trackExtra(new THREE.ShapeGeometry(sh));
-      const sMat = trackExtra(new THREE.MeshBasicMaterial({
-        color: sp.col,
-        transparent: true,
-        opacity: 0,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        toneMapped: false,
-      }));
-      const sm = new THREE.Mesh(sGeo, sMat);
-      sm.position.set(...sp.pos);
-      sm.rotation.z = sp.rotZ;
-      sm.scale.setScalar(sp.scale);
-      energyGroup.add(sm);
-      slashMeshes.push({ mesh: sm, mat: sMat, basePos: sp.pos, baseRotZ: sp.rotZ, baseScale: sp.scale });
-    }
-    this._comicEnergy = { group: energyGroup, pulseMesh, pulseMat, slashes: slashMeshes };
 
     const stapleW = 0.02;
     const stapleH = 0.16;
@@ -1204,6 +1140,7 @@ export class ComicBookExperience {
       isMobile: this._mobile,
     });
     this.env = this._env;
+    this._burst = createBurst(this.scene, this.rig);
   }
 
   _initParallax() {
@@ -1294,8 +1231,10 @@ export class ComicBookExperience {
     tl.to(st, { awakeAmt: 1.0,    duration: 0.070, ease: 'power2.out' }, 0.200);
     tl.to(st, { crimsonAmt: 1.0,  duration: 0.060, ease: 'power2.out' }, 0.195);
     tl.to(st, { signalAmt: 0.85,  duration: 0.060, ease: 'power2.out' }, 0.195);
-    tl.to(st, { energyPop: 0.9,   duration: 0.060, ease: 'power2.out' }, 0.165);
-    tl.to(st, { energyPop: 0.0,   duration: 0.065, ease: 'sine.inOut' }, 0.230);
+    tl.to(st, { burstSpread: 1,   duration: 0.160, ease: 'sine.out' },   0.150);
+    tl.to(st, { burstAmt: 1,      duration: 0.045, ease: 'sine.inOut' }, 0.155);
+    tl.to(st, { burstAmt: 0,      duration: 0.060, ease: 'sine.inOut' }, 0.245);
+    tl.set(st, { burstSpread: 0 }, 0.500);
 
     tl.to(st, { rigYaw: 0.0, rigRollZ: 0.0, duration: 0.050, ease: 'sine.inOut' }, 0.250);
     tl.to(st, { rigLift: 0.50, rigTiltX: rig.readingTiltX, duration: 0.030, ease: 'sine.inOut' }, 0.270);
@@ -1333,6 +1272,9 @@ export class ComicBookExperience {
     const s3 = stages[3];
     pull(s3.from + 0.02, PULL);
     tl.to(st, { closeAmt: 1, duration: 0.115, ease: 'sine.inOut' }, s3.from + 0.01);
+    tl.to(st, { burstSpread: 1, duration: 0.110, ease: 'sine.out' }, s3.from + 0.050);
+    tl.to(st, { burstAmt: 0.85, duration: 0.040, ease: 'sine.inOut' }, s3.from + 0.050);
+    tl.to(st, { burstAmt: 0, duration: 0.050, ease: 'sine.inOut' }, s3.from + 0.105);
     tl.to(st, { portalAmt: 1.0, duration: 0.080, ease: 'sine.inOut' }, s3.from + 0.075);
     tl.to(st, { landFocusX: 0.0, landSpanPages: 1.24, camElevation: 5 * DEG, camAzimuth: 0, duration: 0.115, ease: 'sine.inOut' }, s3.from + 0.01);
     tl.to(st, { portFocusX: 0.0, portSpanPages: 1.04, duration: 0.115, ease: 'sine.inOut' }, s3.from + 0.01);
@@ -1381,12 +1323,12 @@ export class ComicBookExperience {
         if (w === this._lastW && h === this._lastH) return;
         this._lastW = w;
         this._lastH = h;
-        const maxDPR = this._mobile ? CONFIG.render.maxDPRMobile : CONFIG.render.maxDPR;
         this.renderer.setSize(w, h, false);
-        this.renderer.setPixelRatio(this._qualityTier === 'low' ? 1 : Math.min(window.devicePixelRatio, maxDPR));
+        this.renderer.setPixelRatio(this._targetPixelRatio());
         this.camera.aspect = w / (h || 1);
         this.camera.updateProjectionMatrix();
         if (this._env) this._env.resize(w, h, this.camera.aspect);
+        if (this._firstFrameRecorded) this.renderer.render(this.scene, this.camera);
       }
     });
     this._resizeObserver.observe(this.canvas);
@@ -1402,8 +1344,7 @@ export class ComicBookExperience {
     this._onContextRestored = () => {
       clearTimeout(this._contextTimer);
       if (this._disposed) return;
-      const maxDPR = this._mobile ? CONFIG.render.maxDPRMobile : CONFIG.render.maxDPR;
-      this.renderer.setPixelRatio(this._qualityTier === 'low' ? 1 : Math.min(window.devicePixelRatio, maxDPR));
+      this.renderer.setPixelRatio(this._targetPixelRatio());
     };
     this.canvas.addEventListener('webglcontextlost', this._onContextLost);
     this.canvas.addEventListener('webglcontextrestored', this._onContextRestored);
@@ -1423,9 +1364,9 @@ export class ComicBookExperience {
     const idleSway = this._reducedMotion ? 0 : Math.sin(now * 0.7) * 0.004 * liftFactor;
 
     const trem = this._reducedMotion ? 0 : st.tremorAmt;
-    const tremX = trem * Math.sin(now * 46) * 0.022;
-    const tremZ = trem * Math.cos(now * 53) * 0.016;
-    const tremRoll = trem * Math.sin(now * 39) * 0.014;
+    const tremX = trem * Math.sin(now * 17) * 0.012;
+    const tremZ = trem * Math.cos(now * 14) * 0.009;
+    const tremRoll = trem * Math.sin(now * 12) * 0.01;
 
     const rx = st.rigTiltX;
     const rz = st.rigRollZ + tremRoll;
@@ -1443,10 +1384,6 @@ export class ComicBookExperience {
 
     if (!this._liftBurstFired && this._lastP < 0.205 && p >= 0.205) {
       this._liftBurstFired = true;
-      if (!this._reducedMotion && this.env && typeof this.env.triggerBurst === 'function') {
-        this._turnEnergy = Math.max(this._turnEnergy, 0.7);
-        this.env.triggerBurst(this.rig.position.y);
-      }
       this._onEvent('lift');
     } else if (p < 0.17) {
       this._liftBurstFired = false;
@@ -1485,36 +1422,6 @@ export class ComicBookExperience {
       this.bookGlowLight.color.copy(this._tmpColor);
     }
 
-    if (this._comicEnergy) {
-      const { group, pulseMesh, pulseMat, slashes } = this._comicEnergy;
-      const eAmp = Math.max(st.energyPop, this._turnEnergy * 0.7 * (1 - focus), st.portalAmt * 0.5);
-      group.visible = eAmp > 0.03;
-      if (group.visible) {
-        group.position.x = lerp(W / 2, 0, smoothstep(st.openAmt)) - (W / 2) * smoothstep(st.closeAmt);
-        const openScaleX = 1 + smoothstep(st.openAmt) * (1 - smoothstep(st.closeAmt)) * 0.52;
-        const stepT = this._reducedMotion ? 0 : Math.floor(now * 12.0) / 12.0;
-        const stepJit = this._reducedMotion ? 0 : Math.sin(stepT * 17.0) * 0.045;
-        const pScale = (0.78 + eAmp * 0.36 + stepJit * 0.5);
-        pulseMesh.scale.set(pScale * openScaleX, pScale, 1);
-        pulseMesh.rotation.z = stepT * 0.22 + st.openAmt * 0.35;
-        pulseMat.opacity = Math.min(0.88, eAmp * 0.82);
-
-        for (let i = 0; i < slashes.length; i++) {
-          const s = slashes[i];
-          const burstDist = 0.25 + eAmp * 0.48;
-          const wobble = this._reducedMotion ? 0 : Math.sin(stepT * 13.0 + i * 1.9) * 0.06;
-          s.mesh.position.set(
-            s.basePos[0] * (1 + (openScaleX - 1) * 0.92 + burstDist * 0.22),
-            s.basePos[1] * (1 + burstDist * 0.14),
-            s.basePos[2],
-          );
-          s.mesh.rotation.z = s.baseRotZ + wobble;
-          s.mesh.scale.setScalar(s.baseScale * (0.55 + eAmp * 0.62));
-          s.mat.opacity = Math.min(0.95, eAmp * 0.92);
-        }
-      }
-    }
-
     if (this._portalPrep) {
       const pAmt = smoothstepRange(0.08, 0.92, st.portalAmt);
       this._portalPrep.group.visible = pAmt > 0.02;
@@ -1547,6 +1454,7 @@ export class ComicBookExperience {
       if (points.visible) {
         mat.opacity = Math.min(0.85, eVis * 0.82);
         const posArr = geo.attributes.position.array;
+        const colArr = geo.attributes.color.array;
         const baseY = this.rig.position.y - 0.10;
         const tAnim = this._reducedMotion ? 0 : now;
         for (let i = 0; i < count; i++) {
@@ -1557,8 +1465,13 @@ export class ComicBookExperience {
           posArr[i * 3] = Math.cos(ang) * m.rad * rMul;
           posArr[i * 3 + 1] = Math.max(0.18, baseY * 0.45 + yCycle * m.lift * (0.55 + 0.45 * cAmt));
           posArr[i * 3 + 2] = Math.sin(ang) * m.rad * rMul * 0.82;
+          const fade = Math.sin((yCycle / 2.4) * Math.PI);
+          colArr[i * 3] = m.color.r * fade;
+          colArr[i * 3 + 1] = m.color.g * fade;
+          colArr[i * 3 + 2] = m.color.b * fade;
         }
         geo.attributes.position.needsUpdate = true;
+        geo.attributes.color.needsUpdate = true;
       }
     }
 
@@ -1621,11 +1534,8 @@ export class ComicBookExperience {
         if ((this._prevCloseAmt < 0.5 && st.closeAmt >= 0.5) || (this._prevCloseAmt > 0.5 && st.closeAmt <= 0.5)) {
           this._onEvent('close');
           if (!this._reducedMotion) {
-            this._turnEnergy = 1;
+            this._turnEnergy = 0.4;
             this._keyLightPulseTimer = 0.16;
-            if (this.env && typeof this.env.triggerBurst === 'function') {
-              this.env.triggerBurst(this.rig.position.y);
-            }
           }
         }
         if ((this._prevCloseAmt > 0.01 && st.closeAmt <= 0.01) || (this._prevCloseAmt < 0.99 && st.closeAmt >= 0.99)) {
@@ -1640,7 +1550,7 @@ export class ComicBookExperience {
 
     const flutterBase = (this._reducedMotion || st.leaf0 > 0.015)
       ? 0
-      : (st.tremorAmt * 0.026 * (0.6 + 0.4 * Math.sin(now * 28)) + cAmt * 0.008 * (1 - smoothstep(st.openAmt)));
+      : (st.tremorAmt * 0.026 * (0.6 + 0.4 * Math.sin(now * 9)) + cAmt * 0.008 * (1 - smoothstep(st.openAmt)));
 
     for (let i = 0; i < N; i++) {
       const t = leafTs[i];
@@ -1681,6 +1591,17 @@ export class ComicBookExperience {
 
     this._updateCtaProjection(p);
 
+    this._burst.update({
+      amount: st.burstAmt * (this._reducedMotion ? 0.5 : 1),
+      spread: this._reducedMotion ? 0.6 : st.burstSpread,
+      time: now,
+      camera: this.camera,
+      renderer: this.renderer,
+      position: this.rig.position,
+      height: H,
+      reducedMotion: this._reducedMotion,
+    });
+
     if (!this._firstRefreshDone) {
       this._firstRefreshDone = true;
       this._emitCallbacks(p, true);
@@ -1697,7 +1618,6 @@ export class ComicBookExperience {
         awakeAmt: st.awakeAmt,
         crimsonAmt: cAmt,
         signalAmt: st.signalAmt,
-        energyPop: st.energyPop,
         portalAmt: st.portalAmt,
         focus,
         ctaAmount: this._ctaAmount,
@@ -1706,6 +1626,7 @@ export class ComicBookExperience {
       });
     }
 
+    if (!this._firstFrameRecorded) this._warmUp();
     this.renderer.render(this.scene, this.camera);
 
     if (!this._firstFrameRecorded) {
@@ -1719,6 +1640,20 @@ export class ComicBookExperience {
       this._lastPerfPublish = now;
       this._publishPerfAttrs();
     }
+  }
+
+  _warmUp() {
+    const invisible = [];
+    const culled = [];
+    this.scene.traverse((node) => {
+      if (!node.visible) invisible.push(node);
+      if (node.isMesh && node.frustumCulled) culled.push(node);
+    });
+    for (const node of invisible) node.visible = true;
+    for (const node of culled) node.frustumCulled = false;
+    this.renderer.render(this.scene, this.camera);
+    for (const node of invisible) node.visible = false;
+    for (const node of culled) node.frustumCulled = true;
   }
 
   _emitCallbacks(p, force) {
@@ -2098,6 +2033,8 @@ export class ComicBookExperience {
     }
     this._pageMatMap.clear();
 
+    this._burst?.dispose();
+    this._burst = null;
     if (this._env) {
       this._env.dispose();
       this._env = null;

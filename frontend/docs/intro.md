@@ -11,7 +11,9 @@
 Everything is in `app/intro/book/`.
 
 - `ComicBookExperience.js` runs the scroll timeline. `CONFIG.stages` sets the chapters; `TURN` sets page-turn length and `PULL` how far the camera backs off during a turn. `_cornerDistance` keeps every page corner in view, so check it if the book size or field of view changes. Scroll length is the `.track` height in `intro.module.css`.
-- `focus` is 1 while the book is open. It dims the room and stops the monitor glitches, sparks and embers.
+- `focus` is 1 while the book is open. It dims the room and stops the monitor alert, sparks and embers.
+- `burst.js` draws the print-style shockwave behind the book when it rises and when it closes. `burstSpread` moves it outwards and `burstAmt` fades it, both from the scroll timeline, so it runs backwards cleanly. The book is drawn after it, which keeps the cover in front.
+- The canvas starts at the screen's own sharpness. If more than 12% of frames run late it lowers resolution in steps, down to `CONFIG.render.minDPR`. `_warmUp` draws every effect once behind the loading screen so nothing compiles mid-scroll.
 - `environment.js` builds the room. `addHotspot` makes an object clickable and `activate` sets its reaction: the lamp switches off, the monitor changes screen, the mug steams and the headphones toggle sound.
 - `sound.js` generates every sound in the browser, so there are no audio files. Sound is off until the visitor turns it on, and the choice is remembered.
 
