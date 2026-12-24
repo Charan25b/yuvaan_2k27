@@ -1,0 +1,172 @@
+@font-face { font-family: "Mantinia Gallery"; src: local("Mantinia CC"), local("MantiniaCC-Regular"), local("Mantinia"), local("Mantinia-Regular"); }
+
+.page {
+  --gold: #c39d55;
+  --bright: #f3dca0;
+  --bone: #d8cdb5;
+  --dim: #a3967b;
+  --ash: #070b0a;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--ash);
+  color: var(--bone);
+  font-family: var(--font-garamond), Georgia, serif;
+}
+.page :is(h1, h2) { font-family: "Mantinia Gallery", var(--font-cardo), Georgia, serif; font-weight: 400; margin: 0; }
+.page :is(a, button):focus-visible { outline: 2px solid var(--bright); outline-offset: 4px; }
+.embers { position: sticky; top: 0; z-index: 3; display: block; width: 100%; height: 100svh; margin-bottom: -100svh; pointer-events: none; }
+
+.hero { --px: 0; --py: 0; position: relative; height: calc(100svh - var(--header, 76px)); min-height: 520px; overflow: hidden; }
+.scene { position: absolute; inset: -3% -2%; }
+.scene img { translate: calc(var(--px) * -22px) calc(var(--py) * -16px); object-fit: cover; object-position: 50% 50%; }
+.ring { position: absolute; left: 50%; top: 32%; width: 70vh; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(circle, #ffb8474d, #e88a2a1c 38%, transparent 66%); mix-blend-mode: screen; pointer-events: none; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 80%, var(--ash)), radial-gradient(ellipse 60% 24% at 50% 56%, #030706b0, transparent); }
+.heroCopy { position: absolute; z-index: 4; inset: 0; display: grid; align-content: center; justify-items: center; padding-bottom: 7vh; text-align: center; }
+.engraved { color: #dfc083; }
+.engraved span { font-size: 1.3em; line-height: .7; }
+.heroCopy h1 { font-size: clamp(3.9rem, min(10.5vw, 18vh), 10.5rem); line-height: 1.1; padding: .06em .08em; }
+.heroLine { width: min(620px, 78vw); height: 1px; margin: 4px 0 14px; background: linear-gradient(90deg, transparent, var(--gold) 25%, var(--bright) 50%, var(--gold) 75%, transparent); }
+.heroCopy p { margin: 0; font-size: clamp(1.1rem, 1.6vw, 1.4rem); color: #ece2ca; text-shadow: 0 1px 10px #000, 0 0 4px #000; }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .engraved { background: url("/gallery/elden-ring/gold.webp") center / cover; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 1px #000) drop-shadow(0 0 16px #000a); }
+}
+
+.rest { position: relative; scroll-margin-top: calc(var(--header, 76px) - 112px); outline: none; height: 100svh; min-height: 460px; overflow: hidden; }
+.restArt { position: absolute; inset: -6% 0; }
+.restArt img { object-fit: cover; object-position: 50% 50%; }
+.rest::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--ash), transparent 20% 74%, var(--ash)); }
+.warmth { position: absolute; left: 50%; top: 75%; width: 44vh; aspect-ratio: 1.5; translate: -50% -50%; background: radial-gradient(ellipse, #ffd27a59, #e79c3017 45%, transparent 68%); mix-blend-mode: screen; pointer-events: none; }
+.discovered { position: absolute; inset: 40% 0 auto; z-index: 4; margin: 0; padding: 20px 10px; text-align: center; pointer-events: none; visibility: hidden; background: linear-gradient(transparent, #000000d9 24% 76%, transparent); font: 400 clamp(1.55rem, 5.2vw, 4.2rem) / 1.2 "Mantinia Gallery", var(--font-cardo), Georgia, serif; color: #f2d58b; text-shadow: 0 0 20px #e79c30, 0 0 3px #a86a1a; }
+
+.lands { position: relative; background: var(--ash); }
+.vista { position: absolute; inset: 0; opacity: .34; mask-image: linear-gradient(transparent, #000 24% 66%, transparent); }
+.vista img { object-fit: cover; }
+.travel { position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(28px, 5vw, 88px); align-items: center; max-width: 1400px; margin: 0 auto; padding: clamp(56px, 9vh, 110px) clamp(18px, 4vw, 64px) clamp(64px, 11vh, 130px); }
+.routes { list-style: none; margin: 0; padding: 0; }
+.routes li + li { border-top: 1px solid #c39d552b; }
+.routes a { position: relative; display: grid; grid-template-columns: 48px 1fr auto; column-gap: 18px; align-items: center; padding: clamp(12px, 1.9vh, 20px) 16px; color: inherit; text-decoration: none; }
+.routes a::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #b98b3a3d, #b98b3a14 55%, transparent); opacity: 0; transform: scaleX(.6); transform-origin: left; transition: opacity .35s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.routes a[data-active]::before { opacity: 1; transform: none; }
+.grace { position: relative; grid-row: span 2; width: 48px; height: 60px; margin: -6px 0; filter: brightness(.9) drop-shadow(0 0 5px #d98f2f); transition: filter .35s; }
+.grace img { object-fit: cover; }
+.routes a[data-active] .grace { filter: brightness(1.35) drop-shadow(0 0 8px #f0ab3f); }
+.routeName { position: relative; font: 400 clamp(1.45rem, 2.3vw, 2.15rem) / 1.15 "Mantinia Gallery", var(--font-cardo), Georgia, serif; transition: color .35s; }
+.routes a[data-active] .routeName { color: var(--bright); }
+.routeWhen { position: relative; grid-column: 2; font-size: 1.08rem; color: var(--dim); }
+.routeCount { position: relative; grid-column: 3; grid-row: 1 / span 2; font-size: 1.3rem; color: var(--gold); font-variant-numeric: lining-nums tabular-nums; }
+.routeThumb { display: none; }
+.window { position: relative; aspect-ratio: 4 / 3; border: 1px solid #8d7039; outline: 1px solid #c39d5540; outline-offset: 7px; background: #14110c; overflow: hidden; }
+.window img { object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity .6s, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
+.window img[data-active] { opacity: 1; transform: none; }
+
+.bar { position: sticky; top: var(--header, 76px); z-index: 10; background: #070b0af5; border-block: 1px solid #c39d5533; }
+.track { overflow-x: auto; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+.links { position: relative; display: flex; width: max-content; margin: 0 auto; padding: 0 12px; }
+.links a { padding: 13px clamp(14px, 2vw, 30px); min-height: 46px; font: 400 .98rem / 20px "Mantinia Gallery", var(--font-cardo), Georgia, serif; white-space: nowrap; color: var(--dim); text-decoration: none; transition: color .3s; }
+.links a:is(:hover, [aria-current]) { color: var(--bright); }
+.links a:focus-visible { outline-offset: -4px; }
+.mark { position: absolute; left: 0; bottom: 0; width: 100px; height: 2px; transform-origin: left; background: linear-gradient(90deg, transparent, var(--bright), transparent); visibility: hidden; }
+
+.region { position: relative; scroll-margin-top: calc(var(--header, 76px) + 47px - 112px); }
+.banner { position: relative; height: min(76svh, 760px); min-height: 380px; overflow: hidden; }
+.lead { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.leadImage { position: absolute; inset: -8% 0; }
+.leadImage img { object-fit: cover; filter: brightness(.72) saturate(.85); }
+.lead:focus-visible { outline-offset: -6px !important; }
+.lead::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#070b0acc, transparent 20% 66%, var(--ash)), radial-gradient(ellipse 52% 40% at 50% 52%, #070b0ab8, transparent); }
+.areaName { position: absolute; z-index: 4; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; pointer-events: none; padding: 46px 16px 0; }
+.areaName h2 { font-size: clamp(2.6rem, 7.2vw, 6.4rem); line-height: 1.08; color: #f1e7d0; text-shadow: 0 0 26px #000, 0 2px 6px #000c; outline: none; }
+.rule { width: min(620px, 78vw); height: 1px; margin: 14px 0 12px; background: linear-gradient(90deg, transparent, var(--gold) 22%, var(--bright) 50%, var(--gold) 78%, transparent); }
+.areaName p { margin: 0; font-size: clamp(1.15rem, 1.7vw, 1.45rem); text-shadow: 0 1px 8px #000, 0 0 3px #000; }
+
+.wall { --row: 250px; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 18px clamp(12px, 2.4vw, 40px) clamp(70px, 12vh, 140px); position: relative; z-index: 4; }
+.wall::after { content: ""; flex: 1000 1 0; }
+.card { flex: var(--r) 1 calc(var(--r) * var(--row)); aspect-ratio: var(--r); min-width: 0; }
+.card button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; overflow: hidden; background: #17130d; cursor: zoom-in; }
+.card img { object-fit: cover; filter: brightness(.88) saturate(.9); transition: transform .9s cubic-bezier(.16, 1, .3, 1), filter .5s; }
+.card button::after { content: ""; position: absolute; inset: 7px; border: 1px solid #f3dca0b3; opacity: 0; transform: scale(1.03); transition: opacity .35s, transform .6s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+.label { position: absolute; inset: auto 0 0; padding: 40px 20px 17px; text-align: left; font: 400 1.12rem / 1.2 var(--font-garamond), Georgia, serif; color: #f3ead5; background: linear-gradient(transparent, #070b0ae0); opacity: 0; transform: translateY(12px); transition: opacity .35s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.card button:focus-visible :is(.label), .card button:focus-visible::after { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .card button:hover img { transform: scale(1.045); filter: none; }
+  .card button:hover .label, .card button:hover::after { opacity: 1; transform: none; }
+}
+
+.veil { position: fixed; inset: 0; z-index: 30; display: none; background: #030505; }
+.loading { position: absolute; inset: 0; visibility: hidden; }
+.loading[data-active] { visibility: visible; }
+.loading img { object-fit: cover; }
+.loading::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, #030505e6 88%), radial-gradient(circle, transparent 50%, #030505b0); }
+.veilCopy { position: absolute; inset: auto clamp(20px, 5vw, 80px) clamp(28px, 7vh, 70px); }
+.veilCopy p { margin: 0 0 14px; font: 400 clamp(1.9rem, 3.8vw, 3.2rem) / 1.1 "Mantinia Gallery", var(--font-cardo), Georgia, serif; color: #f1e7d0; }
+.progress { display: block; height: 2px; background: #c39d5538; }
+.progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--bright)); transform-origin: left; }
+
+.close { position: relative; z-index: 4; min-height: min(88svh, 820px); display: grid; align-content: end; justify-items: center; padding: 40vh 18px clamp(24px, 4vh, 44px); overflow: hidden; text-align: center; }
+.closeArt { position: absolute; inset: -6% 0; }
+.closeArt img { object-fit: cover; object-position: 58% 0; }
+.close::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--ash), transparent 26% 48%, var(--ash) 96%); }
+.close > :is(a, p) { position: relative; z-index: 1; }
+.close a { display: inline-flex; align-items: center; min-height: 54px; padding: 0 34px; border-block: 1px solid var(--gold); background: linear-gradient(90deg, transparent, #070b0acc 20% 80%, transparent); color: var(--bright); text-decoration: none; font: 400 1.45rem / 1 "Mantinia Gallery", var(--font-cardo), Georgia, serif; }
+.close p { margin: clamp(30px, 7vh, 70px) 0 0; font-size: 1rem; line-height: 1.45; color: #b5aa92; }
+
+.inspect { --shade: 1; position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: rgb(5 8 8 / calc(var(--shade) * .97)); color: var(--bone); font-family: var(--font-garamond), Georgia, serif; }
+.inspect[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.inspect::backdrop { background: none; }
+.stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 26px clamp(12px, 5vw, 90px) 18px; container-type: size; touch-action: pan-y pinch-zoom; }
+.plate { grid-area: 1 / 1; position: relative; width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); background: #17130d center / cover; box-shadow: 0 0 0 1px #8d7039, 0 0 90px #b9791f26; }
+.leaving { pointer-events: none; }
+.details { position: relative; display: grid; grid-template-columns: auto minmax(0, 640px) auto; justify-content: center; align-items: center; gap: clamp(8px, 3vw, 44px); padding: 16px 14px max(20px, env(safe-area-inset-bottom)); }
+.line { position: absolute; top: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--bright) 50%, var(--gold) 70%, transparent); }
+.words { display: grid; gap: 5px; text-align: center; min-height: 62px; align-content: center; }
+.words p { margin: 0; }
+.caption { font-size: clamp(1.25rem, 2vw, 1.65rem); line-height: 1.2; color: #f1e7d0; text-wrap: balance; }
+.origin { font-size: 1.05rem; color: var(--dim); }
+.origin span { margin-left: 1.1em; color: var(--gold); font-variant-numeric: lining-nums; }
+.step { display: grid; place-items: center; width: 52px; height: 52px; border: 0; background: none; color: var(--gold); cursor: pointer; transition: color .25s; }
+.step svg { width: 30px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.step:hover { color: var(--bright); }
+.shut { position: absolute; top: 12px; right: 14px; z-index: 2; min-width: 64px; height: 44px; padding: 0 16px; border: 1px solid #8d7039; background: #070b0ad9; color: var(--bright); font: 400 1.1rem / 1 var(--font-garamond), Georgia, serif; cursor: pointer; }
+.shut:hover { background: #2b2214; }
+
+@media (orientation: portrait) {
+  .heroCopy { padding-bottom: 0; }
+  .heroCopy h1 { font-size: clamp(3.4rem, 17.4vw, 9rem); }
+  .ring { width: 110vw; }
+  .rest { height: 58svh; }
+  .warmth { width: 80vw; }
+}
+@media (max-width: 900px) {
+  .travel { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
+  .window { display: none; }
+  .routes a { grid-template-columns: 40px 1fr auto 92px; column-gap: 12px; padding: 12px 6px; }
+  .routes a:not(:active)::before { opacity: 0; }
+  .grace { width: 40px; height: 50px; }
+  .routeThumb { position: relative; display: block; grid-column: 4; grid-row: 1 / span 2; width: 92px; height: 58px; border: 1px solid #8d703999; overflow: hidden; }
+  .routeThumb img { object-fit: cover; }
+  .routes a[data-active] .routeName { color: inherit; }
+}
+@media (max-width: 1099px) { .rest { scroll-margin-top: calc(var(--header, 76px) - 98px); } .region { scroll-margin-top: calc(var(--header, 76px) + 47px - 98px); } }
+@media (max-width: 1200px) { .wall { --row: 200px; } }
+@media (max-width: 700px) {
+  .wall { --row: 86px; gap: 6px; padding-inline: 10px; }
+  .card[data-wide] { flex-basis: 100%; }
+  .banner { height: 62svh; }
+  .label { display: none; }
+  .stage { padding: 66px 0 14px; }
+  .details { padding-inline: 4px; gap: 2px; grid-template-columns: 48px minmax(0, 1fr) 48px; }
+  .step { width: 48px; }
+  .words { min-height: 86px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero { min-height: 300px; }
+  .stage { padding: 10px 90px 8px; }
+  .details { padding-block: 6px; }
+  .words { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .embers { display: none; }
+  .page :is(img, a, span, button)::before, .page :is(img, a, span, button)::after, .page :is(img, a, span, button) { transition: none; }
+}
