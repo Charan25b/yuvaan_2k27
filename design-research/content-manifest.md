@@ -1,0 +1,15 @@
+# Yuvaan archive inventory
+The dated text is based on downloaded official annual reports 2015–16, 2016–17, 2017–18, 2018–19 and 2022–23, plus official campus-life and MUN sites, with source links in each world. The 2023 report pages 55–56 establish the festival dates, theme, activities, performers, supporting organisations and workshop. Pages 46, 48 and 49 identify club-led activities. All historical facts are year-labelled.
+
+## Remaining evidence gaps
+The Drive originals are now accessible via organiser-provided ZIP exports. Original video/after movie footage, 2024 original photographs and full programme, approved personal testimonies and poetry, precise 2025 full programme and artist identities, and 2022 details remain pending. The user confirms the 2026 main festival did not take place. The current project supplies the planned 2027 dates and location.
+
+Official Instagram handle verified from the previous Yuvaan site: https://www.instagram.com/yuvaan_iiitg/. Its unauthenticated page exposed account metadata only. The selected Drive and annual-report photographs now supply actual festival visuals.
+
+## Approved festival media
+The organiser explicitly approved IIITG annual-report photographs for reuse with year and institute credit. Originals extracted from the downloaded PDFs, transformed only to small local WebP files (2016 rendered photo crop retains report framing). See the runtime archive registry at frontend/app/about/worlds/archive.tsx for filenames, dimensions, exact factual captions and source pages. No artist identity is inferred from a general festival photo. 2017 yearbook/programme from PDF p34, 2023 MUN/music/dance/tabla from p69, cultural dance from p70, speaker/presentation/night stage/group from p71. Photos are illustrations of those historical editions, never a 2027 lineup.
+
+## Organiser Drive archive accessed
+The user downloaded DAY1, Day2 and New folder ZIPs from their signed-in browser. All three archives were inspected as contact sheets. DAY1 and Day2 cameras record 1 and 2 March 2025; photographed Yuvaan 2025 stage banners corroborate the edition. The third archive includes 2022–23 general campus images and other festivals; only directly identifiable Yuvaan 2023 images were selected. Where a 2023 camera date precedes the official main festival dates, the public caption uses the verified year rather than an exact day. Selected originals, timestamps, caption, approval and folder provenance are recorded in drive-media-manifest.json. Private Drive folder links are kept in the local manifest, and image captions credit Yuvaan media archive in the public interface. Original ZIPs remain in the user's workspace.
+
+The public organiser LinkedIn recap (https://in.linkedin.com/in/yuvaan-iiitg-53158817b), revalidated through web search, explicitly identifies the sixth edition, Enchanted Carnival Escapade, as three days and credits Elina Chauhan with its closing performance. These facts appear in Graduation and House of Balloons respectively.

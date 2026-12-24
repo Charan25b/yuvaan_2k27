@@ -262,7 +262,6 @@
 }
 .contact span { font: bold 1em/1 sans-serif; }
 .contact:hover { background: #ffe889; }
-/* Keep the distressing on the paper, independent of the scrolling text. */
 .wear {
   position: absolute;
   inset: 0;
@@ -291,7 +290,6 @@
   .copy { gap: 12px; }
 }
 
-/* On phones the whole printed sheet travels together, including its controls. */
 @media (width < 760px), (pointer: coarse) and (height < 540px) {
   .dialog {
     --leaf: 100%;

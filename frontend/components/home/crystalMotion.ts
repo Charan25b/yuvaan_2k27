@@ -52,8 +52,6 @@ export function useCrystalMotion(stage: RefObject<HTMLDivElement | null>, positi
       return;
     }
 
-    // Sample the curved track by distance. Transform and opacity are animated
-    // by the compositor at its own refresh rate, independently of sample count.
     const segments = Math.max(2, Math.ceil(Math.abs(target - from) * 12));
     const animations = Array.from(element.children, (slot, index) => {
       const frames = Array.from({ length: segments + 1 }, (_, sample) =>

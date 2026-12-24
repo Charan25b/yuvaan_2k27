@@ -56,7 +56,6 @@ export function Badge({
   ...props
 }: BadgeProps) {
   void comicStamp;
-  // STRICTLY STATIC: NO HOVER ANIMATIONS, NO TILTS
   return (
     <span
       className={`comic-tagline inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-black tracking-wider uppercase rounded-md select-none pointer-events-none transition-none transform-none ${variantStyles[variant]} ${className}`}

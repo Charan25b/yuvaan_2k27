@@ -2,7 +2,8 @@
 
 import { ComicCover } from "./ComicCover";
 import { type CSSProperties, useRef } from "react";
-import type { EventItem } from "@/lib/data/festivalData";
+import { useItems } from "@/components/content/ContentProvider";
+import { EVENTS_DATA, type EventItem } from "@/lib/data/festivalData";
 import { eventArt } from "@/lib/data/eventArt";
 import { EventBook, selectEventBook } from "./EventBook";
 import { WebNetwork } from "./WebNetwork";
@@ -25,7 +26,6 @@ function ComicBook({ event, index }: { event: EventItem; index: number }) {
         aria-label={`Open ${event.title} book`} aria-haspopup="dialog"
         onClick={e => { e.currentTarget.focus({ preventScroll: true }); selectEventBook(event.slug); }}>
         <ComicCover event={event} artwork={artwork} issue={index + 1} lazy={index >= 3} />
-        {/* These points move with the printed cover, including during perspective transforms. */}
         {["tl", "tr", "bl", "br"].map(corner => (
           <span key={corner} data-corner={corner} className={styles.corner} aria-hidden="true" />
         ))}
@@ -34,7 +34,8 @@ function ComicBook({ event, index }: { event: EventItem; index: number }) {
   );
 }
 
-export function ComicVault({ events }: { events: EventItem[] }) {
+export function ComicVault() {
+  const events = useItems("events", EVENTS_DATA);
   const grid = useRef<HTMLUListElement>(null);
   return (
     <>

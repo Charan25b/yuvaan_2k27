@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { useMotion } from "./useMotion";
 
-// A procedural marker: no sprites, images, filters, or animation dependencies.
 export const MARKER_SETTINGS = {
   desktop: { maxPoints: 96, lifetime: 900, width: 10 },
   touch: { maxPoints: 72, lifetime: 720, width: 7 },
@@ -79,7 +78,6 @@ export function PointerTrails() {
       points = []; touchId = null; lift(); clear();
     };
     const resize = () => {
-      // A collapsing mobile browser bar must not cancel the active touch gesture.
       if (width !== innerWidth) reset();
       width = innerWidth; height = innerHeight;
       const dpr = Math.min(devicePixelRatio || 1, lowPower ? 1 : 1.5);
@@ -111,8 +109,6 @@ export function PointerTrails() {
         const step = Math.hypot(pen.x - previous.x, pen.y - previous.y);
         if (fresh || step > .25) {
           distance += step;
-          // Fast strokes narrow like a felt nib; the small variation is fixed
-          // to distance, so the dry-ink texture never jitters while fading.
           const pressure = 1 - Math.min(step / delta / 3, .4);
           penWidth += (settings.width * pressure - penWidth) * .4;
           const color = inkColor(distance);
@@ -139,7 +135,6 @@ export function PointerTrails() {
         const after = points[i + 1]?.stroke === p.stroke ? points[i + 1] : p;
         const start = midpoint(before, p);
         const end = midpoint(p, after);
-        // A tiny nib dash also gives a single tap a visible, fading ink mark.
         if (before === p && after === p) { start.x -= 1; end.x += 1; end.y -= 1; }
         const fade = (1 - (now - p.born) / p.life) ** 1.4;
         paint(start, p, end, 0, p.width + 1.5, "#142039", fade * .18);
@@ -152,7 +147,6 @@ export function PointerTrails() {
     const move = (point: Point, kind: Mode) => {
       if (document.hidden) return;
       if (mode !== kind) { reset(); mode = kind; penWidth = MARKER_SETTINGS[kind].width; }
-      // Start a fresh stroke after a large pointer jump or switching windows.
       if (target && Math.hypot(point.x - target.x, point.y - target.y) > 240) lift();
       target = point;
       if (!frame) frame = requestAnimationFrame(draw);
@@ -171,8 +165,6 @@ export function PointerTrails() {
     const pointerUp = () => {
       if (cursor) cursor.dataset.pressed = "false";
     };
-    // Passive Touch Events keep delivering positions during native page scrolling.
-    // We never preventDefault, capture a pointer, or change touch-action.
     const endTouch = () => { touchId = null; suppressMouseUntil = performance.now() + 700; lift(); };
     const startTouch = (event: TouchEvent) => {
       if (event.touches.length !== 1 || (event.target as Element).closest(interactive)) { endTouch(); return; }
@@ -194,7 +186,6 @@ export function PointerTrails() {
       if (mode === "desktop") {
         lift();
       } else if (touchId !== null) {
-        // Clear the touch trail once a gesture becomes page scrolling.
         reset();
       }
     };

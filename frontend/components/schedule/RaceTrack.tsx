@@ -29,9 +29,6 @@ import {
   KERB_WIDTH,
 } from "./trackGeometry";
 
-// --------------------------------------------------
-// TYPES
-// --------------------------------------------------
 
 type Event = {
   id: number;
@@ -52,9 +49,6 @@ type Props = {
 
 type CameraMode = "overview" | "chase";
 
-// --------------------------------------------------
-// SECTOR COLORS
-// --------------------------------------------------
 
 const SECTOR_COLORS = [
   "#d9362b",
@@ -63,13 +57,9 @@ const SECTOR_COLORS = [
   "#528eae",
 ];
 
-// Tuned orientation & scale so the circuit spans cleanly above the bottom strip
 const CIRCUIT_ROTATION_Y = Math.PI / 2;
 const CIRCUIT_SCALE = 1.45;
 
-// --------------------------------------------------
-// TRACK BOUNDS HELPER
-// --------------------------------------------------
 
 function getTransformedCurveBounds(
   curve: THREE.CatmullRomCurve3,
@@ -97,9 +87,6 @@ function getTransformedCurveBounds(
   return { center, size };
 }
 
-// --------------------------------------------------
-// TRACK
-// --------------------------------------------------
 
 function Track({
   curve,
@@ -196,7 +183,6 @@ function Track({
 
   return (
     <group>
-      {/* Road base */}
 
       <mesh
         geometry={roadGeometry}
@@ -210,7 +196,6 @@ function Track({
         />
       </mesh>
 
-      {/* Four coloured sectors */}
 
       {sectorGeometries.map((geometry, index) => (
         <mesh
@@ -231,7 +216,6 @@ function Track({
         </mesh>
       ))}
 
-      {/* Road edges */}
 
       {edgeGeometries.map((geometry, index) => (
         <mesh
@@ -246,9 +230,6 @@ function Track({
   );
 }
 
-// --------------------------------------------------
-// TRACK KERBS
-// --------------------------------------------------
 
 function TrackKerbs({
   curve,
@@ -329,9 +310,6 @@ function TrackKerbs({
   );
 }
 
-// --------------------------------------------------
-// SECTOR EVENT BANNERS
-// --------------------------------------------------
 
 function EventMarkers({
   curve,
@@ -344,7 +322,6 @@ function EventMarkers({
   selectedEvent: number;
   calloutRefs: RefObject<(HTMLDivElement | null)[]>;
 }) {
-  // Offsets [dx, dy, dz] in local curve space around each sector midpoint
   const bannerOffsets: [number, number, number][] = [
     [0, 0, 40],
     [0, 0 , 16],
@@ -364,8 +341,6 @@ function EventMarkers({
     };
   });
 
-  // The outer React tree owns the labels. Project their positions here so
-  // route caching can hide the canvas without tearing down nested DOM roots.
   useFrame(({ camera, size }) => {
     const markerGroup = group.current;
     if (!markerGroup) return;
@@ -391,7 +366,6 @@ function EventMarkers({
 
         return (
           <group key={event.id}>
-            {/* Leader line from track marker to callout */}
 
             <Line
               points={[
@@ -409,7 +383,6 @@ function EventMarkers({
               opacity={0.9}
             />
 
-            {/* Track marker */}
 
             <mesh position={anchorPoint}>
               <sphereGeometry args={[0.24, 24, 24]} />
@@ -421,7 +394,6 @@ function EventMarkers({
               />
             </mesh>
 
-            {/* Active marker ring */}
 
             {isActive && (
               <mesh
@@ -546,9 +518,6 @@ function SectorCallouts({ events, selectedEvent, calloutRefs }: {
   );
 }
 
-// --------------------------------------------------
-// RACE CAR
-// --------------------------------------------------
 
 function RaceCar() {
   const { scene } = useGLTF(
@@ -573,9 +542,6 @@ function RaceCar() {
   return <primitive object={car} />;
 }
 
-// --------------------------------------------------
-// RACING WORLD
-// --------------------------------------------------
 
 function RacingWorld({
   curve,
@@ -704,7 +670,6 @@ function RacingWorld({
 
       state.camera.lookAt(lookAtTarget.current);
     } else {
-      // Larger framing above the bottom event strip
       const dominantSpan = Math.max(
         size.x * 0.65,
         size.z * 0.95,
@@ -741,9 +706,6 @@ function RacingWorld({
   );
 }
 
-// --------------------------------------------------
-// CIRCUIT
-// --------------------------------------------------
 
 function Circuit({
   curve,
@@ -766,7 +728,6 @@ function Circuit({
 
   return (
     <>
-      {/* Shared ground plane */}
 
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
@@ -780,7 +741,6 @@ function Circuit({
         />
       </mesh>
 
-      {/* Rotated & scaled circuit assembly */}
 
       <group
         rotation={[0, CIRCUIT_ROTATION_Y, 0]}
@@ -813,9 +773,6 @@ function Circuit({
   );
 }
 
-// --------------------------------------------------
-// MAIN COMPONENT
-// --------------------------------------------------
 
 export default function RaceTrackScene({
   day,
@@ -842,9 +799,6 @@ export default function RaceTrackScene({
     | null
   >(null);
 
-  // ------------------------------------------------
-  // VISIBILITY OBSERVER
-  // ------------------------------------------------
 
   useEffect(() => {
     const element = canvasContainerRef.current;
@@ -863,9 +817,6 @@ export default function RaceTrackScene({
     return () => observer.disconnect();
   }, []);
 
-  // ------------------------------------------------
-  // LOAD SVG
-  // ------------------------------------------------
 
   useEffect(() => {
     let cancelled = false;
@@ -900,9 +851,6 @@ export default function RaceTrackScene({
     };
   }, [trackFile]);
 
-  // ------------------------------------------------
-  // CREATE TRACK CURVE
-  // ------------------------------------------------
 
   const currentTrackAsset =
     trackAsset?.trackFile === trackFile
@@ -933,13 +881,9 @@ export default function RaceTrackScene({
     trackLoadError ||
     (svgText !== null && !curve);
 
-  // ------------------------------------------------
-  // RENDER
-  // ------------------------------------------------
 
   return (
     <div className="race-scene">
-      {/* CAMERA CONTROLS */}
 
       <div className="race-camera-controls">
         <button
@@ -965,7 +909,6 @@ export default function RaceTrackScene({
         </button>
       </div>
 
-      {/* THREE JS CANVAS */}
 
       <div
         ref={canvasContainerRef}
@@ -1029,7 +972,6 @@ export default function RaceTrackScene({
         </Canvas>
         {curve && <SectorCallouts events={events} selectedEvent={selectedEvent} calloutRefs={calloutRefs} />}
 
-        {/* LOADING / ERROR */}
 
         {!curve && (
           <div
@@ -1046,7 +988,6 @@ export default function RaceTrackScene({
         )}
       </div>
 
-      {/* COMPACT EVENT STRIP */}
 
       <div className="race-event-strip race-event-strip-compact">
         {events.map((event, index) => {
@@ -1110,7 +1051,6 @@ export default function RaceTrackScene({
         })}
       </div>
 
-      {/* RACE HUD */}
 
       <div className="race-hud">
         <span>DAY 0{day}</span>

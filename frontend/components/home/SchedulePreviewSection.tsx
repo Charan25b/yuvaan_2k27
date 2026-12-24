@@ -60,7 +60,6 @@ export function SchedulePreviewSection() {
               >
                 <CardHeader>
                   <div className="flex items-center justify-between mb-3 gap-2">
-                    {/* Clickable Day badge that routes to that specific day on /schedule */}
                     <Link
                       href={`/schedule?day=${d.dayId}#day-${d.dayId}`}
                       className={`comic-small-box ${d.dayTilt} inline-flex items-center px-3 py-1 rounded-md bg-white border-2 border-[#121110] font-black text-xs text-[#121110] shadow-[2.5px_2.5px_0px_#121110] select-none cursor-pointer hover:bg-[#F2AE30] hover:text-[#121110] hover:shadow-[3.5px_3.5px_0px_#121110] transition-all`}
@@ -69,7 +68,6 @@ export function SchedulePreviewSection() {
                       {d.dayNumber}
                     </Link>
 
-                    {/* Tagline: strictly static without hover animation */}
                     <Badge variant={d.taglineVariant} className="text-[10px]">
                       {d.subtitle}
                     </Badge>
@@ -82,14 +80,11 @@ export function SchedulePreviewSection() {
                   </CardDescription>
                 </CardHeader>
 
-                {/* 4 distinct non-interactive mini-boxes: SOLID BLACK TEXT FOR CLARITY, NO POINTER ON HOVER */}
                 <div className="p-6 pt-0 mt-auto">
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    {/* Box 1: Scheduled Slot Label -> Black text, non-interactive */}
                     <div className="schedule-meta-box p-2 rounded-lg bg-white border-2 border-[#121110] font-black text-[10px] uppercase text-[#121110] shadow-[2.5px_2.5px_0px_#121110] text-center select-none cursor-default pointer-events-none">
                       Scheduled Slot<br/>{d.item?.time}
                     </div>
-                    {/* Box 3: Stage Location Label -> Black text, non-interactive */}
                     <div className="schedule-meta-box p-2 rounded-lg bg-white border-2 border-[#121110] font-black text-[10px] uppercase text-[#121110] shadow-[2.5px_2.5px_0px_#121110] text-center select-none cursor-default pointer-events-none">
                       Stage Location<br/>{d.item?.venue}
                     </div>

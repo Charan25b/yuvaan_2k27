@@ -6,7 +6,12 @@ import { collection, deviceNames, type Album, type Format } from "./collection";
 import { useSoundtrack } from "./useSoundtrack";
 import Worlds,{preloadWorld} from "./Worlds";
 import styles from "./studio.module.css";
-import {PLAYBACK_MS,RETURN_MS} from "./playback";
+import {isLoaded,playbackMs,RETURN_MS,REVEAL_MS} from "./playback";
+import SpotifyPlayer from "./SpotifyPlayer";
+import {albumListening} from "./spotify";
+import {albumSongs,songPage,studioSong} from "./songs";
+import {ListeningContext,type Station} from "./listening";
+import {calm,gsap,useGSAP,useTouchFeedback} from "./motion";
 import {readWebGLSupport,serverWebGL,subscribeWebGL} from "./webgl";
 
 const Room=dynamic(()=>import("./Room3D"),{ssr:false,loading:()=>null});
@@ -40,7 +45,15 @@ export default function AboutExperience() {
   const revealTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const worldRef=useRef<HTMLDivElement>(null);
   const collectionButton=useRef<HTMLButtonElement>(null);
-  const audio=useSoundtrack(phase==="world"&&album?album.track:0);
+  const [station,setStation]=useState<Station|null>(null);
+  const studio=useRef<HTMLDivElement>(null);
+  useTouchFeedback(studio);
+  const [spotifyOpen,setSpotifyOpen]=useState(false);
+  const inWorld=phase==="world"&&album!==null;
+  const listening=inWorld?albumListening[album.id]??station?.listening??null:null;
+  const song=album&&(inWorld||phase==="approach")?albumSongs[album.id]??(inWorld?station?.song:null)??studioSong:studioSong;
+  const audio=useSoundtrack(song,(phase==="approach"&&album!==null&&isLoaded(album.format))||(Boolean(listening)&&spotifyOpen));
+  const sounding=audio.status==="playing";
   const clear=()=>{transportAudio.current?.pause();transportAudio.current=null;if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}if(revealTimer.current!==null){clearTimeout(revealTimer.current);revealTimer.current=null;}};
   const onReady=useCallback(()=>setReady(true),[]);
   const onUnavailable=useCallback(()=>setFallback(true),[]);
@@ -50,6 +63,7 @@ export default function AboutExperience() {
     setCollectionOpen(false);
     setDevice(null);
     setAlbum(item);
+    setSpotifyOpen(false);
     setRevealing(false);
     preloadWorld(item.id);
     setVisited(old=>old.includes(item.id)?old:[...old,item.id]);
@@ -57,19 +71,20 @@ export default function AboutExperience() {
     if(reduced||fallback){setPhase("world");return;}
     if(item.format==="notebook"){setPhase("approach");timer.current=setTimeout(()=>{setPhase("world");timer.current=null;},850);return;}
     setPhase("approach");
-    if(audio.enabled){
+    if(sounding){
       const effect=new Audio(`/about/audio/transport-${item.format}.wav`);
-      effect.volume=audio.volume*.45;transportAudio.current=effect;
+      effect.volume=audio.volume*.7;transportAudio.current=effect;
       void effect.play().catch(()=>{});
     }
-    revealTimer.current=setTimeout(()=>setRevealing(true),PLAYBACK_MS-650);
-    timer.current=setTimeout(()=>{setPhase("world");timer.current=null;},PLAYBACK_MS);
-  },[reduced,fallback,audio.enabled,audio.volume]);
+    revealTimer.current=setTimeout(()=>setRevealing(true),playbackMs(item.format)-REVEAL_MS);
+    timer.current=setTimeout(()=>{setPhase("world");timer.current=null;},playbackMs(item.format));
+  },[reduced,fallback,sounding,audio.volume]);
 
   const toStudio=useCallback(()=>{
     clear();
     setRevealing(Boolean(worldRef.current));
     window.history.pushState(null,"",window.location.pathname+window.location.search);
+    setSpotifyOpen(false);
     if(reduced||fallback||album?.format==="notebook"){setAlbum(null);setPhase("room");return;}
     setPhase("return");
     timer.current=setTimeout(()=>{setAlbum(null);setPhase("room");setRevealing(false);timer.current=null;},RETURN_MS);
@@ -92,6 +107,7 @@ export default function AboutExperience() {
       clear();
       setRevealing(false);
       const item=collection.find(x=>x.id===window.location.hash.slice(1));
+      setSpotifyOpen(false);
       setAlbum(item??null);setPhase(item?"world":"room");
       if(item)setVisited(old=>old.includes(item.id)?old:[...old,item.id]);
     };
@@ -121,7 +137,24 @@ export default function AboutExperience() {
     window.addEventListener("keydown",listener);return ()=>window.removeEventListener("keydown",listener);
   },[collectionOpen,phase,toStudio]);
 
-  return <div className={styles.studio} data-native-cursor data-phase={phase} data-immersive={phase!=="room"||collectionOpen} data-ready={ready} data-fallback={fallback}>
+  useGSAP(()=>{
+    if(!collectionOpen||calm())return;
+    const drawer=studio.current?.querySelector("#studio-collection");if(!drawer)return;
+    const below=matchMedia("(max-width:700px)").matches?1:-1;
+    gsap.timeline()
+      .fromTo(drawer,{clipPath:below>0?"inset(100% 0% 0% 0% round 8px)":"inset(0% 0% 100% 0% round 8px)"},{clipPath:"inset(0% 0% 0% 0% round 8px)",duration:.6,clearProps:"clipPath"})
+      .from(drawer.querySelectorAll("button"),{y:14*below,autoAlpha:0,duration:.5,stagger:.022,clearProps:"all"},.08);
+  },{scope:studio,dependencies:[collectionOpen,device],revertOnUpdate:true});
+  useGSAP(()=>{
+    if(phase!=="approach"||calm())return;
+    gsap.from("[data-caption]>*",{yPercent:110,autoAlpha:0,duration:.8,stagger:.08,delay:.25});
+    gsap.from("[data-skip]",{autoAlpha:0,duration:.5,delay:.6});
+  },{scope:studio,dependencies:[phase],revertOnUpdate:true});
+  useGSAP(()=>{
+    if(!calm())gsap.from("[data-song]>*",{y:12,autoAlpha:0,duration:.6,stagger:.05,clearProps:"all"});
+  },{scope:studio,dependencies:[song.id],revertOnUpdate:true});
+
+  return <div ref={studio} className={styles.studio} data-native-cursor data-phase={phase} data-immersive={phase!=="room"&&phase!=="return"} data-ready={ready} data-fallback={fallback}>
     <div className={styles.roomLayer} aria-hidden={phase==="world"&&album?.format!=="notebook"}>
       <div className={styles.roomFallback}/>
       {webGL===true&&!fallback&&<SceneBoundary onError={onUnavailable}><Room paused={phase==="world"&&ready} returning={phase==="return"} target={phase!=="room"?album:null} interactive={phase==="room"&&!collectionOpen} reduced={reduced} onSelect={navigate} onDevice={onDevice} onReady={onReady} onUnavailable={onUnavailable} /></SceneBoundary>}
@@ -129,8 +162,8 @@ export default function AboutExperience() {
       {!ready&&!fallback&&<div className={styles.loading}>Preparing the studio…</div>}
     </div>
     {phase==="room"&&<h1 className={styles.srOnly}>About Yuvaan</h1>}
-    {phase==="approach"&&album&&<><div className={styles.playbackCaption}><strong>{album.title}</strong><span>{album.artist}</span></div><button className={styles.skipButton} onClick={skip}>Skip playback →</button></>}
-    {album&&(phase==="world"||((phase==="return"||phase==="approach")&&revealing))&&<div ref={worldRef} className={styles.worldLayer} data-world={album.id} data-returning={phase==="return"} inert={phase!=="world"} tabIndex={-1}><Worlds key={album.id} album={album} onClose={toStudio}/></div>}
+    {phase==="approach"&&album&&!revealing&&<><div className={styles.playbackCaption} data-caption><strong>{album.title}</strong><span>{album.artist}</span></div><button className={styles.skipButton} data-skip onClick={skip}>Skip playback →</button></>}
+    {album&&(phase==="world"||((phase==="return"||phase==="approach")&&revealing))&&<div ref={worldRef} className={styles.worldLayer} data-world={album.id} data-returning={phase==="return"} inert={phase!=="world"} tabIndex={-1}><ListeningContext value={setStation}><Worlds key={album.id} album={album} onClose={toStudio}/></ListeningContext></div>}
     {(phase==="world"||phase==="approach")&&<button className={styles.backButton} onClick={toStudio}>← Back to studio</button>}
 
     {phase==="room"&&<div className={styles.collectionControls}>
@@ -146,6 +179,12 @@ export default function AboutExperience() {
       </div>}
     </div>}
 
-    <aside className={styles.player} aria-label="Background soundtrack"><button className={styles.playButton} onClick={()=>{if(audio.enabled){transportAudio.current?.pause();transportAudio.current=null;}audio.toggle();}} aria-label={audio.enabled?"Pause soundtrack":"Enable soundtrack"} aria-pressed={audio.enabled}><i className={audio.enabled?styles.pauseIcon:styles.playIcon}/></button><div className={styles.trackInfo}><span>{audio.error?"Audio unavailable · retry":audio.enabled?"ORIGINAL STUDIO LOOP":"ENABLE SOUND"}</span><strong>{phase==="world"&&album?album.chapter:"Studio ambience"}</strong></div><label className={styles.volume}><span className={styles.srOnly}>Volume</span><input type="range" value={audio.volume} min={0} max={1} step={.05} onChange={e=>audio.setVolume(Number(e.target.value))}/></label></aside>
+    {listening&&spotifyOpen?<SpotifyPlayer key={listening.uri} listening={listening} onClose={()=>setSpotifyOpen(false)}/>
+    :<aside className={styles.player} aria-label="Music">
+      <button className={styles.playButton} data-sound-toggle onClick={()=>{if(sounding){transportAudio.current?.pause();transportAudio.current=null;}audio.toggle();}} aria-label={sounding?`Pause ${song.title}`:`Play ${song.title}`} aria-pressed={sounding}><i className={sounding?styles.pauseIcon:styles.playIcon}/></button>
+      <div className={styles.trackInfo} data-song><a href={songPage(song)} target="_blank" rel="noreferrer" aria-label={`${song.title} by ${song.artist} on Apple Music`}>{song.title}</a><span role="status">{audio.status==="error"?"Couldn’t load, try again":audio.status==="blocked"?"Tap anywhere to play":song.artist}</span></div>
+      <label className={styles.volume}><span className={styles.srOnly}>Volume</span><input type="range" value={audio.volume} min={0} max={1} step={.05} onChange={e=>audio.setVolume(Number(e.target.value))}/></label>
+      {listening&&<button className={styles.fullSong} onClick={()=>setSpotifyOpen(true)} aria-label={`Open ${listening.title} by ${listening.artist} on Spotify`}>Spotify</button>}
+    </aside>}
   </div>;
 }

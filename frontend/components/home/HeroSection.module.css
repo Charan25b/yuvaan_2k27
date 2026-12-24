@@ -28,7 +28,6 @@
 .artwork {
   inset: -100px -60px;
   display: grid;
-  /* Scale a fixed grid from three visible columns to five without relayout. */
   grid-template: minmax(0, 1fr) / repeat(5, minmax(0, 1fr));
   gap: 8px;
   overflow: hidden;
@@ -118,7 +117,6 @@
   font-weight: 400;
 }
 
-/* The viewBox fits the cloud and all three lines into the remaining space. */
 .title svg {
   position: absolute;
   inset: 0;
@@ -142,7 +140,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (width > 680px) {
-  /* Keep the bubble in frame for one full panel reveal. */
   .hero {
     height: calc(100dvh + 100svh - 2 * var(--header-height));
   }
@@ -168,7 +165,6 @@
   .hero[data-intro="words"] .title text:nth-of-type(3) { animation-delay: 620ms; }
   .hero[data-intro="words"] .title text:nth-of-type(4) { animation-delay: 920ms; }
 
-  /* A ring of inked speed lines flashes behind the cloud on impact. */
   .title::before {
     content: "";
     position: absolute;
@@ -348,7 +344,6 @@
     height: 75%;
     transform: scaleY(calc(4 / 3));
   }
-
 
   .wash {
     background: radial-gradient(ellipse, #142039bf, #14203973);

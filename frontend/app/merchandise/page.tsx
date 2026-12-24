@@ -2,40 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { MERCH_LIST, type MerchEntry } from "@/lib/data/merchandise";
 
-interface MerchItem {
-  id: string;
-  tag: string;
-  price: string;
-  title: string;
-  image: string;
-}
-
-const MERCH_ITEMS: MerchItem[] = [
-  {
-    id: "yuvaan-hoodie",
-    tag: "COMING SOON",
-    price: "TBD",
-    title: "YUVAAN MERCH",
-    image: "/merchandise/coming-soon.jpg",
-  },
-  {
-    id: "festival-cap",
-    tag: "COMING SOON",
-    price: "TBD",
-    title: "YUVAAN MERCH",
-    image: "/merchandise/coming-soon.jpg",
-  },
-  {
-    id: "graphic-tee",
-    tag: "COMING SOON",
-    price: "TBD",
-    title: "YUVAAN MERCH",
-    image: "/merchandise/coming-soon.jpg",
-  },
-];
-
-// --- Subtle Floating Gold Dust & Cartography Motes (suited for the light parchment map) ---
 const MapDustParticles: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -116,24 +85,25 @@ export default function MerchandisePage() {
   const headingRef = useRef<HTMLDivElement | null>(null);
   const cardsGridRef = useRef<HTMLDivElement | null>(null);
 
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const text = usePage("merchandise");
+  const items = useItems("merchandise", MERCH_LIST);
+  const [details, setDetails] = useState<MerchEntry | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [showZoro, setShowZoro] = useState(false);
   const [luffyBehindCard, setLuffyBehindCard] = useState(false);
   const [zoroInFront, setZoroInFront] = useState(false);
 
   useEffect(() => {
-    if (!detailsOpen) return;
+    if (!details) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDetailsOpen(false);
+      if (event.key === "Escape") setDetails(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [detailsOpen]);
+  }, [details]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Smooth entrance animation for the heading and product cards
       gsap.fromTo(
         headingRef.current,
         { y: -20, opacity: 0 },
@@ -156,7 +126,6 @@ export default function MerchandisePage() {
         );
       }
 
-      // 2. Very Gentle Desktop-Only Mouse Parallax (Reduced scale for subtle depth)
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1024px)", () => {
         const bgX = gsap.quickTo(bgLayerRef.current, "x", {
@@ -185,10 +154,9 @@ export default function MerchandisePage() {
         });
 
         const handleMouseMove = (e: MouseEvent) => {
-          const nx = (e.clientX / window.innerWidth - 0.5) * 2; // -1 to 1
-          const ny = (e.clientY / window.innerHeight - 0.5) * 2; // -1 to 1
+          const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+          const ny = (e.clientY / window.innerHeight - 0.5) * 2;
 
-          // Low, refined movement values so nothing feels floaty or excessive
           bgX(-nx * 4.5);
           bgY(-ny * 3.5);
           headX(nx * 3.5);
@@ -210,7 +178,6 @@ export default function MerchandisePage() {
       ref={sceneRef}
       className="font-merch-sans relative min-h-screen w-full overflow-hidden bg-[#d8be90] text-[#261607] select-none"
     >
-      {/* Unified 2-Font System: Cinzel (Display/Serif) + Plus Jakarta Sans (UI/Body) + Schedule Heading Fonts */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Fredoka:wght@700&family=Nunito+Sans:wght@900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -293,7 +260,6 @@ export default function MerchandisePage() {
         }
       `}</style>
 
-      {/* 1. VINTAGE MAP BACKGROUND LAYER (Reduced inset so edges never clip) */}
       <div
         ref={bgLayerRef}
         className="pointer-events-none fixed -inset-3 z-0 bg-cover bg-center bg-no-repeat"
@@ -301,7 +267,6 @@ export default function MerchandisePage() {
           backgroundImage: "url('/onepiece-bg.png')",
         }}
       >
-        {/* Soft burnt-parchment vignette around the map edges to make the center content pop */}
         <div
           className="absolute inset-0"
           style={{
@@ -311,18 +276,15 @@ export default function MerchandisePage() {
         />
       </div>
 
-      {/* 2. SUBTLE GOLD CARTOGRAPHY DUST */}
       <MapDustParticles />
 
-      {/* 3. MAIN FOREGROUND CONTENT */}
       <div className="relative z-20 flex min-h-screen w-full flex-col pb-20">
-        {/* Merchandise heading */}
         <header
           ref={headingRef}
           className="merch-page-header w-full text-left"
         >
           <span className="merch-page-eyebrow">
-            YUVAAN 2027
+            {text.eyebrow}
           </span>
 
           <h1 className="merch-page-title">
@@ -333,18 +295,17 @@ export default function MerchandisePage() {
           </h1>
         </header>
 
-        {/* Featured merchandise cards */}
         <div className="mx-auto flex w-full max-w-7xl justify-center px-4 pt-24 sm:px-6 md:pt-12 lg:px-8">
         <section
           ref={cardsGridRef}
           className="grid w-full max-w-6xl grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10"
         >
-          {MERCH_ITEMS.map((item) => (
+          {items.map((item, index) => (
             <article
               key={item.id}
               className="group isolate relative mx-auto flex w-full max-w-[370px] flex-col opacity-0 transition-all duration-300 hover:-translate-y-2"
             >
-              {item.id === "graphic-tee" && (
+              {index === items.length - 1 && (
                 <>
                   <div className={`pointer-events-none absolute right-0 top-[6px] aspect-square w-32 -translate-x-16 -translate-y-[87%] sm:w-36 md:-right-4 xl:-right-16 xl:-translate-x-24 ${luffyBehindCard ? "z-0" : "z-30"}`}>
                     <button
@@ -382,7 +343,6 @@ export default function MerchandisePage() {
                 </>
               )}
 
-              {/* Dark Mahogany & Antique Brass Frame (Provides high contrast against the light map background) */}
               <div
                 className="relative z-10 p-[6px] shadow-[0_20px_38px_rgba(38,19,4,0.55),0_4px_10px_rgba(38,19,4,0.35)] transition-shadow duration-300 group-hover:shadow-[0_26px_48px_rgba(38,19,4,0.72)]"
                 style={{
@@ -392,7 +352,6 @@ export default function MerchandisePage() {
                     "polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px)",
                 }}
               >
-                {/* Twisted Nautical Rope Inner Trim */}
                 <div
                   className="rope-border p-[5px]"
                   style={{
@@ -400,7 +359,6 @@ export default function MerchandisePage() {
                       "polygon(13px 0%, calc(100% - 13px) 0%, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0% calc(100% - 13px), 0% 13px)",
                   }}
                 >
-                  {/* Cream-Gold Aged Parchment Poster Body */}
                   <div
                     className="relative flex flex-col border border-[#4a2c0f] px-5 pt-4 pb-5"
                     style={{
@@ -409,7 +367,6 @@ export default function MerchandisePage() {
                       boxShadow: "inset 0 0 24px rgba(82, 46, 10, 0.45)",
                     }}
                   >
-                    {/* Subtle Paper Grain Texture */}
                     <div
                       className="pointer-events-none absolute inset-0 opacity-12"
                       style={{
@@ -418,11 +375,9 @@ export default function MerchandisePage() {
                       }}
                     />
 
-                    {/* Corner Brass Rivets */}
                     <span className="pointer-events-none absolute top-2.5 left-2.5 h-2 w-2 rounded-full border border-[#2b1704] bg-[#c89646]" />
                     <span className="pointer-events-none absolute top-2.5 right-2.5 h-2 w-2 rounded-full border border-[#2b1704] bg-[#c89646]" />
 
-                    {/* Side Iron Chain Links Decoration */}
                     <div className="pointer-events-none absolute top-14 bottom-24 left-1.5 flex flex-col justify-between opacity-35">
                       {Array.from({ length: 8 }).map((_, i) => (
                         <span
@@ -440,9 +395,7 @@ export default function MerchandisePage() {
                       ))}
                     </div>
 
-                    {/* Larger product image window */}
                     <div className="relative z-10 mt-0 h-80 w-full overflow-hidden border-[3px] border-[#4a2b0d] bg-[#d6ba87] shadow-[inset_0_4px_18px_rgba(38,19,4,0.48)] sm:h-96">
-                      {/* Vintage Sunburst Rays inside the frame */}
                       <div
                         className="absolute inset-0 opacity-40"
                         style={{
@@ -451,7 +404,6 @@ export default function MerchandisePage() {
                         }}
                       />
 
-                      {/* Deep Nautical Slate Horizon at bottom of window for badge contrast */}
                       <div
                         className="absolute inset-x-0 bottom-0 h-16 opacity-75"
                         style={{
@@ -460,12 +412,11 @@ export default function MerchandisePage() {
                         }}
                       />
 
-                      {/* Coming Soon Merchandise Image */}
                       <div className="relative z-10 flex h-full w-full items-center justify-center">
                         {!imgErrors[item.id] ? (
                           <img
                             src={item.image}
-                            alt="YUVAAN MERCH — Coming Soon"
+                            alt={[item.title, item.tag].filter(Boolean).join(", ")}
                             onError={() =>
                               setImgErrors((prev) => ({
                                 ...prev,
@@ -525,7 +476,6 @@ export default function MerchandisePage() {
                         )}
                       </div>
 
-                      {/* Slanted Gold Ribbon Badge */}
                       <div
                         className="absolute bottom-2.5 left-1.5 z-20 -rotate-4 border-2 border-[#2b1704] bg-gradient-to-r from-[#facc15] via-[#fbbf24] to-[#f59e0b] px-3 py-0.5 shadow-[2px_3px_0px_#1c0f02]"
                         style={{
@@ -540,7 +490,6 @@ export default function MerchandisePage() {
 
                     </div>
 
-                    {/* Product name and price */}
                     <div className="relative z-10 mt-3 text-left">
                       <h3 className="font-merch-display text-2xl sm:text-[1.6rem] font-extrabold tracking-wide text-[#211205] leading-snug">
                         {item.title}
@@ -550,11 +499,10 @@ export default function MerchandisePage() {
                       </p>
                     </div>
 
-                    {/* Product details button */}
                     <div className="relative z-10 mt-4 px-0.5">
                       <button
                         type="button"
-                        onClick={() => setDetailsOpen(true)}
+                        onClick={() => setDetails(item)}
                         className="font-merch-display w-full cursor-pointer rounded border-2 border-[#d49b4b] bg-gradient-to-b from-[#a81818] via-[#780f0f] to-[#420505] py-2.5 px-4 text-center text-sm sm:text-[15px] font-bold tracking-[0.12em] text-[#fdf3dd] uppercase shadow-[0_4px_12px_rgba(66,5,5,0.5),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all duration-200 hover:brightness-110 hover:border-[#fde68a] active:scale-[0.98]"
                       >
                         VIEW DETAILS
@@ -569,11 +517,10 @@ export default function MerchandisePage() {
         </div>
       </div>
 
-      {/* Coming soon merchandise details modal */}
-      {detailsOpen && (
+      {details && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setDetailsOpen(false)}
+          onClick={() => setDetails(null)}
         >
           <div
             role="dialog"
@@ -588,7 +535,7 @@ export default function MerchandisePage() {
               </span>
               <button
                 type="button"
-                onClick={() => setDetailsOpen(false)}
+                onClick={() => setDetails(null)}
                 aria-label="Close merchandise details"
                 className="cursor-pointer text-[#5c1313] transition-transform hover:scale-110"
               >
@@ -602,20 +549,20 @@ export default function MerchandisePage() {
               id="merch-details-heading"
               className="font-merch-display mt-4 text-2xl font-black uppercase text-[#241304]"
             >
-              YUVAAN MERCH
+              {details.details ? details.title : text.detailTitle}
             </h3>
 
             <p className="mt-3 text-base font-bold text-[#7c1d12] leading-snug">
-              Exclusive Yuvaan-themed merchandise is coming soon!
+              {details.details ? details.price : text.detailLead}
             </p>
 
             <p className="mt-2 text-sm font-medium text-[#4a2f10] leading-relaxed">
-              Explore our upcoming collection of Yuvaan merchandise. More details will be announced shortly.
+              {details.details || text.detailText}
             </p>
 
             <button
               type="button"
-              onClick={() => setDetailsOpen(false)}
+              onClick={() => setDetails(null)}
               className="font-merch-display mt-6 w-full cursor-pointer border-2 border-[#d49b4b] bg-gradient-to-b from-[#a81818] to-[#420505] py-2.5 text-sm font-bold tracking-[0.14em] text-[#fdf3dd] uppercase shadow-md hover:brightness-110"
             >
               CLOSE

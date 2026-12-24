@@ -1,0 +1,52 @@
+.world{background:#e6d5ac url(/about/kit/paper.webp) 0 0/900px;color:#35201b;overflow-y:auto!important}
+.collage{position:absolute;inset:0;overflow:hidden}
+.collage img{position:absolute;mix-blend-mode:multiply}
+.newsA{left:-3%;top:-12%;width:40%;transform:rotate(-7deg);opacity:.62}
+.newsB{right:-6%;bottom:-40%;width:46%;transform:rotate(9deg);opacity:.55}
+.plateA{left:27%;top:-6%;width:25%;transform:rotate(5deg);filter:contrast(1.1) saturate(.85)}
+.plateB{right:1%;bottom:-22%;width:27%;transform:rotate(-8deg);filter:saturate(.8) contrast(1.15)}
+.stain{position:absolute;left:20%;bottom:6%;width:210px;height:200px;border-radius:50%;border:9px solid #8a523033;box-shadow:inset 0 0 0 2px #8a523044;transform:rotate(20deg) scaleX(1.05)}
+.xerox{position:absolute;inset:0;background:url(/about/kit/toner.webp);opacity:.5;mix-blend-mode:multiply}
+.stage{position:relative;height:100%;min-height:660px}
+.title{position:absolute;z-index:4;left:clamp(16px,3vw,44px);top:86px;color:#7b1f1c;line-height:.8}
+.title span{font-size:clamp(1.8rem,3.3vw,3.4rem);letter-spacing:-.05em}
+.title em{display:block;font-style:normal;font-size:clamp(4.4rem,8.5vw,8.8rem);line-height:.55;margin:.06em 0 0 .3em;transform:rotate(-5deg)}
+.pictures{position:absolute;right:4%;top:5%;width:58%;height:70%}
+.front,.behind{position:absolute;}
+.front{right:2%;top:4%;width:82%;height:88%;transform:rotate(2.2deg);filter:drop-shadow(2px 4px 1px #3a201699)}
+.behind{left:-3%;bottom:-8%;width:42%;height:46%;transform:rotate(-8deg);filter:drop-shadow(2px 3px 1px #3a201699)}
+.front figure,.behind figure{margin:0;height:100%;background:#f4ead2;padding:9px;-webkit-mask:url(/about/kit/torn-white.webp) 0 0/100% 100%;mask:url(/about/kit/torn-white.webp) 0 0/100% 100%}
+.front img,.behind img{width:100%;height:100%;object-fit:cover}
+.front img{filter:contrast(1.18) saturate(.78) brightness(1.08)}
+.behind img{filter:grayscale(1) contrast(1.65) brightness(1.15) sepia(.35)}
+.front figcaption{position:absolute;right:26px;bottom:24px;background:#f4ead2;padding:5px 9px;font-size:.8rem;transform:rotate(-1deg)}
+.lily{position:absolute;z-index:3;height:62%;left:31%;bottom:-13%;transform:rotate(9deg);filter:drop-shadow(2px 3px 1px #3a201655) saturate(.85);pointer-events:none}
+.redLily{position:absolute;z-index:3;height:44%;right:-2.5%;top:-9%;transform:rotate(158deg);filter:drop-shadow(-2px -3px 1px #3a201655) saturate(.85);pointer-events:none}
+.setlist{position:absolute;z-index:4;left:clamp(14px,3.4vw,52px);bottom:78px;width:clamp(210px,20vw,290px);padding:44px 26px 34px 34px;transform:rotate(-3.5deg)}
+.setlist::before,.note::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/about/kit/torn-white.webp) 0 0/100% 100%;filter:drop-shadow(2px 3px 1px #3a201688)}
+.note::before{background-image:url(/about/kit/torn-cream.webp)}
+.setlist .tape{position:absolute;top:2px;left:32%;width:112px;height:28px;transform:rotate(4deg)}
+.setlist button{display:block;width:100%;text-align:left;font-size:2.25rem;line-height:1;padding:5px 0 3px;color:#2b2320}
+.setlist button:nth-of-type(2n){padding-left:14px}
+.setlist button[aria-pressed="true"]{color:#a5231d;background:linear-gradient(#a5231d,#a5231d) 0 88%/86% 3px no-repeat}
+.setlist button:hover{color:#a5231d}
+.note{position:absolute;z-index:5;right:clamp(300px,25vw,400px);bottom:44px;width:min(36%,480px);padding:32px 40px 30px;transform:rotate(1.2deg);}
+.note h2{font-size:1.45rem;line-height:1.1;margin:0 0 8px;color:#7b1f1c}
+.note p{font-size:1rem;line-height:1.48}
+@keyframes flick{0%{opacity:0;filter:contrast(3) brightness(1.5)}50%{opacity:1;filter:contrast(3) brightness(1.5)}}
+@media(max-width:800px){
+  .world{padding-bottom:110px}
+  .newsA{width:90%;top:40px}.newsB{width:100%;bottom:0}.plateA{left:42%;top:2%;width:62%}.plateB{width:70%;bottom:3%}.stain{display:none}
+  .stage{height:auto;min-height:0;padding:84px 14px 0}
+  .title{position:relative;left:auto;top:auto}
+  .title span{font-size:2.2rem}.title em{font-size:6.2rem;margin-left:.1em}
+  .pictures{position:relative;right:auto;top:auto;width:100%;height:78vw;margin-top:34px}
+  .front{width:100%;right:0;top:0;height:92%}
+  .behind{left:-2%;bottom:-12%;width:44%;height:42%;z-index:2}
+  .front figcaption{font-size:.76rem;right:16px;bottom:14px;max-width:52%}
+  .lily{height:270px;left:auto;right:-46px;bottom:auto;top:calc(78vw + 210px);transform:rotate(-10deg)}
+  .redLily{display:none}
+  .setlist{position:relative;left:auto;bottom:auto;width:70%;margin-top:48px}
+  .setlist button{padding:8px 0;font-size:2.3rem}
+  .note{position:relative;right:auto;bottom:auto;width:100%;margin-top:4px;padding:36px 34px}
+}

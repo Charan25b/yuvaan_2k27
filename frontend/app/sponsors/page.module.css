@@ -645,3 +645,6 @@
     transition: none;
   }
 }
+
+.sponsorLogo { position: relative; z-index: 1; width: min(76%, 420px); height: min(62%, 210px); object-fit: contain; }
+.sponsorLink { display: inline-block; margin-top: 12px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }

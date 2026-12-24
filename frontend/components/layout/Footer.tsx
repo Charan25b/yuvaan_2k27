@@ -1,6 +1,7 @@
 "use client";
 
 import { useScrollReveal } from "@/components/effects/useScrollReveal";
+import { usePage } from "@/components/content/ContentProvider";
 import styles from "./Footer.module.css";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,21 +10,19 @@ import { Container } from "@/components/ui/Container";
 
 export function Footer() {
   const pathname = usePathname();
-  return pathname === "/" ? null : <FooterContent />;
+  return pathname === "/" || pathname.startsWith("/admin") ? null : <FooterContent />;
 }
 
 function FooterContent() {
-  const currentYear = 2027;
+  const site = usePage("site");
   const footer = useScrollReveal();
 
   return (
     <footer ref={footer} className={`${styles.footer} mt-auto bg-[var(--color-cream-canvas)] text-[var(--color-text-dark)] relative overflow-hidden`}>
-      {/* Subtle halftone background */}
       <div className="absolute inset-0 comic-dots-subtle pointer-events-none opacity-40" />
 
       <Container className="relative z-10 py-8 lg:py-10">
         <div className={`${styles.columns} grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.3fr_1.3fr_1.5fr_1.5fr_1.8fr] gap-x-6 gap-y-8`}>
-          {/* Festival identity */}
           <div data-reveal-part="" className="md:col-span-2 xl:col-span-2 xl:mt-10">
             <Link href="/" className="flex items-center gap-3">
               <span className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-lg border border-[#142039] bg-white">
@@ -31,16 +30,15 @@ function FooterContent() {
               </span>
               <span>
                 <span className="block whitespace-nowrap text-[27px] leading-none" style={{ fontFamily: "var(--font-bangers), Impact, sans-serif" }}>
-                  YUVAAN 2027
+                  YUVAAN {site.year}
                 </span>
                 <span className="mt-1 block text-xs font-bold" style={{ fontFamily: "var(--font-barlow), Arial, sans-serif" }}>
-                  IIIT Guwahati Annual Cultural Festival
+                  {site.tagline}
                 </span>
               </span>
             </Link>
           </div>
 
-          {/* Column 1: Festival Program */}
           <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-ember)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-ember)]" />
@@ -72,7 +70,6 @@ function FooterContent() {
             </ul>
           </div>
 
-          {/* Column 2: Community & Media */}
           <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-cyan)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-cyan)]" />
@@ -99,7 +96,6 @@ function FooterContent() {
             </ul>
           </div>
 
-          {/* Campus details */}
           <div data-reveal-part="" className="flex flex-col gap-3">
             <div className="flex items-center gap-2 border-b-2 border-[var(--color-yellow)] pb-1 w-fit">
               <span className="h-2 w-2 rounded-full bg-[var(--color-yellow)]" />
@@ -108,21 +104,20 @@ function FooterContent() {
               </h4>
             </div>
             <div className="rounded-xl bg-white p-3.5 border-2 border-[var(--color-border-dark)] comic-shadow-sm text-xs text-[var(--color-text-muted)] leading-relaxed space-y-1">
-              <p className="font-extrabold text-[var(--color-text-dark)] text-sm">IIIT Guwahati</p>
-              <p className="font-medium">Bongora, Near SOS Village</p>
-              <p className="font-medium">Kamrup, Assam 781015</p>
+              <p className="font-extrabold text-[var(--color-text-dark)] text-sm">{site.campus}</p>
+              <p className="font-medium">{site.address1}</p>
+              <p className="font-medium">{site.address2}</p>
               <div className="pt-2 border-t border-[var(--color-border-subtle)] flex items-center justify-between text-[11px] font-bold text-[var(--color-ember)]">
-                <span>SGC / Cultural Board</span>
-                <span className="text-[var(--color-text-dark)]">&#10022; 2027</span>
+                <span>{site.organiser}</span>
+                <span className="text-[var(--color-text-dark)]">&#10022; {site.year}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar styled as comic strip credit */}
         <div data-reveal-part="" className={`${styles.credits} mt-8 pt-6 border-t-2 border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-[var(--color-text-muted)]`}>
           <p className="flex items-center gap-2">
-            <span>&copy; {currentYear} Yuvaan, IIIT Guwahati.</span>
+            <span>&copy; {site.year} Yuvaan, {site.campus}.</span>
           </p>
           <div className="flex items-center gap-4 text-xs">
             <Link href="/" className="hover:text-[var(--color-ember)] transition-colors">

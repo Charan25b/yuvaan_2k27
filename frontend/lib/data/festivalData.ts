@@ -10,6 +10,8 @@ export interface EventItem {
   rules?: string[];
   teamSize?: string;
   registrationStatus?: "Open" | "Closing Soon" | "Invite Only";
+  cover?: string;
+  look?: string;
 }
 
 export const FESTIVAL_DATES = "20–21 March 2027";
@@ -53,11 +55,9 @@ export interface TeamMember {
 export interface GalleryItem {
   id: string;
   title: string;
-  /** Drives the gallery filter; available filter buttons are derived from item categories. */
   category: "Pro-Nites & Concerts" | "Competitions" | "Campus Life" | "Exhibitions";
   year: string;
   caption: string;
-  /** Public asset path to show the photo when it is available. */
   imageSrc?: string;
   imageAlt?: string;
 }
@@ -166,7 +166,6 @@ export const EVENTS_DATA: EventItem[] = [
 ];
 
 export const SCHEDULE_DATA: ScheduleItem[] = [
-  // Day 1 (Saturday)
   {
     id: "sch-1",
     day: 1,
@@ -176,7 +175,6 @@ export const SCHEDULE_DATA: ScheduleItem[] = [
     venue: "TBD",
     description: "Day 1 schedule details will be announced soon.",
   },
-  // Day 2 (Sunday)
   {
     id: "sch-2",
     day: 2,
@@ -358,58 +356,44 @@ export const TEAM_DATA: TeamMember[] = [
 export const GALLERY_DATA: GalleryItem[] = [
   {
     id: "gal-1",
-    title: "Amphitheatre Pro-Night Crowd",
+    title: "Off the ground",
     category: "Pro-Nites & Concerts",
-    year: "Yuvaan 2026",
-    caption: "Thousands of students gathering for the grand finale musical concert.",
+    year: "Yuvaan 2025",
+    caption: "A dancer mid-leap on the main stage.",
   },
   {
     id: "gal-2",
-    title: "Overnight Hackathon Coding Sprint",
-    category: "Competitions",
-    year: "Yuvaan 2026",
-    caption: "Teams collaborating in the computer labs during the 24-hour sprint.",
+    title: "First night",
+    category: "Pro-Nites & Concerts",
+    year: "Yuvaan 2025",
+    caption: "The crowd on 1 March, seen from the stage.",
   },
   {
     id: "gal-3",
-    title: "Cosplay & Character Showcase",
-    category: "Campus Life",
-    year: "Yuvaan 2026",
-    caption: "Handcrafted comic and anime costumes presented on the main stage.",
+    title: "Pop It Up",
+    category: "Competitions",
+    year: "Yuvaan 2025",
+    caption: "Round one on the main stage.",
   },
   {
     id: "gal-4",
-    title: "Battle of the Bands Guitar Solo",
+    title: "Model United Nations",
     category: "Competitions",
-    year: "Yuvaan 2025",
-    caption: "High-octane rock performances under the evening floodlights.",
+    year: "Yuvaan 2023",
+    caption: "Delegates at the Model UN.",
   },
   {
     id: "gal-5",
-    title: "Brahmaputra Sunset Campus Vibe",
+    title: "Cricket",
     category: "Campus Life",
     year: "Yuvaan 2025",
-    caption: "Festival lights illuminating the walkway between academic blocks.",
+    caption: "A match on the campus ground.",
   },
   {
     id: "gal-6",
-    title: "Digital Art & Comic Exhibition",
-    category: "Exhibitions",
-    year: "Yuvaan 2026",
-    caption: "Original graphic illustrations and posters exhibited in the SAC foyer.",
-  },
-  {
-    id: "gal-7",
-    title: "Street Dance Cypher Circle",
-    category: "Competitions",
-    year: "Yuvaan 2026",
-    caption: "All-style dancers battling in the central courtyard arena.",
-  },
-  {
-    id: "gal-8",
-    title: "Hardware Robotics Arena Collision",
-    category: "Competitions",
-    year: "Yuvaan 2025",
-    caption: "Combat bots clashing in the enclosed metal arena.",
+    title: "The stage from the wings",
+    category: "Pro-Nites & Concerts",
+    year: "Yuvaan 2023",
+    caption: "A band on stage in blue light.",
   },
 ];

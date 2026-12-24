@@ -1,10 +1,10 @@
 "use client";
 import {useFrame} from "@react-three/fiber";
-import {useRef,useMemo,useEffect} from "react";
+import {useRef,useMemo,useEffect,type ReactNode} from "react";
 import * as THREE from "three";
 import {Box,Cylinder,Stand,makeTexture} from "./StudioProps";
 import type {Album,Point} from "./collection";
-import {playerPoint,smooth} from "./playback";
+import {between,discSpin,doorAngle,glide,land,playerPoint,press,pulse,recordSpin,smooth,spin,trayOut} from "./playback";
 
 export type PlaybackClock={current:number};
 
@@ -29,7 +29,7 @@ export function VinylDisc({color="#a48f72"}:{color?:string}){
 export function CassetteTape({clock,active,color}:{clock:PlaybackClock;active:boolean;color:string}){
   const left=useRef<THREE.Group>(null),right=useRef<THREE.Group>(null);
   useFrame(()=>{
-    const time=active?Math.max(0,clock.current-1.85):0;
+    const time=active?spin(clock.current,3.0,.8,1):0;
     if(left.current)left.current.rotation.z=time*5;
     if(right.current)right.current.rotation.z=time*7.4;
   });
@@ -62,41 +62,78 @@ function CompactDisc(){
   return <mesh rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.025,.18,96]}/><meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide}/></mesh>
 }
 
+const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
+const turn=(x:number,y=0,z=0,order:THREE.EulerOrder="YXZ")=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,order));
+type Pose={position:THREE.Vector3;rotation:THREE.Quaternion;scale:number};
+
+function recordPose(album:Album,device:Point){
+  const [x,y,z]=album.position;
+  const sleeve=v(x+.035,y,z+.42),clear=v(x-.16,y+.02,z+1.12);
+  const rest=v(device[0]-.13,device[1]+.137,device[2]),above=rest.clone().add(v(-.02,.40,.05));
+  const lift=v((clear.x+above.x)/2-.42,Math.max(clear.y,above.y)+.12,(clear.z+above.z)/2+.12);
+  const path=new THREE.QuadraticBezierCurve3(clear,lift,above);
+  const shelf=turn(Math.PI/2,-Math.PI/2+.12),tilted=turn(.24,0,.07),flat=turn(0);
+  return (t:number,pose:Pose)=>{
+    const out=between(t,.4,1.12),fly=between(t,.98,2.02),down=between(t,1.94,2.4);
+    if(fly<=0)pose.position.copy(sleeve).lerp(clear,out);
+    else path.getPoint(fly,pose.position);
+    pose.position.lerp(rest,down);
+    pose.position.y-=.006*pulse(t,2.4,2.54);
+    pose.rotation.copy(shelf).slerp(tilted,between(t,1.05,1.9)).slerp(flat,between(t,1.88,2.32));
+    pose.scale=THREE.MathUtils.lerp(1.5,1,between(t,1.02,1.95));
+  };
+}
+function cassettePose(album:Album,device:Point){
+  const [x,y,z]=album.position;
+  const table=v(x,y,z),picked=v(x+(device[0]-.17-x)*.18,y+.36,z+.20);
+  const hinge=v(device[0]-.17,device[1]-.09,device[2]+.32);
+  const seat=(angle:number,slide:number,target:THREE.Vector3)=>{
+    const h=.125+slide,c=Math.cos(angle),n=Math.sin(angle);
+    return target.set(hinge.x,hinge.y+h*c+.03*n,hinge.z+h*n-.03*c);
+  };
+  const hover=seat(.62,.34,new THREE.Vector3()),path=new THREE.QuadraticBezierCurve3(table,picked,hover);
+  const slot=new THREE.Vector3(),flip=album.id==="nirvana"?Math.PI*2:0;
+  return (t:number,pose:Pose)=>{
+    const fly=between(t,.4,1.72),drop=press(t,1.74,2.2),angle=doorAngle(t);
+    path.getPoint(fly,pose.position);
+    if(t>1.72)pose.position.copy(seat(angle,.34*(1-drop)+.005*pulse(t,2.2,2.32),slot));
+    const lean=THREE.MathUtils.lerp(-1.48,t>1.72?angle:.62,between(t,.42,1.5));
+    pose.rotation.copy(turn(lean,flip*between(t,.6,1.6),.10*pulse(t,.45,1.6)));
+    pose.scale=1;
+  };
+}
+function discPose(album:Album,device:Point){
+  const [x,y,z]=album.position;
+  const box=v(x,y+.02,z),above=v(device[0],device[1]+.40,device[2]+.27),rest=v(device[0],device[1]+.096,device[2]+.25);
+  const path=new THREE.QuadraticBezierCurve3(box,v((x+device[0])/2,y+.62,z+.34),above);
+  return (t:number,pose:Pose)=>{
+    const fly=between(t,.42,1.66),down=between(t,1.62,2.14);
+    path.getPoint(fly,pose.position);
+    pose.position.lerp(rest,down);
+    if(t>2.2)pose.position.z=device[2]+trayOut(t);
+    pose.position.y+=.004*pulse(t,2.14,2.28);
+    const show=pulse(t,.5,1.72);
+    pose.rotation.copy(turn(1.02*show*show,.35*Math.sin(Math.PI*2*between(t,.5,1.72)),.16*show));
+    pose.scale=1;
+  };
+}
+
 export function MediaTransfer({album,clock}:{album:Album;clock:PlaybackClock}){
   const carrier=useRef<THREE.Group>(null);
   const rotor=useRef<THREE.Group>(null);
-  const start=useMemo(()=>{
-    const v=new THREE.Vector3(...album.position);
-    if(album.format==="record"){v.x+=.035;v.z+=.42;}
-    return v;
+  const move=useMemo(()=>{
+    const device=playerPoint(album);
+    return album.format==="record"?recordPose(album,device):album.format==="cassette"?cassettePose(album,device):discPose(album,device);
   },[album]);
-  const device=playerPoint(album);
-  const destination=useMemo(()=>new THREE.Vector3(
-    device[0]+(album.format==="record"?-.13:album.format==="cassette"?-.17:0),
-    device[1]+(album.format==="record"?.125:album.format==="cassette"?.035:.096),
-    device[2]+(album.format==="cassette"?.29:album.format==="cd"?.25:0)
-  ),[album.format,device]);
-  const q1=useMemo(()=>new THREE.Quaternion().setFromEuler(new THREE.Euler(album.format==="record"?Math.PI/2:0,album.format==="record"?-Math.PI/2+.12:0,0,"YXZ")),[album.format]);
-  const q2=useMemo(()=>new THREE.Quaternion().identity(),[]);
-  const pointRef=useRef(new THREE.Vector3());
+  const pose=useRef<Pose>({position:new THREE.Vector3(),rotation:new THREE.Quaternion(),scale:1});
   useFrame(()=>{
     if(!carrier.current||!rotor.current)return;
     const t=clock.current;
-    const travel=smooth((t-.58)/1.36);
-    const p=pointRef.current;
-    p.copy(start).lerp(destination,travel);
-    p.y+=Math.sin(travel*Math.PI)*.42;
-    if(album.format==="record")p.x-=Math.sin(travel*Math.PI)*.35;
-    if(album.format==="cassette")p.z+=Math.sin(travel*Math.PI)*.23;
-    if(album.format==="cd")p.z-=smooth((t-1.95)/.55)*.25;
-    carrier.current.position.copy(p);
-    const initialScale=album.format==="record"?1.5:1;
-    carrier.current.scale.setScalar(THREE.MathUtils.lerp(initialScale,1,travel));
-    carrier.current.quaternion.copy(q1).slerp(q2,travel);
-    if(album.format==="cassette"){
-      carrier.current.rotation.set(THREE.MathUtils.lerp(-1.48,0,travel),album.id==="nirvana"?Math.sin(travel*Math.PI)*Math.PI:0,0);
-    }
-    rotor.current.rotation.y=album.format==="cassette"?0:Math.max(0,t-1.95)*(album.format==="cd"?15:3.49);
+    move(t,pose.current);
+    carrier.current.position.copy(pose.current.position);
+    carrier.current.quaternion.copy(pose.current.rotation);
+    carrier.current.scale.setScalar(pose.current.scale);
+    rotor.current.rotation.y=album.format==="cassette"?0:album.format==="cd"?1.6*between(t,.5,1.7)+discSpin(t):recordSpin(t);
   });
   return <group ref={carrier}><group ref={rotor}>
     {album.format==="record"?<VinylDisc color={album.color}/>:album.format==="cassette"?<CassetteTape clock={clock} active color={album.color}/>:<CompactDisc/>}
@@ -105,7 +142,7 @@ export function MediaTransfer({album,clock}:{album:Album;clock:PlaybackClock}){
 
 export function CDTray({clock,active}:{clock:PlaybackClock;active:boolean}){
  const tray=useRef<THREE.Group>(null);
- useFrame(()=>{if(tray.current)tray.current.position.z=active?.25*smooth((clock.current-.48)/.55)*(1-smooth((clock.current-1.95)/.55)):0;});
+ useFrame(()=>{if(tray.current)tray.current.position.z=active?trayOut(clock.current):0;});
  return <group ref={tray} position={[0,.068,0]}><Box size={[.44,.02,.40]} color="#35383a"/><Cylinder pos={[0,.013,0]} radius={.19} height={.007} color="#202322" segments={64}/><Cylinder pos={[0,.02,0]} radius={.034} height={.016} color="#81827e" metal={.8}/></group>;
 }
 
@@ -113,22 +150,33 @@ export function Tonearm({clock,active}:{clock:PlaybackClock;active:boolean}){
  const arm=useRef<THREE.Group>(null);
  useFrame(()=>{if(arm.current){
    const t=active?clock.current:0;
-   arm.current.rotation.y=THREE.MathUtils.lerp(-.74,.10,smooth((t-1.82)/.65));
-   arm.current.rotation.x=THREE.MathUtils.lerp(-.16,.03,smooth((t-2.48)/.42));
+   const raise=between(t,2.3,2.62),swing=between(t,2.55,3.2),lower=land(t,3.2,3.62);
+   arm.current.rotation.y=THREE.MathUtils.lerp(.76,.24,swing)-.02*Math.max(0,t-3.62);
+   arm.current.rotation.x=-.16-.09*raise*(1-lower)+.19*lower;
  }});
  return <group position={[.35,.20,-.22]} ref={arm}><Stand a={[0,0,0]} b={[-.1,-.025,.32]} color="#d2d1c7" radius={.012}/><Stand a={[-.1,-.025,.32]} b={[-.27,-.052,.27]} color="#c1c0b9" radius={.012}/><Box pos={[-.285,-.065,.265]} size={[.065,.032,.045]} color="#272b2b"/><Stand a={[-.285,-.075,.265]} b={[-.285,-.095,.265]} radius={.003} color="#d9d7cd"/></group>
+}
+
+export function Handheld({clock,active,children}:{clock:PlaybackClock;active:boolean;children:ReactNode}){
+ const body=useRef<THREE.Group>(null);
+ useFrame(()=>{if(!body.current)return;
+   const t=active?clock.current:0,up=between(t,.25,1.15),tap=pulse(t,1.08,1.34);
+   body.current.position.set(0,.13*up-.006*tap,.03*up);
+   body.current.rotation.set(-1.45+.46*up,0,.09*(1-up)+.03*pulse(t,.25,1.15));
+ });
+ return <group ref={body}>{children}</group>;
 }
 
 export function Wheel({clock,active}:{clock:PlaybackClock;active:boolean}){
  const wheel=useRef<THREE.Group>(null);
  const button=useRef<THREE.Group>(null);
- useFrame(()=>{if(wheel.current)wheel.current.rotation.z=active?-Math.PI*1.2*smooth((clock.current-.8)/.8):0;if(button.current){const t=active?clock.current:0;button.current.position.z=.008-.006*Math.sin(Math.PI*smooth((t-1.12)/.36));}});
+ useFrame(()=>{if(wheel.current)wheel.current.rotation.z=active?-Math.PI*2.2*glide((clock.current-.55)/.7):0;if(button.current){const t=active?clock.current:0;button.current.position.z=.008-.006*Math.sin(Math.PI*smooth((t-1.12)/.36));}});
  return <group ref={wheel} position={[0,-.075,.027]}><Cylinder radius={.064} height={.012} color="#9c9c95" rotation={[Math.PI/2,0,0]}/><group ref={button} position={[0,0,.008]}><Cylinder radius={.025} height={.011} rotation={[Math.PI/2,0,0]} color="#cecec4"/></group><Box pos={[0,.046,.008]} size={[.018,.005,.003]} color="#343535"/></group>
 }
 export function RadioNeedle({clock,active}:{clock:PlaybackClock;active:boolean}){
  const needle=useRef<THREE.Group>(null);
  const knob=useRef<THREE.Group>(null);
- useFrame(()=>{const t=active?smooth((clock.current-.85)/1.4):0;if(needle.current)needle.current.position.x=.058+t*.174;if(knob.current)knob.current.rotation.z=-t*Math.PI*1.6;});
+ useFrame(()=>{const c=active?clock.current:0,t=between(c,.6,1.35)*.82-.34*between(c,1.35,1.85)+.52*between(c,1.85,2.5);if(needle.current)needle.current.position.x=.058+t*.174;if(knob.current)knob.current.rotation.z=-t*Math.PI*1.6;});
  return <><group ref={needle} position={[.058,.11,.20]}><Box size={[.006,.07,.01]} color="#b64e29" glow/></group><group ref={knob} position={[.23,-.06,.20]}><Cylinder radius={.05} height={.04} rotation={[Math.PI/2,0,0]} color="#3e3b32"/><Box pos={[0,.033,.026]} size={[.006,.019,.004]} color="#e8d9bd"/></group></>
 }
 
@@ -144,12 +192,10 @@ export function TVPower({clock,active,position}:{clock:PlaybackClock;active:bool
    c.fillStyle="#c0d8ca";c.font="bold 23px monospace";c.fillText("CH 01",25,41);c.textAlign="center";c.font="bold 40px monospace";c.fillText("YUVAAN TV",w/2,h*.57);
  },512,400),[]);
  useEffect(()=>()=>texture.dispose(),[texture]);
- useFrame(()=>{if(screen.current){screen.current.visible=active&&clock.current>.95;screen.current.scale.y=.012+.988*smooth((clock.current-1.15)/.85);}});
+ useFrame(()=>{if(screen.current){const t=clock.current;screen.current.visible=active&&t>.85;screen.current.scale.set(.02+.98*land(t,.85,1.25),.012+.988*land(t,1.25,1.95),1);}});
  return <group ref={screen} position={position}><mesh><planeGeometry args={[.53,.426]}/><meshBasicMaterial map={texture} toneMapped={false} transparent depthWrite={false}/></mesh></group>
 }
 
-/** An actual player display is painted onto its screen surface. The playback
- * progress, queue selection and touch feedback belong to the physical prop. */
 export function PlayerScreen({albums,target,phone,clock}:{albums:Album[];target:Album|null;phone:boolean;clock:PlaybackClock}){
  const images=useRef(new Map<string,HTMLImageElement>());
  const texture=useMemo(()=>makeTexture((c,w,h)=>{c.fillStyle="#111820";c.fillRect(0,0,w,h);},phone?384:320,phone?672:208),[phone]);

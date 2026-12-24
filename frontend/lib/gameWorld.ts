@@ -10,7 +10,6 @@ export function gameWorldHome(host: string | null, configured?: string) {
     return url.href;
   }
 
-  // The festival gateway also serves production builds on localhost.
   const local = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host ?? "");
   return local ? localGame : hostedGame;
 }

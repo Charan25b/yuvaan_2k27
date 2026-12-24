@@ -7,7 +7,6 @@
   --font-display: var(--font-anton), "Dharma Gothic Condensed Heavy", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
   --font-body: var(--font-mono), "Compressa Std", "Arial Narrow", Arial, sans-serif;
   --font-small: var(--font-mono), Arial, Helvetica, sans-serif;
-  /* Yuvaan 2027 Core Brand Tokens */
   --color-ember: #F04B2B;
   --color-ember-dark: #B8321C;
   --color-ember-hover: #D73D20;
@@ -23,14 +22,12 @@
   --color-border-subtle: #E8E0D5;
   --color-border-dark: #1C1917;
 
-  /* Expressive Comic Con Palette Accents */
   --color-cyan: #0284C7;
   --color-indigo: #4F46E5;
   --color-emerald: #059669;
   --color-violet: #7C3AED;
   --color-gold: #D97706;
 
-  /* Harmonious Light Section Tints */
   --tint-gold: #FFFBEB;
   --tint-peach: #FFF7ED;
   --tint-blush: #FFF1F2;
@@ -94,7 +91,6 @@ small,
   font-family: var(--font-small);
 }
 
-/* Comic Panel Borders & Drop Shadows */
 .comic-border {
   border: 2px solid var(--color-border-dark);
 }
@@ -145,7 +141,6 @@ small,
   box-shadow: 4px 4px 0px var(--color-border-dark);
 }
 
-/* Comic diagonal caution / tape strip */
 .comic-tape-amber {
   background: repeating-linear-gradient(
     -45deg,
@@ -166,7 +161,6 @@ small,
   );
 }
 
-/* Halftone and Comic Paper Textures */
 .comic-dots-subtle {
   background-image: radial-gradient(circle, rgba(28, 25, 23, 0.08) 1.2px, transparent 1.2px);
   background-size: 16px 16px;
@@ -194,7 +188,6 @@ small,
   background-size: 28px 28px;
 }
 
-/* Custom Speech Bubble Notch */
 .speech-bubble-bottom {
   position: relative;
 }
@@ -211,7 +204,6 @@ small,
 }
 
 .comic-home {
-  /* section's own torn top edge (0-20px deep) */
   --tear-outer: polygon(0 9px, 2% 3px, 4.5% 14px, 6% 6px, 9% 17px, 11% 2px, 13.5% 11px,
     16% 5px, 18% 16px, 21% 8px, 23% 1px, 26% 13px, 28.5% 6px, 31% 18px, 33% 4px,
     35% 12px, 38% 7px, 41% 19px, 43% 3px, 46% 10px, 48.5% 16px, 51% 5px, 54% 14px,
@@ -219,12 +211,10 @@ small,
     77% 4px, 79% 12px, 82% 7px, 85% 15px, 87% 3px, 90% 10px, 92.5% 18px, 95% 5px,
     97.5% 13px, 100% 6px, 100% 100%, 0 100%);
 
-  /* white strip's lower edge (inside a 34px-tall box) */
   --tear-inner: polygon(0 0, 100% 0, 100% 46px, 96% 52px, 91% 43px, 87% 50px, 82% 41px,
     77% 53px, 71% 44px, 66% 49px, 60% 40px, 55% 52px, 49% 45px, 44% 54px, 38% 42px,
     33% 49px, 27% 43px, 22% 53px, 16% 46px, 11% 51px, 5% 42px, 0 48px);
 
-  /* Alternate tear profiles keep each section break from repeating exactly. */
   --tear-outer-b: polygon(0 5px, 2.5% 13px, 5% 4px, 8% 18px, 10% 9px, 13% 2px, 15.5% 15px,
     19% 6px, 22% 17px, 25% 3px, 28% 12px, 31.5% 19px, 35% 8px, 38% 14px, 41% 1px,
     44% 11px, 47% 5px, 50% 18px, 53% 9px, 56% 2px, 59% 16px, 62.5% 7px, 66% 13px,
@@ -284,7 +274,6 @@ small,
   pointer-events: none;
   clip-path: var(--tear-inner);
 }
-/* A single inked gutter separates the hero and the events panel. */
 .comic-home [data-home-section="events"] {
   margin-top: -9px;
   clip-path: polygon(0 9px, 100% 0, 100% 100%, 0 100%);
@@ -401,7 +390,6 @@ small,
 .comic-home [data-home-section] .rounded-2xl,
 .comic-home [data-home-section] .rounded-xl { border-radius: 2px; }
 
-/* Keep the page moving through a clear light / orange / dark rhythm. */
 .comic-home [data-home-section="events"],
 .comic-home [data-home-section="quest"],
 .comic-home [data-home-section="gallery"] {
@@ -512,7 +500,6 @@ body > footer [class*="bg-white"] span { color: #111110; }
   .comic-home [data-home-section="sponsors"] .grid > div { transform: none; }
 }
 
-/* Comic-Verse Inspired Typography & Outline Utilities */
 .font-anton { font-family: var(--font-anton), sans-serif; }
 .font-mono { font-family: var(--font-mono), monospace; }
 .font-marker { font-family: var(--font-marker), cursive; }
@@ -530,9 +517,6 @@ body > footer [class*="bg-white"] span { color: #111110; }
   color: transparent;
 }
 
-/* ============================================================
-   COMIC SMALL BOXES: Mandatory initial default tilt (STRICTLY NO HOVER TILT ANIMATION)
-   ============================================================ */
 .comic-small-box,
 .tilt-box-1,
 .tilt-box-2,
@@ -546,7 +530,6 @@ body > footer [class*="bg-white"] span { color: #111110; }
   will-change: transform;
 }
 
-/* INITIAL MANDATORY TILTS - PERSIST IDENTICALLY ON HOVER (NO HOVER TILT ANIMATIONS) */
 .tilt-box-1,
 .tilt-box-1:hover,
 .comic-box-tilt-1,
@@ -585,7 +568,6 @@ body > footer [class*="bg-white"] span { color: #111110; }
   transform: rotate(3.5deg) !important;
 }
 
-/* STRICT RULE: TAGLINES NEVER ANIMATE OR TILT */
 .comic-tagline,
 .comic-tagline:hover,
 .badge,
@@ -601,21 +583,18 @@ body > footer [class*="bg-white"] span { color: #111110; }
   pointer-events: none !important;
 }
 
-/* CARDS THEMSELVES STAY LOCKED */
 .comic-home [data-home-section] .comic-card,
 .comic-home [data-home-section] .aspect-video,
 .comic-home [data-home-section] p {
   transform: none;
 }
 
-/* GLOBAL BUTTON STYLES & COLOR INVERSIONS (RED <-> YELLOW, BLACK <-> WHITE) */
 button,
 a.comic-btn,
 [class*="btn-"] {
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, color 0.16s ease !important;
 }
 
-/* Red button -> turns Yellow on hover */
 .btn-primary:hover,
 button[class*="bg-[#f04b2b]"]:hover,
 a[class*="bg-[#f04b2b]"]:hover,
@@ -628,7 +607,6 @@ a[class*="bg-[var(--color-ember)]"]:hover {
   box-shadow: 6px 6px 0px #121110 !important;
 }
 
-/* Yellow button -> turns Red on hover */
 .btn-gold:hover,
 button[class*="bg-[#F2AE30]"]:hover,
 a[class*="bg-[#F2AE30]"]:hover,
@@ -641,7 +619,6 @@ a[class*="bg-[var(--color-yellow)]"]:hover {
   box-shadow: 6px 6px 0px #121110 !important;
 }
 
-/* White button -> turns Black on hover */
 .btn-outline:hover,
 button[class*="bg-white"]:hover,
 a[class*="bg-white"]:hover {
@@ -652,7 +629,6 @@ a[class*="bg-white"]:hover {
   box-shadow: 6px 6px 0px #121110 !important;
 }
 
-/* Black button -> turns White on hover */
 .btn-black:hover,
 button[class*="bg-[#121110]"]:hover,
 a[class*="bg-[#121110]"]:hover {
@@ -663,7 +639,6 @@ a[class*="bg-[#121110]"]:hover {
   box-shadow: 6px 6px 0px #121110 !important;
 }
 
-/* Home section system: keep the hero and footer outside these rules. */
 .comic-home .home-section-heading { flex: 1 1 75%; width: 100%; max-width: none; min-width: 0; }
 .comic-home .home-section-rule { border-color: rgba(255,255,255,.48); }
 .comic-home [data-home-section="events"] .home-section-rule,
@@ -732,7 +707,6 @@ a[class*="bg-[#121110]"]:hover {
 .comic-home [data-home-section="gallery"] .home-section-heading > p { color: #fff; }
 .comic-home [data-home-section="factions"] .home-section-heading > p { color: #4b4540; }
 
-/* Standard taglines and card edges across the home sections. */
 .comic-home [data-home-section] .comic-tagline {
   border: 2px solid #121110;
   border-radius: 5px;
@@ -772,7 +746,6 @@ a[class*="bg-[#121110]"]:hover {
 .comic-home [data-home-section="intro"] .comic-card p,
 .comic-home [data-home-section="intro"] .comic-card span { color: #121110; }
 
-/* Competition cards keep their staggered poster feel; other cards stay square. */
 .comic-home [data-home-section="events"] .comic-card:nth-child(2) { transform: rotate(-1deg); }
 .comic-home [data-home-section="events"] .comic-card:nth-child(3) { transform: rotate(1deg); }
 .comic-home [data-home-section="events"] .comic-card:nth-child(2):hover { transform: translateY(-4px) rotate(-1deg) !important; }
@@ -788,7 +761,6 @@ a[class*="bg-[#121110]"]:hover {
 .comic-home [data-home-section="sponsors"] .comic-small-box { transform: none !important; }
 .comic-home [data-home-section="schedule"] .schedule-meta-box { transform: none !important; }
 
-/* All home call-to-action buttons use the same black lower-right shadow and palette swaps. */
 .comic-home [data-home-section] a[class*="shadow"],
 .comic-home [data-home-section] button[class*="shadow"] { box-shadow: 4px 4px 0 #121110 !important; }
 .comic-home [data-home-section] :is(a, button)[class*="bg-[#f04b2b]"]:hover,
@@ -815,7 +787,6 @@ a[class*="bg-[#121110]"]:hover {
   box-shadow: 6px 6px 0 #121110 !important;
 }
 
-/* Give yellow calls to action a visible comic-book shadow on dark sections. */
 .comic-home :is([data-home-section="intro"], [data-home-section="schedule"], [data-home-section="sponsors"])
   :is(a, button)[class*="bg-[#F2AE30]"] {
   box-shadow: 4px 4px 0 #4c94f6 !important;
@@ -831,8 +802,6 @@ a[class*="bg-[#121110]"]:hover {
   box-shadow: 2px 2px 0 #4c94f6 !important;
 }
 
-
-/* Mobile */
 @media (prefers-reduced-motion: reduce) {
   .comic-home [data-home-section] .comic-card,
   .comic-home [data-home-section] .quest-feature-card,
@@ -861,7 +830,6 @@ a[class*="bg-[#121110]"]:hover {
   }
 }
 
-/* Reveal takes more time (1.35s) */
 @keyframes comicReveal {
   from {
     opacity: 0;
@@ -877,7 +845,6 @@ a[class*="bg-[#121110]"]:hover {
   animation: comicReveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Decorative effects cannot receive input or create document overflow. */
 .pointer-trails {
   position: fixed;
   inset: 0;
@@ -887,7 +854,6 @@ a[class*="bg-[#121110]"]:hover {
   pointer-events: none;
 }
 
-/* Modal dialogs and the active About studio use the browser cursor. */
 .trail-cursor-active:not(:has(dialog:modal, body > header[data-theme="about"])),
 .trail-cursor-active:not(:has(dialog:modal, body > header[data-theme="about"])) body * {
   cursor: none !important;

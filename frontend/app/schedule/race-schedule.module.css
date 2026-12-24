@@ -1,9 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
 
-/* =========================================
-   YUVAAN 2K27 — LIGHTNING MCQUEEN EDITION
-========================================= */
-
 .page {
   --red: #e32624;
   --red-dark: #a91418;
@@ -27,10 +23,6 @@
   overflow-x: clip;
   font-family: 'Nunito Sans', sans-serif;
 }
-
-/* =========================================
-   CHARACTER BACKGROUND LAYER
-========================================= */
 
 .characterBackgrounds {
   position: fixed;
@@ -88,10 +80,6 @@
   }
 }
 
-/* =========================================
-   PAGE HEADER
-========================================= */
-
 .pageHeader {
   position: relative;
   z-index: 1;
@@ -128,10 +116,6 @@
   z-index: 1;
   padding: 12px 7% 40px;
 }
-
-/* =========================================
-   SECTION HEADINGS
-========================================= */
 
 .sectionHeading,
 .trackHeader {
@@ -172,10 +156,6 @@
   font-weight: 900;
   letter-spacing: 2px;
 }
-
-/* =========================================
-   DAY SELECTOR — RACING TICKETS
-========================================= */
 
 .daySelector {
   display: grid;
@@ -263,10 +243,6 @@
   color: var(--yellow) !important;
 }
 
-/* =========================================
-   CIRCUIT SECTION
-========================================= */
-
 .trackHeader {
   margin-bottom: 18px;
 }
@@ -330,10 +306,6 @@
   border-radius: 4px;
   border: 1px solid #49372a30;
 }
-
-/* =========================================
-   EVENT GRID — PISTON CUP STYLE
-========================================= */
 
 .eventsSection {
   border-top: 5px solid var(--red);
@@ -457,10 +429,6 @@
   margin-top: 15px;
 }
 
-/* =========================================
-   EVENT DETAILS — RACE INTEL (SHARED BACKDROP)
-========================================= */
-
 .detailsSection {
   position: relative;
   z-index: 1;
@@ -560,10 +528,6 @@
   color: var(--brown);
 }
 
-/* =========================================
-   FOOTER
-========================================= */
-
 .pageFooter {
   position: relative;
   z-index: 1;
@@ -593,10 +557,6 @@
       white 0% 50%
     ) 0 0 / 20px 20px;
 }
-
-/* =========================================
-   3D CIRCUIT — RACE CONTROL
-========================================= */
 
 .trackContainer :global(.race-scene) {
   position: relative;
@@ -740,10 +700,6 @@
   letter-spacing: 1px;
   pointer-events: none;
 }
-
-/* =========================================
-   KACHOW COMIC EFFECT
-========================================= */
 
 .kachowBurst {
   position: fixed;
@@ -897,10 +853,6 @@
     scale: 1;
   }
 }
-
-/* =========================================
-   RESPONSIVE
-========================================= */
 
 @media (max-width: 1000px) {
   .eventGrid {

@@ -1,4 +1,3 @@
-// World units are CSS pixels and seconds. The layout defines the rest positions.
 export type Point = { x: number; y: number };
 export type Corners = [Point, Point, Point, Point];
 export type Body = { position: Point; velocity: Point };
@@ -8,15 +7,12 @@ export function body(): Body {
   return { position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
 }
 
-const clearance = 15; // Page edges, binding and the inset corner markers.
+const clearance = 15;
 const axes = ["x", "y"] as const;
 const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
 const edges = [[0, 1], [1, 3], [3, 2], [2, 0]];
 
-// Separating axis test on the actual projected covers, including hover and tilt.
-// Return the shortest push from A to B. Allow space for the exposed page edges.
 function contact(a: Corners, b: Corners) {
-  // Reject distant covers before testing all eight projected edges.
   for (const axis of axes) {
     const a0 = a[0][axis], a1 = a[1][axis], a2 = a[2][axis], a3 = a[3][axis];
     const b0 = b[0][axis], b1 = b[1][axis], b2 = b[2][axis], b3 = b[3][axis];
@@ -52,8 +48,6 @@ function move(state: Body, quad: Corners, axis: "x" | "y", delta: number) {
   for (const corner of quad) corner[axis] += delta;
 }
 
-// Each link spans the centers of two consecutive books (or a rafter and
-// the first book). Each link carries the weight of the books below it.
 export type Link = { parent: number; length: number; load: number };
 export function suspension(centers: number[], columns: number): Link[] {
   return centers.map((y, i) => ({
@@ -66,8 +60,6 @@ export function suspension(centers: number[], columns: number): Link[] {
 export function simulate(states: Body[], books: Corners[], links: Link[], grab: Grab | null,
   seconds: number, bounds: { left: number; right: number; top: number; bottom: number }) {
   const gravity = 2900;
-  // Small steps keep the stiffest, most heavily loaded top strands stable.
-  // At zero elapsed time, project the opening poses into the available space.
   const steps = Math.max(1, Math.ceil(seconds * Math.max(180, (links[0]?.load ?? 1) * 60)));
   const dt = seconds / steps;
   for (let step = 0; step < steps; step++) {
@@ -83,8 +75,6 @@ export function simulate(states: Body[], books: Corners[], links: Link[], grab: 
       if (!distance) return;
       const direction = { x: dx / distance, y: dy / distance };
       const speed = dot(child.velocity, direction) - (above ? dot(above.velocity, direction) : 0);
-      // Preload balances gravity at the intended hanging length. Slack silk
-      // never pushes. The opposite impulse travels back up this column only.
       const extension = distance - length + gravity / 480;
       if (extension <= 0) return;
       const tension = Math.max(0, 480 * extension + 22 * speed) * load;
@@ -106,8 +96,6 @@ export function simulate(states: Body[], books: Corners[], links: Link[], grab: 
       }
     });
 
-    // Give the held book priority on first contact. Share subsequent corrections
-    // so a pinned neighbor can stop the drag instead of being crushed against a wall.
     for (let pass = 0; pass < 12; pass++) {
       let touched = false;
       for (let i = 0; i < books.length; i++) {

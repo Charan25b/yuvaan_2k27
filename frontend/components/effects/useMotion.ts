@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-// Shared across the hero and trails; updates only when the OS preference changes.
 const query = "(prefers-reduced-motion: reduce)";
 const snapshot = () => !window.matchMedia(query).matches;
 const serverSnapshot = () => false;

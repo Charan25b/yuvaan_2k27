@@ -1,6 +1,8 @@
 "use client";
 import {lazy,Suspense} from "react";
+import {CopyScope} from "@/components/content/ContentProvider";
 import type {Album} from "./collection";
+import styles from "./studio.module.css";
 const loaders={
  "pink-floyd":()=>import("./worlds/Prism"),
  "linkin-park":()=>import("./worlds/Hybrid"),
@@ -25,5 +27,5 @@ export function preloadWorld(id:string){
 }
 export default function Worlds({album,onClose}:{album:Album;onClose:()=>void}){
  const World=worlds[album.id as keyof typeof worlds];
- return <Suspense fallback={<div role="status" style={{padding:"5rem 2rem"}}>Opening {album.title}…</div>}>{album.id==="culture"?<Notebook close={onClose}/>:World&&<World/>}</Suspense>;
+ return <CopyScope value={album.id}><Suspense fallback={<div role="status" className={styles.opening}>Opening {album.title}…</div>}>{album.id==="culture"?<Notebook close={onClose}/>:World&&<World/>}</Suspense></CopyScope>;
 }

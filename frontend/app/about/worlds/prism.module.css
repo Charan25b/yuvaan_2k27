@@ -1,0 +1,10 @@
+.world{background:#000;touch-action:manipulation}
+.world canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.world[data-over="true"]{cursor:pointer}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.letter{position:absolute;left:0;top:0;width:64px;margin:0;padding:0;display:grid;place-items:center;font:700 1rem/1 var(--font-barlow),Arial,sans-serif;color:#060606;opacity:0;transition:opacity .4s}
+.world[data-ready="true"] .letter{opacity:1}
+.letter:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media(max-width:800px){.letter{width:46px}}
+.letter[aria-pressed="true"]{color:#fff}
+@media(max-width:800px){.world>button:last-of-type{position:absolute;left:8px;bottom:26px;margin:0}}

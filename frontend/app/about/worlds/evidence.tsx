@@ -13,6 +13,9 @@ export const sources = {
   mun25: "https://iiitgmun.github.io/MUN-Website-2025/",
   assam: "https://www.ezcc-india.org/public/states/assam",
 };
-export function Evidence({href,children="Institute archive"}:{href:string;children?:React.ReactNode}) {
-  return <a className="archive-source" href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
-}
+export const sourceNames:Record<keyof typeof sources,string>={
+  campus:"IIITG campus life",early:"IIITG annual report 2015–16, p. 18",yearbook:"IIITG annual report 2016–17, p. 32",
+  y2018:"IIITG annual report 2017–18, p. 21",y2019:"IIITG annual report 2018–19, p. 28",sunrise:"IIITG annual report 2022–23, pp. 55–56",
+  arts:"IIITG annual report 2022–23, p. 49",campusMusic:"IIITG annual report 2022–23, p. 48",photos:"IIITG annual report 2022–23, pp. 69–71",
+  recap24:"Organiser recap, LinkedIn",mun24:"IIITG MUN 2024",mun25:"IIITG MUN 2025",assam:"EZCC, Assam",
+};

@@ -3,21 +3,9 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useMotion } from "@/components/effects/useMotion";
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { HERO_IMAGES, type HeroImage } from "@/lib/data/heroImages";
 import styles from "./HeroSection.module.css";
-
-type HeroImage = { src: string; width: number; height: number };
-
-export const HERO_IMAGES: HeroImage[] = [
-  { src: "/spiderman.jpg", width: 735, height: 1037 },
-  { src: "/horimiya.webp", width: 1080, height: 1538 },
-  { src: "/dr doom.jpg", width: 1440, height: 1800 },
-  { src: "/beserk.jpg", width: 2574, height: 3830 },
-  { src: "/batman.jpeg", width: 1036, height: 1600 },
-  { src: "/jojo.jpg", width: 6633, height: 9686 },
-  { src: "/vagabond.jpg", width: 759, height: 1236 },
-  { src: "/superman.jpg", width: 900, height: 1324 },
-  { src: "/zoro.jpg", width: 704, height: 1158 },
-];
 
 function ComicScene({ image, priority = false }: { image: HeroImage; priority?: boolean }) {
   return (
@@ -82,10 +70,8 @@ export function HeroSection() {
     let lastTime = 0;
     const update = (time: number) => {
       frame = 0;
-      // On mobile the stage scrolls normally. Pop before the bubble leaves the viewport.
       const exitDistance = pinnedDistance || stageHeight * 0.35;
       const progress = Math.max(0, Math.min(1, (window.scrollY - top) / exitDistance));
-      // Ignore bounce near the boundary.
       if (!exited && progress >= 1) {
         exited = true;
         element.dataset.intro = "standard";
@@ -96,7 +82,6 @@ export function HeroSection() {
       }
       if (!pinnedDistance) return;
       const target = progress * progress * (3 - 2 * progress);
-      // Ease wheel steps and touch flings equally across display refresh rates.
       const elapsed = lastTime ? Math.min(time - lastTime, 48) : 16;
       reveal += (target - reveal) * (1 - Math.exp(-elapsed / 70));
       if (Math.abs(target - reveal) < 0.001) {
@@ -164,9 +149,15 @@ export function HeroSection() {
 }
 
 function HeroStage() {
-  const firstColumn = HERO_IMAGES.slice(0, 3);
-  const secondColumn = HERO_IMAGES.slice(3, 6);
-  const thirdColumn = HERO_IMAGES.slice(6, 9);
+  const text = usePage("home");
+  const site = usePage("site");
+  const edited = useItems("hero", HERO_IMAGES);
+  const images = edited.length ? edited : HERO_IMAGES;
+  const third = Math.ceil(images.length / 3);
+  const [firstColumn, secondColumn, thirdColumn] = [0, 1, 2].map((column) => {
+    const part = images.slice(column * third, (column + 1) * third);
+    return part.length ? part : images;
+  });
 
   return (
     <div className={styles.stage}>
@@ -179,8 +170,8 @@ function HeroStage() {
       </div>
       <div className={styles.wash} aria-hidden="true" />
       <div className={styles.copy}>
-        <p className={styles.edition}>20–21 March 2027 <span>★</span> IIIT Guwahati</p>
-        <h1 id="hero-title" className={styles.title} aria-label="Enter the Yuvaan Verse!">
+        <p className={styles.edition}>{site.dates} <span>★</span> {site.campus}</p>
+        <h1 id="hero-title" className={styles.title} aria-label={`${[text.line1, text.line2, text.name, text.line3].filter(Boolean).join(" ")}!`}>
           <svg viewBox="0 0 1000 560" aria-hidden="true" focusable="false">
             <g transform="rotate(-4 500 280)" textAnchor="middle">
               <path
@@ -203,23 +194,23 @@ function HeroStage() {
                    C 0 315 8 208 94 185 Z"
               />
               <text x="422" y="168" fontSize="95" textLength="205" lengthAdjust="spacingAndGlyphs">
-                ENTER
+                {text.line1}
               </text>
               <text x="603" y="168" fontSize="95" textLength="123" lengthAdjust="spacingAndGlyphs">
-                THE
+                {text.line2}
               </text>
               <text x="478" y="350" fontSize="220" textLength="690" lengthAdjust="spacingAndGlyphs"
                 className={styles.brand}>
-                YUVAAN
+                {text.name}
               </text>
               <text x="500" y="455" fontSize="112" textLength="304" lengthAdjust="spacingAndGlyphs">
-                VERSE<tspan fill="#ff6558">!</tspan>
+                {text.line3}<tspan fill="#ff6558">!</tspan>
               </text>
             </g>
           </svg>
         </h1>
         <svg className={styles.burst} viewBox="0 0 360 210" role="img"
-          aria-label="2 days, one fest!">
+          aria-label={`${text.burst1}, ${text.burst2}`}>
           <defs>
             <pattern id="burst-dots" width="6" height="6" patternUnits="userSpaceOnUse">
               <circle cx="3" cy="3" r="1.3" fill="#e87519" />
@@ -232,8 +223,8 @@ function HeroStage() {
           </g>
           <use href="#burst-outline" fill="url(#burst-dots)" opacity=".5" />
           <g textAnchor="middle" stroke="#142039" strokeWidth="6" paintOrder="stroke">
-            <text x="180" y="91" fontSize="48" fill="#fff5df">2 DAYS</text>
-            <text x="180" y="146" fontSize="62" fill="#ff4935">ONE FEST!</text>
+            <text x="180" y="91" fontSize="48" fill="#fff5df">{text.burst1}</text>
+            <text x="180" y="146" fontSize="62" fill="#ff4935">{text.burst2}</text>
           </g>
         </svg>
       </div>

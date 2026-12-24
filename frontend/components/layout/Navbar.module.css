@@ -1,5 +1,4 @@
 .header {
-  /* Home — comic ink, halftone paper and the festival's yellow accent. */
   --header-text: #f6f0df;
   --header-accent: #ffd43b;
   --header-border: #142039;
@@ -28,7 +27,6 @@
   font-family: var(--font-barlow), Arial, sans-serif;
 }
 
-/* Comic vault — aged timber and warm, paper-colored ink. */
 .header[data-theme="events"] {
   --header-text: #fff1cc;
   --header-accent: #ffd18b;
@@ -46,7 +44,6 @@
   --corner-radius: 3px;
 }
 
-/* Racing circuit — lacquer red, golden yellow and a checkered finish. */
 .header[data-theme="schedule"] {
   --header-text: #fffdf4;
   --header-accent: #ffeb91;
@@ -67,7 +64,6 @@
   --corner-radius: 12px;
 }
 
-/* Merchandise — parchment, aged cartography and burgundy ink. */
 .header[data-theme="merchandise"] {
   --header-text: #39230e;
   --header-accent: #80241c;
@@ -89,7 +85,6 @@
   --corner-radius: 4px;
 }
 
-/* Sponsors — deep space, sparse stars and instrument-panel gold. */
 .header[data-theme="sponsors"] {
   --header-text: #eef1f3;
   --header-accent: #ffd43b;
@@ -108,7 +103,6 @@
   --corner-radius: 2px;
 }
 
-/* Team — charcoal dossiers, scanlines and the red surveillance accent. */
 .header[data-theme="team"] {
   --header-text: #f1eee8;
   --header-accent: #ff9c94;
@@ -128,27 +122,26 @@
   --corner-radius: 2px;
 }
 
-/* Gallery — brushed cyber-metal and the gallery's three-color trim. */
 .header[data-theme="gallery"] {
-  --header-text: #edf2f7;
-  --header-accent: #f4d472;
-  --header-border: #5e6b78;
-  --header-divider: #89949e55;
+  --header-text: #e2d8c1;
+  --header-accent: #ecc97c;
+  --header-border: #3d311c;
+  --header-divider: #b8954f40;
   --header-background:
-    repeating-linear-gradient(90deg, #d0d9e40b 0 1px, transparent 1px 46px),
-    linear-gradient(160deg, #414e5b 0%, #242f3b 24%, #151e29 72%, #34404d 100%);
-  --drawer-background: #18212c;
-  --header-trim: linear-gradient(90deg, #b83232 0 40%, #e2b83f 40% 70%, #777bd0 70% 100%);
-  --action-background: linear-gradient(165deg, #40505e, #222d39);
-  --action-text: #f4d472;
-  --action-border: #8795a3;
-  --action-shadow: #10151d;
-  --signal: #ed7770;
-  --signal-glow: #ed7770;
-  --corner-radius: 3px;
+    radial-gradient(ellipse at 50% 130%, #6b4d1c4d, transparent 60%),
+    linear-gradient(180deg, #12100c, #0b0a08);
+  --drawer-background: #100e0b;
+  --header-trim: linear-gradient(90deg, transparent, #b8954f 30%, #f3dca0 50%, #b8954f 70%, transparent);
+  --trim-height: 1px;
+  --action-background: linear-gradient(180deg, #2b2214, #18130b);
+  --action-text: #f3dca0;
+  --action-border: #8d7039;
+  --action-shadow: #050403;
+  --signal: #ecc97c;
+  --signal-glow: #ffdf9a;
+  --corner-radius: 0px;
 }
 
-/* Contact — purple dusk with warm neon refractions. */
 .header[data-theme="contact"] {
   --header-text: #fff0fa;
   --header-accent: #ffd36f;
@@ -169,7 +162,6 @@
   --corner-radius: 2px;
 }
 
-/* About — olive studio walls, dark wood and brass instrument trim. */
 .header[data-theme="about"] {
   --header-text: #f5eee3;
   --header-accent: #f1d59b;

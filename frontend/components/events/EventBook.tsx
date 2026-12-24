@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import type { EventItem } from "@/lib/data/festivalData";
 import { OpenComicBookModal } from "./OpenComicBookModal";
 
-// Keep the selected issue shareable without navigating away or resetting scroll.
 export function selectEventBook(slug: string | null) {
   const url = new URL(window.location.href);
   if (slug) url.searchParams.set("event", slug);

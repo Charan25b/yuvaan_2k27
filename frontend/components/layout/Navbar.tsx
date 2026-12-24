@@ -1,48 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { GameSitePreviewBook } from "@/components/ui/GameSitePreviewBook";
+import { usePage } from "@/components/content/ContentProvider";
 import styles from "./Navbar.module.css";
 
-// Preserved Game Site destination for restoring direct navigation later.
-const GAME_SITE_URL = "/game-world";
-const GAME_SITE_PREVIEW_ENABLED = true;
-
-const navItems = [
-  ["Events", "/events"], ["Schedule", "/schedule"],
-  ["Merchandise", "/merchandise"], ["Sponsors", "/sponsors"],
-  ["Team", "/team"], ["Gallery", "/gallery"], ["Contact", "/contact"], ["About", "/about"],
-] as const;
+const pages = ["events", "schedule", "merchandise", "sponsors", "team", "gallery", "contact", "about"] as const;
 
 export function Navbar() {
   const pathname = usePathname();
+  return pathname.startsWith("/admin") ? null : <SiteNavbar pathname={pathname} />;
+}
+
+function SiteNavbar({ pathname }: { pathname: string }) {
+  const site = usePage("site");
+  const menu = usePage("menu");
+  const navItems = pages.map((page) => [menu[page], `/${page}`] as const);
   const activeHref = navItems.find(([, href]) =>
     pathname === href || pathname.startsWith(`${href}/`)
   )?.[1];
   const theme = activeHref?.slice(1) ?? "home";
   const [openPath, setOpenPath] = useState<string | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const menuOpen = openPath === pathname;
   const close = () => setOpenPath(null);
-  const handleGameSiteClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    close();
-    if (
-      GAME_SITE_PREVIEW_ENABLED &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey
-    ) {
-      event.preventDefault();
-      setPreviewOpen(true);
-    }
-  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -67,7 +51,7 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
-  const links = navItems.map(([label, href]) => (
+  const links = navItems.filter(([label]) => label).map(([label, href]) => (
     <Link key={href} href={href} onClick={close}
       aria-current={activeHref === href ? "page" : undefined}>
       {label}<span className={styles.linkArrow} aria-hidden="true">↗</span>
@@ -79,7 +63,7 @@ export function Navbar() {
         <span className={styles.pulse} />
         <span className={styles.dot} />
       </span>
-      <span>✦ Game Site Entry →</span>
+      <span>✦ {site.gameLabel} →</span>
     </>
   );
 
@@ -89,15 +73,15 @@ export function Navbar() {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) close();
       }}>
       <div className={styles.bar}>
-        <Link href="/" onClick={close} className={styles.brand} aria-current={pathname === "/" ? "page" : undefined} aria-label="YUVAAN 2027 — IIIT Guwahati home">
+        <Link href="/" onClick={close} className={styles.brand} aria-current={pathname === "/" ? "page" : undefined} aria-label={`YUVAAN ${site.year} — ${site.campus} home`}>
           <span className={styles.homeLogo}>
             <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" />
           </span>
-          <span><span className={styles.wordmark}>YUVAAN <small>2027</small></span>
-            <span className={styles.institute}>IIIT GUWAHATI</span></span>
+          <span><span className={styles.wordmark}>YUVAAN <small>{site.year}</small></span>
+            <span className={styles.institute}>{site.campus.toUpperCase()}</span></span>
         </Link>
         <nav className={styles.desktopLinks} aria-label="Main navigation">{links}</nav>
-        <a href={GAME_SITE_URL} className={`${styles.gameButton} ${styles.desktopAction}`} onClick={handleGameSiteClick}>
+        <a href="/game-world" className={`${styles.gameButton} ${styles.desktopAction}`} onClick={close}>
           {gameEntryContent}
         </a>
         <button ref={toggle} className={styles.toggle} aria-controls="mobile-navigation"
@@ -110,14 +94,9 @@ export function Navbar() {
       </div>
       <div id="mobile-navigation" className={styles.drawer} hidden={!menuOpen}>
         <nav aria-label="Mobile navigation">{links}</nav>
-        <a href={GAME_SITE_URL} className={styles.gameButton} onClick={handleGameSiteClick}>{gameEntryContent}</a>
-        <p className={styles.caption}>20–21 MARCH 2027 · IIIT GUWAHATI</p>
+        <a href="/game-world" className={styles.gameButton} onClick={close}>{gameEntryContent}</a>
+        <p className={styles.caption}>{site.dates.toUpperCase()} · {site.campus.toUpperCase()}</p>
       </div>
-      <GameSitePreviewBook
-        open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        destinationUrl={GAME_SITE_URL}
-      />
     </header>
   );
 }

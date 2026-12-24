@@ -39,12 +39,10 @@ export function SponsorsPreviewSection() {
                   className="flex flex-col justify-between text-center p-3"
                 >
                   <CardHeader className="p-3">
-                    {/* Tagline: strictly static without hover animation */}
                     <Badge variant={badgeVariants[idx % badgeVariants.length]} className="mb-3 self-center text-[10px] font-black">
                       {sp.tier}
                     </Badge>
 
-                    {/* Keep partner logo frames straight for legibility. */}
                     <div className={`comic-small-box ${boxTilts[idx % boxTilts.length]} h-24 w-full rounded-xl bg-white border-2 border-[#121110] shadow-[3.5px_3.5px_0px_#121110] flex flex-col items-center justify-center p-3 mb-4 select-none`}>
                       <span className="text-[9px] font-black text-[var(--color-text-muted)] uppercase tracking-widest pointer-events-none transition-none transform-none">
                         Partner Logo

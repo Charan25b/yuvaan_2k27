@@ -36,7 +36,6 @@ export function QuestSection() {
     <section className="relative">
       <Container>
         <div className="flex flex-col gap-10">
-          {/* Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-[var(--color-border-dark)] pb-6">
             <div className="max-w-2xl">
               <Badge variant="accent" className="mb-2">
@@ -55,7 +54,6 @@ export function QuestSection() {
             </Button>
           </div>
 
-          {/* Steps Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {questSteps.map((item) => (
               <Card key={item.step} variant="comic" className="flex flex-col justify-between">

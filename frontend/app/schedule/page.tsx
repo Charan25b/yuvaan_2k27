@@ -5,10 +5,13 @@ import {
   useState,
   useRef,
   useEffect,
+  useMemo,
 } from "react";
 
 import type { CSSProperties, MouseEvent } from "react";
 
+import { useItems, usePage } from "@/components/content/ContentProvider";
+import { SCHEDULE_LIST } from "@/lib/data/schedule";
 import styles from "./race-schedule.module.css";
 
 const RaceTrackScene = dynamic(
@@ -23,91 +26,10 @@ const RaceTrackScene = dynamic(
   }
 );
 
-type Event = {
-  id: number;
-  title: string;
-  time: string;
-  venue: string;
-  category: string;
-  description: string;
-};
-
 type KachowEffect = {
   x: number;
   y: number;
   id: number;
-};
-
-const schedule: Record<number, Event[]> = {
-  1: [
-    {
-      id: 1,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-    {
-      id: 2,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-    {
-      id: 3,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-    {
-      id: 4,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-  ],
-
-  2: [
-    {
-      id: 5,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-    {
-      id: 6,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-    {
-      id: 7,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-    {
-      id: 8,
-      title: "To Be Announced",
-      time: "TBD",
-      venue: "TBD",
-      category: "TBD",
-      description: "Event details, timings, and venue will be announced soon.",
-    },
-  ],
 };
 
 const sectorColors = [
@@ -125,11 +47,6 @@ const tracks: Record<number, string> = {
 const trackNames: Record<number, string> = {
   1: "MONZA",
   2: "SPA-FRANCORCHAMPS",
-};
-
-const dayLabels: Record<number, string> = {
-  1: "SATURDAY",
-  2: "SUNDAY",
 };
 
 const festivalDays = [1, 2] as const;
@@ -154,6 +71,12 @@ export default function SchedulePage() {
     ReturnType<typeof setTimeout> | null
   >(null);
 
+  const text = usePage("schedule");
+  const slots = useItems("schedule", SCHEDULE_LIST);
+  const schedule = useMemo(() => Object.fromEntries(festivalDays.map((day) => [
+    day, slots.filter((slot) => Number(slot.day) === day).map((slot, index) => ({ ...slot, id: day * 100 + index })),
+  ])), [slots]);
+  const dayLabels: Record<number, string> = { 1: text.day1, 2: text.day2 };
   const events = schedule[activeDay] ?? [];
 
   const rawSelectedEvent = selectedByDay[activeDay] ?? 0;
@@ -187,7 +110,6 @@ export default function SchedulePage() {
     setActiveDay(day);
   };
 
-  // Comic-book KACHOW effect
   const handleKachow = (
     event: MouseEvent<HTMLElement>
   ) => {
@@ -221,7 +143,6 @@ export default function SchedulePage() {
       className={styles.page}
       onClickCapture={handleKachow}
     >
-      {/* BACKGROUND CHARACTERS */}
 
       <div
         className={styles.characterBackgrounds}
@@ -243,8 +164,6 @@ export default function SchedulePage() {
         />
       </div>
 
-      {/* KACHOW EFFECT */}
-
       {kachow && (
         <div
           key={kachow.id}
@@ -263,22 +182,17 @@ export default function SchedulePage() {
         </div>
       )}
 
-      {/* PAGE HEADING */}
-
       <header className={styles.pageHeader}>
         <span className={styles.eyebrow}>
-          YUVAAN 2027
+          {text.eyebrow}
         </span>
 
         <h1 className={styles.pageTitle}>
-          OFFICIAL <span>SCHEDULE</span>
+          {text.title} <span>{text.titleAccent}</span>
         </h1>
       </header>
 
-      {/* INTERACTIVE TRACK & DAY SELECTORS */}
-
       <section className={styles.scheduleSection}>
-        {/* TRACK HEADER */}
 
         <div className={styles.trackHeader}>
           <div>
@@ -287,14 +201,12 @@ export default function SchedulePage() {
             </span>
 
             <h2>
-              THE TRACK<span>.</span>
+              {text.trackTitle}<span>.</span>
             </h2>
           </div>
 
           <span className={styles.trackName}>{trackNames[activeDay]}</span>
         </div>
-
-        {/* EXISTING 3D TRACK */}
 
         <div className={styles.trackContainer}>
           <RaceTrackScene
@@ -305,8 +217,6 @@ export default function SchedulePage() {
             onEventChange={handleEventChange}
           />
         </div>
-
-        {/* LEGEND */}
 
         <div className={styles.legend}>
           {sectorColors.map((color, index) => (
@@ -319,8 +229,6 @@ export default function SchedulePage() {
             </div>
           ))}
         </div>
-
-        {/* DAY SELECTOR */}
 
         <div className={styles.daySelector}>
           {festivalDays.map((day) => (
@@ -344,8 +252,6 @@ export default function SchedulePage() {
           ))}
         </div>
       </section>
-
-      {/* EVENT DETAILS */}
 
       <section className={styles.detailsSection}>
         <div className={styles.detailsLabel}>
@@ -397,13 +303,11 @@ export default function SchedulePage() {
         </div>
       </section>
 
-      {/* FOOTER */}
-
       <footer className={styles.pageFooter}>
         <span>YUVAAN 2K27</span>
 
         <span>
-          END OF THE LINE. START OF THE EXPERIENCE.
+          {text.closing}
         </span>
       </footer>
     </div>

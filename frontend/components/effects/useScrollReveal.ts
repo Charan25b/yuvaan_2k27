@@ -19,11 +19,9 @@ export function useScrollReveal() {
       frame = 0;
       const top = header?.getBoundingClientRect().bottom ?? 0;
       const bottom = window.innerHeight;
-      // Measure stationary wrappers before writing styles to their children.
       const bounds = items.map((item) => item.getBoundingClientRect());
       bounds.forEach((box, index) => {
         const span = Math.max(1, Math.min(box.height, bottom - top));
-        // Signed distance from fully visible: -1 above, 0 in view, +1 below.
         const fromBottom = Math.max(0, span - (bottom - box.top));
         const fromTop = Math.max(0, span - (box.bottom - top));
         const offset = Math.max(-1, Math.min(1, (fromBottom - fromTop) / span));

@@ -2,3 +2,5 @@
 /.agents/
 
 /.local/
+/*.zip
+/design-research/drive-media-manifest.json

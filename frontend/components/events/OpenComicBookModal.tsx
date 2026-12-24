@@ -3,7 +3,8 @@
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { eventArt } from "@/lib/data/eventArt";
-import { FESTIVAL_CAMPUS, FESTIVAL_DATES, type EventItem } from "@/lib/data/festivalData";
+import { usePage } from "@/components/content/ContentProvider";
+import type { EventItem } from "@/lib/data/festivalData";
 import { ComicCover } from "./ComicCover";
 import styles from "./OpenComicBookModal.module.css";
 
@@ -14,9 +15,10 @@ export interface OpenComicBookModalProps {
 }
 
 function Masthead({ number }: { number: string }) {
+  const site = usePage("site");
   return (
     <div className={styles.masthead}>
-      <strong>Yuvaan ’27</strong>
+      <strong>Yuvaan ’{site.year.slice(-2)}</strong>
       <span aria-hidden="true">★ ★ ★</span>
       <span>Issue #{number}</span>
     </div>
@@ -24,6 +26,7 @@ function Masthead({ number }: { number: string }) {
 }
 
 function EventDetails({ event, number }: { event: EventItem; number: string }) {
+  const site = usePage("site");
   const schedule = [event.day, event.time].filter(Boolean).join(" · ");
   return (
     <section className={styles.page}>
@@ -38,8 +41,8 @@ function EventDetails({ event, number }: { event: EventItem; number: string }) {
           <h2 data-long={event.title.length > 14}>{event.title}</h2>
           <p className={styles.balloon}>{event.shortDescription}</p>
           <dl className={styles.facts}>
-            <div><dt>When</dt><dd>{FESTIVAL_DATES}{schedule && <small>{schedule}</small>}</dd></div>
-            <div><dt>Where</dt><dd>{FESTIVAL_CAMPUS}{event.venue && <small>{event.venue}</small>}</dd></div>
+            <div><dt>When</dt><dd>{site.dates}{schedule && <small>{schedule}</small>}</dd></div>
+            <div><dt>Where</dt><dd>{site.campus}{event.venue && <small>{event.venue}</small>}</dd></div>
             {event.teamSize && <div><dt>Team size</dt><dd>{event.teamSize}</dd></div>}
             {event.registrationStatus && <div><dt>Registration</dt><dd>{event.registrationStatus}</dd></div>}
           </dl>
@@ -76,7 +79,6 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
     document.body.style.overflow = "hidden";
     dialog.showModal();
 
-    // Measure the closed book before moving it back to the selected issue.
     const cover = coverRef.current!.getBoundingClientRect();
     if (cover.width && cover.height && origin?.width && origin.height) {
       dialog.style.setProperty("--dx", (origin.x + origin.width / 2 - cover.x - cover.width / 2) + "px");
@@ -84,7 +86,6 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
       dialog.style.setProperty("--zoom", String(Math.min(1, origin.width / cover.width, origin.height / cover.height)));
     }
     dialog.dataset.phase = "closed";
-    // Commit the starting pose before sliding the page or turning the cover.
     dialog.getBoundingClientRect();
     const frame = requestAnimationFrame(() => {
       if (dialog.dataset.phase === "closed") dialog.dataset.phase = "open";
@@ -101,7 +102,6 @@ export function OpenComicBookModal({ event, issueNumber, onClose }: OpenComicBoo
     const dialog = dialogRef.current!;
     if (dialog.dataset.phase === "closing") return;
     dialog.dataset.phase = "closing";
-    // Wait for actual transitions, including interrupted turns and reduced motion.
     const turns = dialog.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition);
     void Promise.allSettled(turns.map(a => a.finished)).then(() => {
       if (dialog.open) onClose();

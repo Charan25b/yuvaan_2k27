@@ -1,0 +1,51 @@
+.world{background:#1d1b19;color:#ece7dd;overflow-y:auto!important}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wall{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#1a1816cc,#1a1816b8),url(/about/materials/painted_plaster_wall.jpg) 0 0/900px}
+.glow{position:absolute;left:-6%;top:-10%;width:82%;height:100%;background:radial-gradient(ellipse,#a9c4d866,#0000 66%);opacity:0;transition:opacity .6s}
+.spark{position:absolute;inset:0;z-index:4;opacity:0;visibility:hidden;background:#cfe0e6;pointer-events:none}
+.glow[data-on="true"]{opacity:.62}
+.shelf{position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(#0000,#000b),url(/about/materials/wood_table_001.jpg) 0 0/900px;box-shadow:0 -2px 0 #6e5b46,0 -16px 30px #0009}
+.stage{position:relative;height:100%;min-height:640px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:clamp(24px,5vw,80px);align-items:end;padding:58px clamp(18px,5vw,90px) 0;max-width:1500px;margin:auto}
+.set{position:relative;justify-self:end;aspect-ratio:1078/1100;height:min(92%,800px);max-width:100%;align-self:end;margin-bottom:6vh}
+.shell{filter:drop-shadow(0 26px 16px #000b);position:absolute;inset:0;width:100%;height:100%}
+.glass{position:absolute;left:11.7%;right:11.7%;top:9.2%;height:57.4%;border-radius:3.4%/4.6%;overflow:hidden;background:#0c0f0e}
+.glass[data-on="false"]{background:#0c0f0ed0}
+.glass::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 46px 12px #000b;background:linear-gradient(118deg,#ffffff2b 0 13%,#0000 32%)}
+.picture{position:absolute;inset:0}
+.frame{position:absolute;inset:0}
+.frame figure{height:100%;margin:0}
+.frame img{width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(1.16)}
+.picture iframe{position:absolute;z-index:3;inset:0;width:100%;height:100%;border:0;background:#000}
+.lines{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0000002e 2px 4px);pointer-events:none}
+.osd{position:absolute;right:6%;top:5%;font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1;color:#b9ffb4;text-shadow:0 0 7px #2d8c36}
+.playTeaser{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#b9ffb4;font-size:1.7rem;line-height:1;padding:15px 20px;white-space:nowrap;z-index:2}
+.buttons{position:absolute;left:50.3%;width:46.4%;top:75.4%;height:4%;display:flex}
+.buttons button{flex:1;border-radius:3px}.buttons button:hover{background:#ffffff30}
+.buttons .power{flex:2.2;position:relative}
+.power::after{content:"";position:absolute;right:12%;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#451a16}
+.power[data-on="true"]::after{background:#ff4b38;box-shadow:0 0 8px #ff4b38}
+.guide{align-self:center;padding-bottom:9vh}
+.guide nav button{display:flex;align-items:baseline;gap:16px;width:100%;text-align:left;font-size:clamp(1.55rem,2.5vw,2.4rem);line-height:1;letter-spacing:-.03em;font-weight:600;padding:9px 0;color:#a39c90}
+.guide nav button span{font-size:1.5rem;letter-spacing:0;width:1ch}
+.guide nav button:hover{color:#fff}
+.guide nav button[aria-pressed="true"]{color:#fff}
+.guide nav button[aria-pressed="true"] span{color:#b9ffb4}
+.info{margin-top:22px;min-height:9.6em}
+.info p{font-size:1.06rem;line-height:1.5;max-width:38ch}
+.info .caption{font-size:.92rem;margin-top:10px;color:#c5bdb0}
+.remote{display:flex;gap:8px;flex-wrap:wrap}
+.remote button{min-height:44px;padding:0 15px;background:#35312c;border-radius:4px;font-size:.95rem;font-weight:600;box-shadow:inset 0 1px 0 #ffffff24,0 2px 0 #0008}
+.remote button:disabled{opacity:.4}
+@media(max-width:800px){
+  .world{padding-bottom:110px}
+  .stage{height:auto;min-height:0;display:block;padding:70px 10px 0}
+  .set{height:auto;width:100%;margin:0}
+  .shelf{display:none}
+  .glow{width:120%;height:60%}
+  .guide{padding:22px 8px 0}
+  .guide nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .guide nav button{display:grid;justify-items:center;gap:4px;font-size:.96rem;letter-spacing:0;padding:10px 0;min-height:58px;background:#2b2825}
+  .guide nav button[aria-pressed="true"]{background:#4a443d}
+  .guide nav button span{width:auto}
+  .info{min-height:8.5em}
+}

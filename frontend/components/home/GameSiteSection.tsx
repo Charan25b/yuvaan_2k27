@@ -27,7 +27,6 @@ export function GameSiteSection() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Card 01 */}
             <div className="quest-feature-card p-5 rounded-2xl bg-white border-2 border-[var(--color-border-dark)] comic-shadow flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -48,7 +47,6 @@ export function GameSiteSection() {
               </div>
             </div>
 
-            {/* Card 02 */}
             <div className="quest-feature-card p-5 rounded-2xl bg-white border-2 border-[var(--color-border-dark)] comic-shadow flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -69,7 +67,6 @@ export function GameSiteSection() {
               </div>
             </div>
 
-            {/* Card 03 */}
             <div className="quest-feature-card p-5 rounded-2xl bg-white border-2 border-[var(--color-border-dark)] comic-shadow flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -90,7 +87,6 @@ export function GameSiteSection() {
               </div>
             </div>
 
-            {/* Card 04 */}
             <div className="quest-feature-card p-5 rounded-2xl bg-white border-2 border-[var(--color-border-dark)] comic-shadow flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
