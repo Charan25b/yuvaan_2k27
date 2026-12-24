@@ -8,4 +8,6 @@ export const siteEventSchema = z.object({
   day: z.union([z.literal(1), z.literal(2)]).optional(),
 }).strict();
 
+export const listedEventSchema = siteEventSchema.pick({ slug: true });
+
 export type SiteEvent = z.infer<typeof siteEventSchema>;

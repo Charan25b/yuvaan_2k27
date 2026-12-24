@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
-import { registerForEvent } from "../event-registrations/event-registrations.service.js";
+import { EventRegistrationServiceError, registerForEvent } from "../event-registrations/event-registrations.service.js";
 import type { SiteEvent } from "./site.schemas.js";
 
 const CATEGORY = "website-events";
@@ -33,25 +33,34 @@ export async function registerForSiteEvent(userId: string, event: SiteEvent) {
   return { slug: event.slug, title: event.title, at: registration.registeredAt };
 }
 
-const siteEvents = { event: { slug: { startsWith: PREFIX } } };
+export async function registerForListedEvent(userId: string, slug: string) {
+  const event = await prisma.event.findFirst({
+    where: { slug, registrationLabel: { in: ["Open", "Closing Soon"] } },
+    select: { id: true, title: true },
+  });
+  if (!event) throw new EventRegistrationServiceError("REGISTRATION_CLOSED", "Registration is not open for this event.");
+  const registration = await registerForEvent(userId, event.id);
+  return { slug, title: event.title, at: registration.registeredAt };
+}
+
+const siteSlug = (slug: string) => (slug.startsWith(PREFIX) ? slug.slice(PREFIX.length) : slug);
 
 export async function mySiteRegistrations(userId: string) {
   const rows = await prisma.eventRegistration.findMany({
-    where: { userId, ...siteEvents },
+    where: { userId },
     orderBy: { registeredAt: "desc" },
     select: { registeredAt: true, event: { select: { slug: true, title: true } } },
   });
-  return rows.map(({ registeredAt, event }) => ({ slug: event.slug.slice(PREFIX.length), title: event.title, at: registeredAt }));
+  return rows.map(({ registeredAt, event }) => ({ slug: siteSlug(event.slug), title: event.title, at: registeredAt }));
 }
 
 export async function allSiteRegistrations() {
   const rows = await prisma.eventRegistration.findMany({
-    where: siteEvents,
     orderBy: { registeredAt: "desc" },
     take: 5000,
     select: { id: true, registeredAt: true, user: { select: { name: true, email: true } }, event: { select: { slug: true, title: true } } },
   });
   return rows.map(({ id, registeredAt, user, event }) => ({
-    id, name: user.name, email: user.email, slug: event.slug.slice(PREFIX.length), event: event.title, at: registeredAt,
+    id, name: user.name, email: user.email, slug: siteSlug(event.slug), event: event.title, at: registeredAt,
   }));
 }
