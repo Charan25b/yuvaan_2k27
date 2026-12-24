@@ -200,7 +200,7 @@ export default function SchedulePage() {
         </div>
       </section>
 
-      {announced && <section className={styles.programme}>
+      <section className={styles.programme}>
         <article className={styles.pitBoard} data-rise="" style={{ "--sector-color": sectorColors[selectedEvent % 4] } as CSSProperties}>
           <header>
             <b>{selectedEvent + 1}</b>
@@ -237,7 +237,7 @@ export default function SchedulePage() {
             </section>
           ))}
         </div>
-      </section>}
+      </section>
 
       <footer className={styles.finish}>
         <p data-rise="">{text.closing}</p>
