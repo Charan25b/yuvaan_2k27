@@ -71,3 +71,7 @@ a.link { display: inline-flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) {
   .submit { transition: none; }
 }
+.events { margin-bottom: 26px; }
+.events h2 { margin: 0 0 8px; font-weight: 700; font-size: 1.1rem; }
+.events li + li { border-top: 2px solid #12111022; }
+.events a { display: flex; align-items: center; min-height: 48px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }

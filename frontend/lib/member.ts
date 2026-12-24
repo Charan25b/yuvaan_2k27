@@ -43,10 +43,13 @@ function read() {
 
 export const useMemberName = () => useSyncExternalStore(subscribe, read, () => null);
 
-export async function logOut() {
+export async function sendSigned<T = { message?: string }>(path: string, body: unknown): Promise<Answer<T>> {
   const token = await callAccounts<{ csrfToken: string }>("auth/csrf-token");
-  if (!token.ok) return token;
-  const answer = await callAccounts("auth/logout", {}, { "X-CSRF-Token": token.data.csrfToken });
+  return token.ok ? callAccounts<T>(path, body, { "X-CSRF-Token": token.data.csrfToken }) : token;
+}
+
+export async function logOut() {
+  const answer = await sendSigned("auth/logout", {});
   if (answer.ok) rememberMember(null);
   return answer;
 }

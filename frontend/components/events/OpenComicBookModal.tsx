@@ -5,7 +5,9 @@ import Link from "next/link";
 import { eventArt } from "@/lib/data/eventArt";
 import { usePage } from "@/components/content/ContentProvider";
 import type { EventItem } from "@/lib/data/festivalData";
+import { takesRegistrations } from "@/lib/registration";
 import { ComicCover } from "./ComicCover";
+import { RegisterButton } from "./RegisterButton";
 import styles from "./OpenComicBookModal.module.css";
 
 export interface OpenComicBookModalProps {
@@ -57,6 +59,7 @@ function EventDetails({ event, number }: { event: EventItem; number: string }) {
                 "Event timings, rules and registration details are yet to be announced."}
             </p>
           )}
+          {takesRegistrations(event) && <RegisterButton slug={event.slug} />}
           <Link className={styles.contact} href="/contact">
             Contact the team <span aria-hidden="true">→</span>
           </Link>

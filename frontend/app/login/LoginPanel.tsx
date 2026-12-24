@@ -26,7 +26,8 @@ export function LoginPanel() {
     const answer = await callAccounts<{ user: Member }>("auth/login", { email, password });
     if (!answer.ok) return answer.status === 401 ? "That email and password do not match, or the email is not confirmed yet." : answer.error;
     rememberMember(answer.data.user.name);
-    router.push("/account");
+    const event = new URLSearchParams(window.location.search).get("event");
+    router.push(event ? `/events?event=${encodeURIComponent(event)}` : "/account");
     return null;
   }
 

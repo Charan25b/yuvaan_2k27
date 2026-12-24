@@ -11,11 +11,12 @@ import type { PanelData } from "./page";
 import { SECTIONS } from "./sections";
 import { attempt, Head, ToolsProvider, useTools, When } from "./shared";
 import { People } from "./People";
+import { Registrations } from "./Registrations";
 import { Words } from "./Words";
 
 const names = Object.fromEntries(SECTIONS.map((section) => [section.id, section.label]));
 const groups: [string, [string, string][]][] = [
-  ["", [["", "Overview"], ["messages", "Messages"]]],
+  ["", [["", "Overview"], ["messages", "Messages"], ["registrations", "Registrations"]]],
   ["Festival", ["events", "schedule", "teams", "members", "sponsors", "merchandise"].map((id) => [id, names[id]])],
   ["Pictures", ["areas", "photos", "hero", "aboutPhotos"].map((id) => [id, names[id]])],
   ["Words", [["pages", "Page text"], ["about", "About text"], ["contacts", names.contacts], ["topics", names.topics]]],
@@ -88,6 +89,7 @@ function Desk({ admin, data }: { admin: Admin; data: PanelData }) {
       <div className={styles.main} ref={main} tabIndex={-1} key={at}>
         {section ? <Items section={section} rows={data.rows} />
           : at === "messages" ? <Inbox messages={data.messages} />
+          : at === "registrations" ? <Registrations />
           : at === "pages" || at === "about" ? <Words kind={at} rows={data.rows} dirty={dirty} setDirty={setDirty} />
           : at === "people" ? <People admin={admin} staff={data.staff} />
           : <Overview admin={admin} data={data} go={follow} />}

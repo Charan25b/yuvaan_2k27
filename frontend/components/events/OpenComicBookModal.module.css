@@ -260,6 +260,24 @@
   box-shadow: 4px 4px;
   transform: skew(-4deg);
 }
+.register, .joined {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: .4em 1.1em .3em;
+  border: 3px solid var(--black);
+  background: #d7192a;
+  color: white;
+  font: 400 clamp(22px, 6cqw, 30px)/1 var(--comic);
+  letter-spacing: .035em;
+  box-shadow: 4px 4px var(--black);
+}
+button.register { cursor: pointer; }
+.register:hover { background: #b20f1f; }
+.register:disabled { background: #6d2832; cursor: progress; }
+.joined { background: #10773f; }
+.registerError { font-weight: 700; color: #a10f1d; }
 .contact span { font: bold 1em/1 sans-serif; }
 .contact:hover { background: #ffe889; }
 .wear {

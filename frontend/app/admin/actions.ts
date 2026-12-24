@@ -6,6 +6,8 @@ import { ABOUT_COPY } from "@/lib/content/aboutCopy";
 import { ABOUT, applyEdits, ORDER, PAGES, toEdits, type SiteEdits, type Values } from "@/lib/content/edits";
 import { cleanFields, isEmail } from "@/lib/content/fields";
 import { clearLimit, currentAdmin, endSession, overLimit, startSession, visitor, type Admin } from "@/lib/server/auth";
+import type { Entrant } from "@/lib/registration";
+import { allRegistrations } from "@/lib/server/accounts";
 import { CONTENT_TAG, readEntries } from "@/lib/server/content";
 import { sql } from "@/lib/server/db";
 import { checkPassword, hashPassword, sameSecret } from "@/lib/server/passwords";
@@ -217,6 +219,14 @@ export async function uploadImage(form: FormData): Promise<Result<{ src: string 
     const id = `${randomBytes(12).toString("base64url")}.${kind.ext}`;
     await sql("insert into site_panel.media (id, mime, bytes, width, height, name) values ($1, $2, $3, $4, $5, $6)", [id, kind.mime, bytes, width, height, file.name.slice(0, 200)]);
     return { src: `/media/${id}` };
+  });
+}
+
+export async function loadRegistrations(): Promise<Result<{ entrants: Entrant[] }>> {
+  return guarded(async () => {
+    const entrants = await allRegistrations();
+    if (!entrants) throw new Refusal("The accounts service is not answering, so registrations cannot be shown right now.");
+    return { entrants };
   });
 }
 

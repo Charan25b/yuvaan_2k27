@@ -16,7 +16,7 @@ import {
   updateRegistrationAttendance,
 } from "./event-registrations.service.js";
 
-function handleError(
+export function handleError(
   error: unknown,
   res: Response,
   next: NextFunction,
