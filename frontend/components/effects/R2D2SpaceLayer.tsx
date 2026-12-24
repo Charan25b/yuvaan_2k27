@@ -6,7 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./R2D2SpaceLayer.module.css";
 
-const MODEL_URL = "/models/r2d2/r2d2.glb";
+const MODEL_URL = "/models/r2d2/r2d2-web.glb";
 const CRUISE_SPEED = 0.48;
 
 type Flight = {

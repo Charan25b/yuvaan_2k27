@@ -5,13 +5,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { usePage } from "@/components/content/ContentProvider";
+import { hidesSiteChrome } from "@/lib/intro";
 import styles from "./Navbar.module.css";
 
 const pages = ["events", "schedule", "merchandise", "sponsors", "team", "gallery", "contact", "about"] as const;
 
 export function Navbar() {
   const pathname = usePathname();
-  return pathname.startsWith("/admin") ? null : <SiteNavbar pathname={pathname} />;
+  return hidesSiteChrome(pathname) ? null : <SiteNavbar pathname={pathname} />;
 }
 
 function SiteNavbar({ pathname }: { pathname: string }) {

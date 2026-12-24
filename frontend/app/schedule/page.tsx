@@ -149,7 +149,7 @@ export default function SchedulePage() {
         aria-hidden="true"
       >
         <img
-          src="/mater.png"
+          src="/mater.webp"
           alt=""
           className={styles.materBackground}
           draggable={false}

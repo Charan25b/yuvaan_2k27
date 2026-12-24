@@ -264,7 +264,7 @@ export default function MerchandisePage() {
         ref={bgLayerRef}
         className="pointer-events-none fixed -inset-3 z-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: "url('/onepiece-bg.png')",
+          backgroundImage: "url('/onepiece-bg.webp')",
         }}
       >
         <div

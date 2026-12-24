@@ -2,6 +2,7 @@
 
 import { useScrollReveal } from "@/components/effects/useScrollReveal";
 import { usePage } from "@/components/content/ContentProvider";
+import { hidesSiteChrome } from "@/lib/intro";
 import styles from "./Footer.module.css";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,7 +11,7 @@ import { Container } from "@/components/ui/Container";
 
 export function Footer() {
   const pathname = usePathname();
-  return pathname === "/" || pathname.startsWith("/admin") ? null : <FooterContent />;
+  return pathname === "/" || hidesSiteChrome(pathname) ? null : <FooterContent />;
 }
 
 function FooterContent() {

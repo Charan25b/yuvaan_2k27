@@ -7,6 +7,7 @@ test('the published event appears in the listing and opens by client navigation'
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();
+  await page.addInitScript(() => sessionStorage.setItem('yuvaan_intro_seen', 'true'));
   const bookUrl = '/?event=preview-soundcheck';
   const title = 'Preview Soundcheck';
   const directory = await page.goto(origin + '/events');

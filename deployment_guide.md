@@ -1,5 +1,18 @@
 # Deploy the Yuvaan festival site
 
+## Public website on Netlify
+
+`netlify.toml` builds `frontend/` with Node 24. The website works without the backend described further down.
+
+1. In Netlify, check **Project configuration > Build & deploy** for the repository and branch that publish the site.
+2. Add `SITE_DATABASE_URL` and `ADMIN_SETUP_CODE`, as described in `frontend/docs/admin-panel.md`. Without them the contact form cannot save messages and `/admin` stays closed.
+3. Deploy, then open `/admin` and create the owner account straight away.
+4. Check `/`, `/intro`, `/schedule` and `/contact`. Send a test message and find it in the panel.
+
+Netlify's `URL` setting supplies the address used in share links and the sitemap, so a custom domain needs no code change. To undo a bad release, publish an earlier deploy from the Deploys page.
+
+## Festival backend on a Linux machine
+
 This guide brings up a database-backed festival site on a Linux machine. Visitors and staff use the same address, `http://localhost:3000`. The gateway sends public pages to the current Next.js release and sends `/admin` and `/api/v1` to Express.
 
 ## First installation
