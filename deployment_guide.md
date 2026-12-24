@@ -18,7 +18,7 @@ The website in `frontend/` runs on its own. The Log in button also needs the acc
 
 ### Variables
 
-- `SITE_DATABASE_URL` and `ADMIN_SETUP_CODE`: see `frontend/docs/admin-panel.md`. Without them the contact form cannot save messages and `/admin` stays closed.
+- `SITE_DATABASE_URL` (Neon's connection string for `site`, with **Connection pooling on**) and `ADMIN_SETUP_CODE`: see `frontend/docs/admin-panel.md`. Without them the contact form cannot save messages and `/admin` stays closed.
 - `SITE_URL`: the full `https://` address used in share links and the sitemap. Only needed for a custom domain; the Vercel or Render address is picked up on its own.
 
 After the first deploy, open `/admin` and create the owner account straight away. Check `/`, `/intro`, `/schedule` and `/contact`, then send a test message and find it in the panel.
@@ -27,10 +27,11 @@ After the first deploy, open `/admin` and create the owner account straight away
 
 ## Accounts backend on Render
 
-`render.yaml` sets up the API, its Postgres database and its session store.
+`render.yaml` sets up the API and its session store. Both databases live in one [Neon](https://neon.com) project: `site` for the website and `accounts` for this API.
 
 1. In Render choose **New > Blueprint** and pick this repository.
 2. Fill in the values it asks for:
+   - `DATABASE_URL`: Neon's connection string for `accounts` with **Connection pooling off**, because migrations need a direct connection.
    - `FRONTEND_URL`: the website's exact address, such as `https://yuvaan.vercel.app`. Email links and login checks use it.
    - `RESEND_API_KEY` and `EMAIL_FROM`: from [Resend](https://resend.com). The sender must use a domain verified there, or mail only reaches the Resend account owner.
 3. When it is live, open `https://<your-api>.onrender.com/api/v1/health`.
@@ -39,7 +40,7 @@ After the first deploy, open `/admin` and create the owner account straight away
 
 The website passes account requests on to the API, so visitors only ever use the website's address. If the website moves to a new domain, update `FRONTEND_URL`.
 
-The blueprint uses free plans for testing. Render deletes free databases after a limited time and free services sleep when idle, so move the API and database to paid plans before the fest.
+The blueprint uses free plans for testing. Free Render services sleep when idle and Neon's free plan has usage limits, so check both before the fest.
 
 ## Festival backend on a Linux machine
 
