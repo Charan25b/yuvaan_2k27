@@ -1,144 +1,29 @@
 "use client";
 
-import { useScrollReveal } from "@/components/effects/useScrollReveal";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { usePage } from "@/components/content/ContentProvider";
 import { hidesSiteChrome } from "@/lib/intro";
 import styles from "./Footer.module.css";
-import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { Container } from "@/components/ui/Container";
+
+const pages = ["events", "schedule", "merchandise", "sponsors", "team", "gallery", "contact", "about"] as const;
 
 export function Footer() {
   const pathname = usePathname();
-  return pathname === "/" || hidesSiteChrome(pathname) ? null : <FooterContent />;
-}
-
-function FooterContent() {
   const site = usePage("site");
-  const footer = useScrollReveal();
-
+  const menu = usePage("menu");
+  if (pathname === "/" || hidesSiteChrome(pathname)) return null;
   return (
-    <footer ref={footer} className={`${styles.footer} mt-auto bg-[var(--color-cream-canvas)] text-[var(--color-text-dark)] relative overflow-hidden`}>
-      <div className="absolute inset-0 comic-dots-subtle pointer-events-none opacity-40" />
-
-      <Container className="relative z-10 py-8 lg:py-10">
-        <div className={`${styles.columns} grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.3fr_1.3fr_1.5fr_1.5fr_1.8fr] gap-x-6 gap-y-8`}>
-          <div data-reveal-part="" className="md:col-span-2 xl:col-span-2 xl:mt-10">
-            <Link href="/" className="flex items-center gap-3">
-              <span className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-lg border border-[#142039] bg-white">
-                <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" className="h-full w-full object-contain" />
-              </span>
-              <span>
-                <span className="block whitespace-nowrap text-[27px] leading-none" style={{ fontFamily: "var(--font-bangers), Impact, sans-serif" }}>
-                  YUVAAN {site.year}
-                </span>
-                <span className="mt-1 block text-xs font-bold" style={{ fontFamily: "var(--font-barlow), Arial, sans-serif" }}>
-                  {site.tagline}
-                </span>
-              </span>
-            </Link>
-          </div>
-
-          <div data-reveal-part="" className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 border-b-2 border-[var(--color-ember)] pb-1 w-fit">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-ember)]" />
-              <h4 className="text-xs font-black tracking-wider text-[var(--color-text-dark)] uppercase">
-                Festival Program
-              </h4>
-            </div>
-            <ul className="flex flex-col gap-2.5 text-sm font-bold text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-barlow), Arial, sans-serif" }}>
-              <li>
-                <Link href="/events" className="hover:text-[var(--color-ember)] hover:translate-x-1 transition-all inline-block whitespace-nowrap">
-                  &rarr; All Events &amp; Arenas
-                </Link>
-              </li>
-              <li>
-                <Link href="/schedule" className="hover:text-[var(--color-ember)] hover:translate-x-1 transition-all inline-block whitespace-nowrap">
-                  &rarr; Day-by-Day Schedule
-                </Link>
-              </li>
-              <li>
-                <Link href="/merchandise" className="hover:text-[var(--color-ember)] hover:translate-x-1 transition-all inline-block whitespace-nowrap">
-                  &rarr; Official Merchandise
-                </Link>
-              </li>
-              <li>
-                <Link href="/sponsors" className="hover:text-[var(--color-ember)] hover:translate-x-1 transition-all inline-block whitespace-nowrap">
-                  &rarr; Festival Sponsors
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div data-reveal-part="" className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 border-b-2 border-[var(--color-cyan)] pb-1 w-fit">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-cyan)]" />
-              <h4 className="text-xs font-black tracking-wider text-[var(--color-text-dark)] uppercase">
-                Community &amp; Media
-              </h4>
-            </div>
-            <ul className="flex flex-col gap-2.5 text-sm font-bold text-[var(--color-text-muted)]" style={{ fontFamily: "var(--font-barlow), Arial, sans-serif" }}>
-              <li>
-                <Link href="/gallery" className="hover:text-[var(--color-cyan)] hover:translate-x-1 transition-all inline-block whitespace-nowrap">
-                  &rarr; Photo Archives &amp; Gallery
-                </Link>
-              </li>
-              <li>
-                <Link href="/team" className="hover:text-[var(--color-cyan)] hover:translate-x-1 transition-all inline-block whitespace-nowrap">
-                  &rarr; Organizing Committees
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-[var(--color-cyan)] hover:translate-x-1 transition-all inline-block whitespace-nowrap">
-                  &rarr; Contact &amp; Desk Inquiries
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div data-reveal-part="" className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 border-b-2 border-[var(--color-yellow)] pb-1 w-fit">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-yellow)]" />
-              <h4 className="text-xs font-black tracking-wider text-[var(--color-text-dark)] uppercase">
-                Campus Location
-              </h4>
-            </div>
-            <div className="rounded-xl bg-white p-3.5 border-2 border-[var(--color-border-dark)] comic-shadow-sm text-xs text-[var(--color-text-muted)] leading-relaxed space-y-1">
-              <p className="font-extrabold text-[var(--color-text-dark)] text-sm">{site.campus}</p>
-              <p className="font-medium">{site.address1}</p>
-              <p className="font-medium">{site.address2}</p>
-              <div className="pt-2 border-t border-[var(--color-border-subtle)] flex items-center justify-between text-[11px] font-bold text-[var(--color-ember)]">
-                <span>{site.organiser}</span>
-                <span className="text-[var(--color-text-dark)]">&#10022; {site.year}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div data-reveal-part="" className={`${styles.credits} mt-8 pt-6 border-t-2 border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-[var(--color-text-muted)]`}>
-          <p className="flex items-center gap-2">
-            <span>&copy; {site.year} Yuvaan, {site.campus}.</span>
-          </p>
-          <div className="flex items-center gap-4 text-xs">
-            <Link href="/" className="hover:text-[var(--color-ember)] transition-colors">
-              Home
-            </Link>
-            <Link href="/events" className="hover:text-[var(--color-ember)] transition-colors">
-              Events
-            </Link>
-            <Link href="/schedule" className="hover:text-[var(--color-ember)] transition-colors">
-              Schedule
-            </Link>
-            <Link href="/merchandise" className="hover:text-[var(--color-ember)] transition-colors">
-              Merchandise
-            </Link>
-            <Link href="/contact" className="hover:text-[var(--color-ember)] transition-colors">
-              Contact
-            </Link>
-          </div>
-        </div>
-      </Container>
+    <footer className={styles.footer}>
+      <Link href="/" transitionTypes={["nav-back"]} className={styles.brand}>
+        <Image src="/brand/yuvaan-logo.jpg" alt="" width={52} height={52} sizes="52px" />
+        <span><strong>Yuvaan {site.year}</strong><small>{site.tagline}</small></span>
+      </Link>
+      <nav aria-label="Footer">
+        {pages.filter((page) => menu[page]).map((page) => <Link key={page} href={`/${page}`}>{menu[page]}</Link>)}
+      </nav>
+      <address>{site.campus}<br />{site.address1}, {site.address2}<br />{site.organiser}</address>
     </footer>
   );
 }

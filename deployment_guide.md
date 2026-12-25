@@ -37,6 +37,7 @@ After the first deploy, open `/admin` and create the owner account straight away
 3. When it is live, open `https://<your-api>.onrender.com/api/v1/health`.
 4. In the website's hosting settings add `BACKEND_URL` (the API address) and `SITE_PROXY_SECRET` (copy the value Render generated), then redeploy the website.
 5. Create an account on the website and confirm it from the email.
+6. To take registrations, open `/admin` on the website, go to Events, and set an event’s Registration to Open. Sign-ups appear under Registrations, where they can be downloaded.
 
 The website passes account requests on to the API, so visitors only ever use the website's address. If the website moves to a new domain, update `FRONTEND_URL`.
 

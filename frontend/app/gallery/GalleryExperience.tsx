@@ -149,7 +149,7 @@ export function GalleryExperience({ fonts }: { fonts: string }) {
   };
 
   return (
-    <div ref={root} className={`${styles.page} ${fonts}`} data-no-trail="">
+    <div ref={root} className={`${styles.page} ${fonts}`}>
       <Embers />
       <section ref={hero} className={styles.hero}>
         <div className={styles.scene} data-layer="art" aria-hidden="true">

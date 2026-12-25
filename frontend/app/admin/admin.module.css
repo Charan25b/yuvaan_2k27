@@ -183,3 +183,4 @@
 }
 @media (max-width: 380px) { .fields > * { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .root *, .toasts p { transition: none !important; animation: none !important; } }
+.entrants { margin-top: 18px; }

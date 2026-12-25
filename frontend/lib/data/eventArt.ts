@@ -20,6 +20,17 @@ const covers: Record<string, [string, string]> = {
   dance: ["#7544ab", "#ffc145"],
 };
 
+const pages: Record<string, [string, string]> = {
+  "fashion-show": ["#a80d5e", "#ff9ac6"],
+  "game-show": ["#0a6fb8", "#ffd21f"],
+  "squid-game": ["#06655a", "#ff7eab"],
+  "yuvaans-got-latent": ["#4b1794", "#ff9a3d"],
+  "mr-ms-yuvaan": ["#14298a", "#ffc42b"],
+  "rap-battle-cypher": ["#97101f", "#ff9330"],
+  singing: ["#0a35b8", "#4fe0ff"],
+  dance: ["#e05a00", "#ffdb3a"],
+};
+
 export const LOOKS = Object.keys(palettes);
 
 export function eventArt(event: { id: string; slug: string; cover?: string; look?: string }) {
@@ -27,5 +38,9 @@ export function eventArt(event: { id: string; slug: string; cover?: string; look
   const look = event.look && Object.hasOwn(palettes, event.look) ? event.look : known ?? "mr-ms-yuvaan";
   const [accent, gem, base] = palettes[look];
   const [ink, paper] = covers[look];
-  return { accent, gem, base, ink, paper, artwork: event.cover || (known ? `/events/${known}.webp` : "/events/surprise.webp"), crystal: `/events/crystals/${look}.webp` };
+  const [page, pop] = pages[look];
+  const artwork = event.cover || (known ? `/events/${known}.webp` : "/events/surprise.webp");
+  const drawn = artwork.match(/^\/events\/([\w-]+)\.webp$/)?.[1];
+  const figure = drawn && (drawn === "surprise" || Object.hasOwn(palettes, drawn)) ? `/events/panels/cast/${drawn}.webp` : null;
+  return { look, page, pop, scene: `/events/panels/scenes/${look}.webp`, figure, accent, gem, base, ink, paper, artwork, crystal: `/events/crystals/${look}.webp` };
 }

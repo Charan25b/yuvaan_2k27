@@ -30,12 +30,11 @@ test('a lost receipt keeps the draft and retry confirms exactly one stored inqui
   const endpoint = origin + '/api/v1/contact-inquiries';
   const message = 'Please share the registration desk hours.';
   await page.goto(origin + '/contact');
-  await page.getByPlaceholder('Your full name').fill('Local Test');
-  await page.getByPlaceholder('you@example.com').fill(email);
-  await page.getByPlaceholder('College or organization name').fill('Festival Club');
-  await page.getByRole('button', { name: /Inquiry type:/ }).click();
-  await page.getByRole('option', { name: 'Event Participation & Registration' }).click();
-  const draft = page.getByPlaceholder('Tell us how we can help...');
+  await page.getByLabel('Full name').fill('Local Test');
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('College or organization').fill('Festival Club');
+  await page.getByText('Event Participation & Registration', { exact: true }).click();
+  const draft = page.getByRole('textbox', { name: 'Message', exact: true });
   await draft.fill(message);
 
   let receipt;
@@ -44,21 +43,21 @@ test('a lost receipt keeps the draft and retry confirms exactly one stored inqui
     receipt = { status: response.status(), body: await response.json() };
     await route.abort();
   }, { times: 1 });
-  const send = page.getByRole('button', { name: 'SEND MESSAGE' });
+  const send = page.getByRole('button', { name: 'Send message' });
   await send.click();
   await page.locator('form').getByRole('alert').waitFor();
   assert.equal(receipt.status, 201);
   await desk.getByRole('row').getByText(email, { exact: true }).waitFor();
   assert.equal(await draft.inputValue(), message);
-  assert.equal(await page.getByPlaceholder('you@example.com').inputValue(), email);
-  assert.equal(await page.getByText('MESSAGE RECEIVED', { exact: true }).count(), 0);
+  assert.equal(await page.getByLabel('Email address').inputValue(), email);
+  assert.equal(await page.getByText('MESSAGE SENT', { exact: true }).count(), 0);
 
   const replay = page.waitForResponse(endpoint);
   await send.click();
   const response = await replay;
   assert.equal(response.status(), 200);
   assert.equal((await response.json()).data.id, receipt.body.data.id);
-  await page.getByText('MESSAGE RECEIVED', { exact: true }).waitFor();
+  await page.getByText('MESSAGE SENT', { exact: true }).waitFor();
   const rows = await prisma.contactInquiry.findMany({ where: { email } });
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].id, rows[0].name, rows[0].college, rows[0].categoryId, rows[0].message],

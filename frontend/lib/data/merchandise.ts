@@ -9,21 +9,21 @@ export interface MerchItem {
 export const MERCH_ITEMS: MerchItem[] = [
   {
     id: "yuvaan-hoodie",
-    tag: "COMING SOON",
+    tag: "",
     price: "TBD",
     title: "YUVAAN MERCH",
     image: "/merchandise/coming-soon.jpg",
   },
   {
     id: "festival-cap",
-    tag: "COMING SOON",
+    tag: "",
     price: "TBD",
     title: "YUVAAN MERCH",
     image: "/merchandise/coming-soon.jpg",
   },
   {
     id: "graphic-tee",
-    tag: "COMING SOON",
+    tag: "",
     price: "TBD",
     title: "YUVAAN MERCH",
     image: "/merchandise/coming-soon.jpg",

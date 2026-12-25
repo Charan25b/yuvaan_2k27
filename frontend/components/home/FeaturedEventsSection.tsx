@@ -6,8 +6,8 @@ import { EventBook } from "@/components/events/EventBook";
 import { useItems, usePage } from "@/components/content/ContentProvider";
 import { EVENTS_DATA } from "@/lib/data/festivalData";
 import { useScrollReveal } from "@/components/effects/useScrollReveal";
-import { CrystalEventCarousel } from "./CrystalEventCarousel";
-import styles from "./CrystalEvents.module.css";
+import { EventSelect } from "./EventSelect";
+import styles from "./EventSelect.module.css";
 
 export function FeaturedEventsSection() {
   const section = useScrollReveal();
@@ -32,7 +32,7 @@ export function FeaturedEventsSection() {
         lastStop = event.timeStamp;
         return;
       }
-      const remaining = events.getBoundingClientRect().top - (header?.offsetHeight ?? 0);
+      const remaining = events.getBoundingClientRect().top - (header?.offsetHeight ?? 0) + 10;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
       if (remaining <= 1 || event.deltaY * unit < remaining) return;
       event.preventDefault();
@@ -63,7 +63,7 @@ export function FeaturedEventsSection() {
           </Link>
         </div>
         <div className={styles.reveal}>
-          <CrystalEventCarousel events={events} />
+          <EventSelect events={events} />
         </div>
       </section>
       <EventBook events={events} />

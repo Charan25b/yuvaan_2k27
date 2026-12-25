@@ -1,34 +1,17 @@
 "use client";
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
-
-import { Canvas, useFrame } from "@react-three/fiber";
-
-import {
-  Line,
-  useGLTF,
-} from "@react-three/drei";
-
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { PerformanceMonitor, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-
 import { useMotion } from "@/components/effects/useMotion";
-
-import {
-  createRoadGeometry,
-  createTrackCurve,
-  getTrackCurvature,
-  getTrackSide,
-  TRACK_WIDTH,
-  KERB_WIDTH,
-} from "./trackGeometry";
-
+import { Campus, Props as Instances, Sign } from "./campus/Campus";
+import { signTexture, skyTexture } from "./campus/ground";
+import { Kit, INK, TOON, TOON_STEPS } from "./campus/kit";
+import { CAMPUS, type CampusLayout, layoutFor } from "./campus/layout";
+import { fitView, shiftView, type View } from "./cameras";
+import { createTrackPath, ribbon, ROAD, type TrackPath } from "./trackPath";
 
 type Event = {
   id: number;
@@ -40,1029 +23,443 @@ type Event = {
 };
 
 type Props = {
-  day: number;
-  trackFile: string;
+  circuit: string;
   events: Event[];
   selectedEvent: number;
   onEventChange: (index: number) => void;
 };
 
 type CameraMode = "overview" | "chase";
+type Labels = RefObject<(HTMLButtonElement | null)[]>;
 
+const SECTOR_COLORS = ["#d9362b", "#e8aa35", "#438d80", "#528eae"];
+const LAP_SPEED = 0.055;
 
-const SECTOR_COLORS = [
-  "#d9362b",
-  "#e8aa35",
-  "#438d80",
-  "#528eae",
-];
+const colorOf = (index: number) => SECTOR_COLORS[index % SECTOR_COLORS.length];
+const sectorName = (index: number) => `SECTOR ${String(index + 1).padStart(2, "0")}`;
+const ahead = (from: number, to: number) => (((to - from) % 1) + 1) % 1;
 
-const CIRCUIT_ROTATION_Y = Math.PI / 2;
-const CIRCUIT_SCALE = 1.45;
+function Road({ path, sectors, selected, onSelect }: { path: TrackPath; sectors: number; selected: number; onSelect: (index: number) => void }) {
+  const surface = useMemo(() => ({
+    road: ribbon(path, 0, 1, -ROAD, ROAD, .07),
+    edges: [ribbon(path, 0, 1, ROAD - .16, ROAD, .1), ribbon(path, 0, 1, -ROAD, -ROAD + .16, .1)],
+  }), [path]);
+  const segments = useMemo(() => Array.from({ length: sectors }, (_, index) => ({
+    tint: ribbon(path, index / sectors, (index + 1) / sectors, -ROAD + .16, ROAD - .16, .085),
+    rails: [ribbon(path, index / sectors, (index + 1) / sectors, ROAD + .08, ROAD + .62, .09), ribbon(path, index / sectors, (index + 1) / sectors, -ROAD - .62, -ROAD - .08, .09)],
+    target: ribbon(path, index / sectors, (index + 1) / sectors, -4.4, 4.4, .3),
+  })), [path, sectors]);
+  const arrows = useMemo(() => {
+    const count = Math.max(4, Math.round(26 / sectors) * 2);
+    return Array.from({ length: count }, (_, index) => {
+      const { x, z, tx, tz } = path.at((selected + (index + .5) / count) / sectors);
+      return { x, z, y: .12, turn: Math.atan2(tx, tz), size: .95 };
+    });
+  }, [path, sectors, selected]);
 
-
-function getTransformedCurveBounds(
-  curve: THREE.CatmullRomCurve3,
-  rotationY: number,
-  scale: number
-) {
-  const box = new THREE.Box3();
-  const samples = 240;
-  const euler = new THREE.Euler(0, rotationY, 0);
-
-  for (let i = 0; i <= samples; i++) {
-    const p = curve
-      .getPointAt(i / samples)
-      .clone()
-      .applyEuler(euler)
-      .multiplyScalar(scale);
-    box.expandByPoint(p);
-  }
-
-  const center = new THREE.Vector3();
-  const size = new THREE.Vector3();
-  box.getCenter(center);
-  box.getSize(size);
-
-  return { center, size };
-}
-
-
-function Track({
-  curve,
-}: {
-  curve: THREE.CatmullRomCurve3;
-}) {
-  const roadSegments = 2400;
-
-  const roadGeometry = useMemo(
-    () =>
-      createRoadGeometry(
-        curve,
-        0,
-        1,
-        roadSegments,
-        TRACK_WIDTH,
-        0.12
-      ),
-    [curve]
-  );
-
-  const sectorGeometries = useMemo(
-    () =>
-      SECTOR_COLORS.map((_, index) => {
-        const overlap = 0.0015;
-
-        const start = Math.max(
-          0,
-          index / 4 - overlap
-        );
-
-        const end = Math.min(
-          1,
-          (index + 1) / 4 + overlap
-        );
-
-        return createRoadGeometry(
-          curve,
-          start,
-          end,
-          Math.max(
-            2,
-            Math.ceil(roadSegments * (end - start))
-          ),
-          TRACK_WIDTH * 0.91,
-          0.145
-        );
-      }),
-    [curve]
-  );
-
-  const edgeGeometries = useMemo(
-    () =>
-      [-1, 1].map((direction) => {
-        const points: THREE.Vector3[] = [];
-
-        for (let i = 0; i <= 1200; i++) {
-          const t = i / 1200;
-
-          const point = curve.getPointAt(t);
-
-          const tangent = curve
-            .getTangentAt(t)
-            .normalize();
-
-          const side = getTrackSide(tangent);
-
-          points.push(
-            point
-              .clone()
-              .addScaledVector(
-                side,
-                direction * (TRACK_WIDTH + 0.08)
-              )
-              .setY(0.2)
-          );
-        }
-
-        const edgeCurve = new THREE.CatmullRomCurve3(
-          points,
-          true
-        );
-
-        return new THREE.TubeGeometry(
-          edgeCurve,
-          1200,
-          0.035,
-          6,
-          true
-        );
-      }),
-    [curve]
-  );
+  useEffect(() => () => [surface.road, ...surface.edges].forEach((part) => part.dispose()), [surface]);
+  useEffect(() => () => segments.forEach(({ tint, rails, target }) => [tint, ...rails, target].forEach((part) => part.dispose())), [segments]);
 
   return (
     <group>
-
-      <mesh
-        geometry={roadGeometry}
-        receiveShadow
-        renderOrder={1}
-      >
-        <meshStandardMaterial
-          color="#393b3b"
-          roughness={0.95}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-
-
-      {sectorGeometries.map((geometry, index) => (
-        <mesh
-          key={index}
-          geometry={geometry}
-          renderOrder={2}
-        >
-          <meshBasicMaterial
-            color={SECTOR_COLORS[index]}
-            transparent
-            opacity={0.34}
-            side={THREE.DoubleSide}
-            depthWrite={false}
-            polygonOffset
-            polygonOffsetFactor={-1}
-            polygonOffsetUnits={-1}
-          />
-        </mesh>
+      <mesh geometry={surface.road} receiveShadow><meshToonMaterial color="#4a4a50" gradientMap={TOON_STEPS} side={THREE.DoubleSide} /></mesh>
+      {surface.edges.map((edge, index) => <mesh key={index} geometry={edge}><meshBasicMaterial color="#fff6e2" side={THREE.DoubleSide} /></mesh>)}
+      {segments.map(({ tint, rails, target }, index) => (
+        <group key={index}>
+          <mesh geometry={tint}>
+            <meshBasicMaterial color={colorOf(index)} transparent opacity={index === selected ? .86 : .34} depthWrite={false} side={THREE.DoubleSide} />
+          </mesh>
+          {index === selected && rails.map((rail, side) => <mesh key={side} geometry={rail}><meshBasicMaterial color="#ffd52a" side={THREE.DoubleSide} /></mesh>)}
+          <mesh geometry={target} visible={false}
+            onClick={(event) => { event.stopPropagation(); onSelect(index); }}
+            onPointerOver={(event) => hover(event.nativeEvent, true)}
+            onPointerOut={(event) => hover(event.nativeEvent, false)} />
+        </group>
       ))}
-
-
-      {edgeGeometries.map((geometry, index) => (
-        <mesh
-          key={index}
-          geometry={geometry}
-          renderOrder={3}
-        >
-          <meshBasicMaterial color="#f4e7ce" />
-        </mesh>
-      ))}
+      <Instances name="chevron" items={arrows} material={ARROW} shadow={false} />
     </group>
   );
 }
+function hover({ target }: globalThis.Event, on: boolean) {
+  if (target instanceof HTMLElement) target.style.cursor = on ? "pointer" : "";
+}
 
+const ARROW = new THREE.MeshBasicMaterial({ color: "#fffaf0", transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide });
 
-function TrackKerbs({
-  curve,
-}: {
-  curve: THREE.CatmullRomCurve3;
-}) {
-  const kerbs = useMemo(() => {
-    const result: {
-      position: THREE.Vector3;
-      rotation: number;
-      color: string;
-    }[] = [];
-
-    const samples = 480;
-
-    for (let i = 3; i < samples - 3; i += 4) {
-      const t = i / samples;
-
-      const curvature = getTrackCurvature(curve, t);
-
-      if (curvature < 0.045) continue;
-
-      const point = curve.getPointAt(t);
-
-      const tangent = curve
-        .getTangentAt(t)
-        .normalize();
-
-      const side = getTrackSide(tangent);
-
-      const rotation = Math.atan2(
-        tangent.x,
-        tangent.z
-      );
-
-      for (const direction of [-1, 1]) {
-        const position = point
-          .clone()
-          .addScaledVector(
-            side,
-            direction * (TRACK_WIDTH + KERB_WIDTH / 2)
-          );
-
-        position.y = 0.23;
-
-        result.push({
-          position,
-          rotation,
-          color:
-            Math.floor(i / 4) % 2 === 0
-              ? "#d9362b"
-              : "#fff0d9",
-        });
-      }
+function Arch({ path, at, color, text, start = false, active = false }: { path: TrackPath; at: number; color: string; text: string; start?: boolean; active?: boolean }) {
+  const { x, z, tx, tz } = path.at(at);
+  const [solid, ink] = useMemo(() => {
+    const kit = new Kit();
+    for (const side of [-1, 1]) {
+      kit.block(side * 3, 0, 0, 1.1, .5, 1.1, "#49372a");
+      for (let i = 0; i < 5; i++) kit.block(side * 3, .5 + i * 1.12, 0, .56, 1.12, .56, start ? (i % 2 ? "#1c1b20" : "#fffdf4") : (i % 2 ? color : "#fff1d7"));
     }
-
-    return result;
-  }, [curve]);
+    kit.block(0, 5.9, 0, 7.4, 1.55, .7, start ? "#1c1b20" : color, { ink: true });
+    kit.block(0, 7.45, 0, 7.8, .22, 1, "#fff1d7");
+    return [kit.geometry(), kit.ink()];
+  }, [color, start]);
+  const sign = useMemo(() => signTexture(text, start ? "#e32624" : color, "#fffdf4", 512, 100, start), [text, color, start]);
+  useEffect(() => () => { solid.dispose(); ink.dispose(); }, [solid, ink]);
+  useEffect(() => () => sign.dispose(), [sign]);
 
   return (
-    <group>
-      {kerbs.map((kerb, index) => (
-        <mesh
-          key={index}
-          position={kerb.position}
-          rotation={[0, kerb.rotation, 0]}
-          castShadow
-        >
-          <boxGeometry args={[0.45, 0.12, 0.38]} />
-
-          <meshStandardMaterial
-            color={kerb.color}
-            roughness={0.8}
-          />
+    <group position={[x, 0, z]} rotation-y={Math.atan2(tx, tz)}>
+      <mesh geometry={solid} material={TOON} castShadow />
+      <lineSegments geometry={ink} material={INK} />
+      <Sign texture={sign} size={[7, 1.36]} position={[0, 6.68, .37]} />
+      <Sign texture={sign} size={[7, 1.36]} position={[0, 6.68, -.37]} turn={Math.PI} />
+      {active && (
+        <mesh position={[0, .16, 0]} rotation-x={-Math.PI / 2}>
+          <ringGeometry args={[3.7, 4.3, 40]} />
+          <meshBasicMaterial color="#ffd52a" side={THREE.DoubleSide} />
         </mesh>
-      ))}
+      )}
     </group>
   );
 }
 
-
-function EventMarkers({
-  curve,
-  events,
-  selectedEvent,
-  calloutRefs,
-}: {
-  curve: THREE.CatmullRomCurve3;
-  events: Event[];
-  selectedEvent: number;
-  calloutRefs: RefObject<(HTMLDivElement | null)[]>;
+function Labels3D({ path, sectors, selected, mode, focused, labels, top, bottom }: {
+  path: TrackPath; sectors: number; selected: number; mode: CameraMode; focused: boolean; labels: Labels; top: number; bottom: number;
 }) {
-  const bannerOffsets: [number, number, number][] = [
-    [0, 0, 40],
-    [0, 0 , 16],
-    [0,0, -15],
-    [13, 0, -2.4],
-  ];
-
-  const group = useRef<THREE.Group>(null);
-  const projected = useMemo(() => new THREE.Vector3(), []);
-  const markers = events.slice(0, 4).map((event, index) => {
-    const point = curve.getPointAt((index + 0.5) / 4);
-    const [dx, dy, dz] = bannerOffsets[index];
-    return {
-      event,
-      anchorPoint: new THREE.Vector3(point.x, 0.55, point.z),
-      calloutAnchor: new THREE.Vector3(point.x + dx, 0.55 + dy, point.z + dz),
-    };
-  });
+  const point = useMemo(() => new THREE.Vector3(), []);
+  const view = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(({ camera, size }) => {
-    const markerGroup = group.current;
-    if (!markerGroup) return;
-    markerGroup.updateWorldMatrix(true, false);
     camera.updateMatrixWorld();
-    markers.forEach(({ calloutAnchor }, index) => {
-      const label = calloutRefs.current[index];
-      if (!label) return;
-      projected.copy(calloutAnchor).applyMatrix4(markerGroup.matrixWorld);
-      const distance = projected.distanceTo(camera.position);
-      projected.project(camera);
-      label.style.visibility = projected.z >= -1 && projected.z <= 1 ? "visible" : "hidden";
-      label.style.transform = `translate3d(${(projected.x + 1) * size.width / 2}px, ${(1 - projected.y) * size.height / 2}px, 0) translate(-50%, -50%)`;
-      label.style.zIndex = String(Math.round(100 * (camera.far - distance) / (camera.far - camera.near)));
+    const placed: { node: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
+    labels.current.forEach((node, index) => {
+      if (!node || index >= sectors) return;
+      const spot = path.at((index + .5) / sectors);
+      point.set(spot.x, 8.6, spot.z);
+      const distance = point.distanceTo(camera.position);
+      const inFront = view.copy(point).applyMatrix4(camera.matrixWorldInverse).z < -1;
+      point.project(camera);
+      const near = mode === "overview" ? !focused || index === selected : index === selected && distance > 16 && distance < 90;
+      const inside = Math.abs(point.x) < 1.05 && Math.abs(point.y) < 1.05;
+      const high = mode === "chase" && (1 - point.y) * size.height / 2 - node.offsetHeight < top;
+      if (!inFront || !near || !inside || high) {
+        node.style.visibility = "hidden";
+        return;
+      }
+      const w = node.offsetWidth;
+      const h = node.offsetHeight;
+      placed.push({
+        node, w, h,
+        x: Math.max(w / 2 + 8, Math.min(size.width - w / 2 - 8, (point.x + 1) * size.width / 2)),
+        y: Math.max(top + h, Math.min(size.height - bottom - 6, (1 - point.y) * size.height / 2)),
+      });
+    });
+    placed.sort((a, b) => a.y - b.y).forEach((label, index) => {
+      for (const other of placed.slice(0, index)) {
+        const overlapX = (label.w + other.w) / 2 + 6 - Math.abs(label.x - other.x);
+        const overlapY = other.y + label.h + 6 - label.y;
+        if (overlapX > 0 && overlapY > 0) label.y += overlapY;
+      }
+      label.node.style.visibility = "visible";
+      label.node.style.transform = `translate3d(${label.x.toFixed(1)}px, ${label.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
     });
   });
-
-  return (
-    <group ref={group}>
-      {markers.map(({ event, anchorPoint, calloutAnchor }, index) => {
-        const color = SECTOR_COLORS[index];
-        const isActive = selectedEvent === index;
-
-        return (
-          <group key={event.id}>
-
-            <Line
-              points={[
-                anchorPoint,
-                new THREE.Vector3(
-                  calloutAnchor.x,
-                  anchorPoint.y,
-                  calloutAnchor.z
-                ),
-                calloutAnchor,
-              ]}
-              color={color}
-              lineWidth={1.75}
-              transparent
-              opacity={0.9}
-            />
-
-
-            <mesh position={anchorPoint}>
-              <sphereGeometry args={[0.24, 24, 24]} />
-
-              <meshStandardMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={isActive ? 1.5 : 0.45}
-              />
-            </mesh>
-
-
-            {isActive && (
-              <mesh
-                position={[
-                  anchorPoint.x,
-                  0.46,
-                  anchorPoint.z,
-                ]}
-              >
-                <torusGeometry
-                  args={[0.45, 0.045, 12, 48]}
-                />
-
-                <meshBasicMaterial
-                  color={color}
-                  transparent
-                  opacity={0.92}
-                />
-              </mesh>
-            )}
-          </group>
-        );
-      })}
-    </group>
-  );
+  return null;
 }
-
-function SectorCallouts({ events, selectedEvent, calloutRefs }: {
-  events: Event[];
-  selectedEvent: number;
-  calloutRefs: RefObject<(HTMLDivElement | null)[]>;
-}) {
-  return (
-    <div className="race-callouts" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      {events.slice(0, 4).map((event, index) => {
-        const color = SECTOR_COLORS[index];
-        const isActive = selectedEvent === index;
-        return (
-          <div
-            key={event.id}
-            ref={node => { calloutRefs.current[index] = node; }}
-            style={{ position: "absolute", top: 0, left: 0, visibility: "hidden" }}
-          >
-            <div
-              className={`sector-callout ${
-                isActive ? "sector-callout-active" : ""
-              }`}
-              style={
-                {
-                  "--sector-color": color,
-                  width: "max-content",
-                  minWidth: "160px",
-                  maxWidth: "215px",
-                  padding: "8px 11px",
-                  borderRadius: "10px",
-                  background: isActive
-                    ? "#fffdf8"
-                    : "rgba(255, 250, 240, 0.95)",
-                  border: `1.5px solid ${color}`,
-                  boxShadow: isActive
-                    ? `0 0 0 3px ${color}33, 0 8px 20px rgba(73, 55, 42, 0.18)`
-                    : "0 6px 16px rgba(73, 55, 42, 0.14)",
-                  textAlign: "left",
-                  color: "#25262a",
-                } as CSSProperties
-              }
-            >
-              <div
-                className="sector-callout-header"
-                style={{
-                  display: "inline-block",
-                  padding: "2px 7px",
-                  borderRadius: "5px",
-                  background: color,
-                  color: "#ffffff",
-                  fontSize: "10px",
-                  fontWeight: 900,
-                  letterSpacing: "0.8px",
-                  marginBottom: "4px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {isActive
-                  ? `NOW • SECTOR 0${index + 1}`
-                  : `SECTOR 0${index + 1}`}
-              </div>
-
-              <div
-                className="sector-callout-title"
-                style={{
-                  fontSize: "13px",
-                  fontWeight: 800,
-                  lineHeight: 1.25,
-                  color: "#25262a",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {event.title}
-              </div>
-
-              <div
-                className="sector-callout-time"
-                style={{
-                  marginTop: "3px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  color: "#72583d",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                <span>▦</span>
-                <span>{event.time}</span>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 
 function RaceCar() {
-  const { scene } = useGLTF(
-    "/models/mcqueen/mcqueen.glb"
-  );
-
+  const { scene } = useGLTF("/models/mcqueen/mcqueen.glb");
   const car = useMemo(() => {
     const clone = scene.clone();
-
-    clone.scale.setScalar(0.55);
-
-    clone.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.castShadow = true;
-        object.receiveShadow = true;
-      }
-    });
-
+    clone.scale.setScalar(0.8);
     return clone;
   }, [scene]);
-
   return <primitive object={car} />;
 }
 
-
-function RacingWorld({
-  curve,
-  selectedEvent,
-  onEventChange,
-  cameraMode,
-  motionEnabled,
-}: {
-  curve: THREE.CatmullRomCurve3;
-  selectedEvent: number;
-  onEventChange: (index: number) => void;
-  cameraMode: CameraMode;
-  motionEnabled: boolean;
+function World({ path, layout, sectors, selected, mode, focused, moving, frame, lapRef, onLap, onLeaveFocus }: {
+  path: TrackPath;
+  layout: CampusLayout;
+  sectors: number;
+  selected: number;
+  mode: CameraMode;
+  focused: boolean;
+  moving: boolean;
+  frame: { width: number; height: number; top: number; bottom: number; side: number };
+  lapRef: RefObject<number>;
+  onLap: (index: number) => void;
+  onLeaveFocus: () => void;
 }) {
-  const carRef = useRef<THREE.Group>(null);
+  const car = useRef<THREE.Group>(null);
+  const reported = useRef(-1);
+  const seeking = useRef<number | null>(null);
+  const settled = useRef<TrackPath | null>(null);
+  const look = useRef(new THREE.Vector3());
+  const goal = useRef(new THREE.Vector3());
+  const goalLook = useRef(new THREE.Vector3());
+  const shifted = useRef<typeof frame | null>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  const portrait = frame.width < frame.height;
 
-  const progress = useRef(0);
-
-  const lastEvent = useRef(-1);
-
-  const cameraTarget = useRef(
-    new THREE.Vector3()
-  );
-
-  const lookAtTarget = useRef(
-    new THREE.Vector3()
-  );
-
-  const { center, size } = useMemo(
-    () =>
-      getTransformedCurveBounds(
-        curve,
-        CIRCUIT_ROTATION_Y,
-        CIRCUIT_SCALE
-      ),
-    [curve]
-  );
+  const views = useMemo(() => {
+    const track = path.samples.filter((_, index) => index % 20 === 0).map(({ x, z }) => new THREE.Vector3(x, 0, z));
+    const { academic, green, cream, gate } = CAMPUS;
+    const sites = portrait ? [] : [academic, green, cream].flatMap(({ x, z }) => [-10, 10].map((dx) => new THREE.Vector3(x + dx, 11, z))).concat(new THREE.Vector3(gate.x + 8, 0, gate.z), new THREE.Vector3(green.x - 8, 0, green.z + 3), new THREE.Vector3(green.x + 10, 0, green.z + 6));
+    return {
+      overview: fitView([...track, ...sites], portrait ? layout.upright : layout.azimuth, portrait ? .98 : .72, 26, frame),
+      sectors: Array.from({ length: sectors }, (_, index) => {
+        const points = Array.from({ length: 13 }, (_, step) => {
+          const { x, z } = path.at((index + step / 12) / sectors);
+          return new THREE.Vector3(x, step === 6 ? 11 : 0, z);
+        });
+        return fitView(points, layout.azimuth, .62, 30, frame);
+      }),
+    };
+  }, [path, layout, sectors, frame, portrait]);
 
   useEffect(() => {
-    progress.current = (selectedEvent + 0.002) / 4;
-    lastEvent.current = selectedEvent;
-  }, [selectedEvent]);
+    shifted.current = null;
+    invalidate();
+  }, [frame, invalidate]);
 
-  useFrame((state, delta) => {
-    if (!carRef.current) return;
+  useEffect(() => {
+    if (reported.current !== selected) {
+      const start = (selected + .002) / sectors;
+      if (moving && reported.current >= 0 && settled.current === path) seeking.current = start;
+      else lapRef.current = start;
+      reported.current = selected;
+    }
+    invalidate();
+  }, [selected, sectors, moving, path, lapRef, invalidate, mode, focused]);
 
-    if (motionEnabled) {
-      progress.current =
-        (progress.current + delta * 0.055) % 1;
-
-      const t = progress.current;
-
-      const point = curve.getPointAt(t);
-
-      const tangent = curve
-        .getTangentAt(t)
-        .normalize();
-
-      carRef.current.position.set(
-        point.x,
-        0.4,
-        point.z
-      );
-
-      carRef.current.rotation.y = Math.atan2(
-        tangent.x,
-        tangent.z
-      );
-
-      const eventIndex = Math.min(
-        3,
-        Math.floor(t * 4)
-      );
-
-      if (eventIndex !== lastEvent.current) {
-        lastEvent.current = eventIndex;
-        onEventChange(eventIndex);
+  useFrame(({ camera }, elapsed) => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    if (shifted.current !== frame) shiftView(camera, shifted.current = frame);
+    const delta = Math.min(elapsed, .1);
+    if (moving && seeking.current !== null) {
+      const left = ahead(lapRef.current, seeking.current);
+      const step = Math.max(LAP_SPEED, Math.min(.5, left * 2.6)) * delta;
+      if (left <= step || left > .998) {
+        lapRef.current = seeking.current;
+        seeking.current = null;
+      } else lapRef.current = (lapRef.current + step) % 1;
+    } else if (moving) {
+      lapRef.current = (lapRef.current + delta * LAP_SPEED * (focused ? .5 : 1)) % 1;
+      const index = Math.min(sectors - 1, Math.floor(lapRef.current * sectors));
+      if (index !== reported.current) {
+        reported.current = index;
+        if (focused) onLeaveFocus();
+        onLap(index);
       }
     }
 
-    if (cameraMode === "chase") {
-      const t = progress.current;
+    const spot = path.at(lapRef.current);
+    car.current?.position.set(spot.x, .78, spot.z);
+    if (car.current) car.current.rotation.y = Math.atan2(spot.tx, spot.tz);
 
-      const localPoint = curve.getPointAt(t);
+    let view: View;
+    if (mode === "chase") {
+      const trail = path.at(lapRef.current - .012);
+      const lead = path.at(lapRef.current + .02);
+      const dx = lead.x - trail.x;
+      const dz = lead.z - trail.z;
+      const reach = Math.hypot(dx, dz) || 1;
+      goal.current.set(spot.x - dx / reach * (portrait ? 11.5 : 10), portrait ? 6 : 5, spot.z - dz / reach * (portrait ? 11.5 : 10));
+      goalLook.current.set(spot.x + dx / reach * 4, 1.3, spot.z + dz / reach * 4);
+      view = { position: goal.current, target: goalLook.current, fov: portrait ? 60 : 50 };
+    } else view = focused ? views.sectors[selected] ?? views.overview : views.overview;
 
-      const localTangent = curve
-        .getTangentAt(t)
-        .normalize();
-
-      const worldPoint = localPoint
-        .clone()
-        .applyAxisAngle(
-          new THREE.Vector3(0, 1, 0),
-          CIRCUIT_ROTATION_Y
-        )
-        .multiplyScalar(CIRCUIT_SCALE);
-
-      const worldTangent = localTangent
-        .clone()
-        .applyAxisAngle(
-          new THREE.Vector3(0, 1, 0),
-          CIRCUIT_ROTATION_Y
-        )
-        .normalize();
-
-      const behind = worldTangent
-        .clone()
-        .multiplyScalar(-10);
-
-      cameraTarget.current.set(
-        worldPoint.x + behind.x,
-        worldPoint.y + 5.2,
-        worldPoint.z + behind.z
-      );
-
-      lookAtTarget.current.set(
-        worldPoint.x,
-        worldPoint.y + 0.9,
-        worldPoint.z
-      );
-
-      state.camera.position.lerp(
-        cameraTarget.current,
-        1 - Math.exp(-delta * 2)
-      );
-
-      state.camera.lookAt(lookAtTarget.current);
-    } else {
-      const dominantSpan = Math.max(
-        size.x * 0.65,
-        size.z * 0.95,
-        42
-      );
-      const camHeight = dominantSpan * 1.2;
-      const camZOffset = dominantSpan * 0.82;
-
-      cameraTarget.current.set(
-        center.x,
-        camHeight,
-        center.z + camZOffset
-      );
-
-      lookAtTarget.current.set(
-        center.x,
-        0,
-        center.z + size.z * 0.28
-      );
-
-      state.camera.position.lerp(
-        cameraTarget.current,
-        1 - Math.exp(-delta * 2)
-      );
-
-      state.camera.lookAt(lookAtTarget.current);
-    }
+    const instant = !moving || settled.current !== path;
+    const follow = instant ? 1 : 1 - Math.exp(-delta * (mode === "chase" ? 5 : 3.2));
+    camera.position.lerp(view.position, follow);
+    look.current.lerp(view.target, follow);
+    camera.fov += (view.fov - camera.fov) * follow;
+    camera.updateProjectionMatrix();
+    camera.lookAt(look.current);
+    settled.current = path;
   });
 
   return (
-    <group ref={carRef}>
-      <RaceCar />
+    <group ref={car}>
+      <Suspense fallback={null}><RaceCar /></Suspense>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -.64, 0]} scale={[1, 1.8, 1]}>
+        <circleGeometry args={[1.5, 24]} />
+        <meshBasicMaterial color="#1d1a22" transparent opacity={.42} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
 
+function BakedShadows({ version }: { version: unknown }) {
+  const stale = useRef(true);
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    stale.current = true;
+    invalidate();
+  }, [version, invalidate]);
+  useFrame(({ gl }) => {
+    gl.shadowMap.autoUpdate = false;
+    if (!stale.current) return;
+    gl.shadowMap.needsUpdate = true;
+    stale.current = false;
+  });
+  return null;
+}
 
-function Circuit({
-  curve,
-  events,
-  selectedEvent,
-  onEventChange,
-  cameraMode,
-  motionEnabled,
-  calloutRefs,
-}: {
-  curve: THREE.CatmullRomCurve3 | null;
-  events: Event[];
-  selectedEvent: number;
-  onEventChange: (index: number) => void;
-  cameraMode: CameraMode;
-  motionEnabled: boolean;
-  calloutRefs: RefObject<(HTMLDivElement | null)[]>;
+function Scene({ path, layout, detail, labels, frame, sectors, selected, mode, focused, moving, onSelect, onLap, onLeaveFocus }: {
+  path: TrackPath;
+  layout: CampusLayout;
+  detail: "high" | "low";
+  labels: Labels;
+  frame: { width: number; height: number; top: number; bottom: number; side: number };
+  sectors: number;
+  selected: number;
+  mode: CameraMode;
+  focused: boolean;
+  moving: boolean;
+  onSelect: (index: number) => void;
+  onLap: (index: number) => void;
+  onLeaveFocus: () => void;
 }) {
-  if (!curve) return null;
-
+  const lapRef = useRef(0);
   return (
     <>
-
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, -0.2, 0]}
-      >
-        <planeGeometry args={[300, 300]} />
-
-        <meshStandardMaterial
-          color="#dfc49e"
-          roughness={1}
-        />
-      </mesh>
-
-
-      <group
-        rotation={[0, CIRCUIT_ROTATION_Y, 0]}
-        scale={[
-          CIRCUIT_SCALE,
-          CIRCUIT_SCALE,
-          CIRCUIT_SCALE,
-        ]}
-      >
-        <Track curve={curve} />
-
-        <TrackKerbs curve={curve} />
-
-        <EventMarkers
-          curve={curve}
-          events={events}
-          selectedEvent={selectedEvent}
-          calloutRefs={calloutRefs}
-        />
-
-        <RacingWorld
-          curve={curve}
-          selectedEvent={selectedEvent}
-          onEventChange={onEventChange}
-          cameraMode={cameraMode}
-          motionEnabled={motionEnabled}
-        />
-      </group>
+      <Campus layout={layout} path={path} detail={detail} moving={moving} />
+      <Road path={path} sectors={sectors} selected={selected} onSelect={onSelect} />
+      <Arch path={path} at={.004} color="#e32624" text="YUVAAN GP" start />
+      {Array.from({ length: sectors }, (_, index) => (
+        <Arch key={index} path={path} at={(index + .5) / sectors} color={colorOf(index)} text={sectorName(index)} active={index === selected} />
+      ))}
+      <World path={path} layout={layout} sectors={sectors} selected={selected} mode={mode} focused={focused} moving={moving} frame={frame} lapRef={lapRef} onLap={onLap} onLeaveFocus={onLeaveFocus} />
+      <Labels3D path={path} sectors={sectors} selected={selected} mode={mode} focused={focused} labels={labels} top={frame.top} bottom={frame.bottom} />
+      <BakedShadows version={path} />
     </>
   );
 }
 
+const small = () => window.matchMedia("(max-width: 768px), (pointer: coarse) and (max-width: 1024px)").matches;
+const canRender = () => {
+  try {
+    return Boolean(document.createElement("canvas").getContext("webgl2"));
+  } catch {
+    return false;
+  }
+};
 
-export default function RaceTrackScene({
-  day,
-  trackFile,
-  events,
-  selectedEvent,
-  onEventChange,
-}: Props) {
-  const [cameraMode, setCameraMode] =
-    useState<CameraMode>("overview");
-
+export default function RaceTrackScene({ circuit, events, selectedEvent, onEventChange }: Props) {
+  const [supported] = useState(canRender);
+  const sky = useMemo(() => skyTexture(), []);
+  const [compact] = useState(small);
+  const [cameraMode, setCameraMode] = useState<CameraMode>(() => (small() ? "chase" : "overview"));
+  const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [sharpness, setSharpness] = useState(compact ? 1.6 : 1.75);
+  const [frame, setFrame] = useState({ width: 1200, height: 680, top: 70, bottom: 150, side: 20 });
   const { enabled: motionEnabled } = useMotion();
-
-  const canvasContainerRef =
-    useRef<HTMLDivElement>(null);
-
-  const calloutRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  const [isVisible, setIsVisible] = useState(true);
-
-  const [trackAsset, setTrackAsset] = useState<
-    | { trackFile: string; svgText: string }
-    | { trackFile: string; error: true }
-    | null
-  >(null);
-
+  const container = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const labels = useRef<(HTMLButtonElement | null)[]>([]);
+  const detail = compact || navigator.hardwareConcurrency <= 4 ? "low" : "high";
+  const sectors = events.length || 4;
+  const layout = layoutFor(circuit);
+  const path = useMemo(() => createTrackPath(layout.circuit), [layout]);
+  const moving = motionEnabled && visible;
 
   useEffect(() => {
-    const element = canvasContainerRef.current;
-
+    const element = container.current;
     if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { rootMargin: "200px" }
-    );
-
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "200px" });
+    const resize = new ResizeObserver(() => {
+      const { clientWidth: width, clientHeight: height } = element;
+      if (!width || !height) return;
+      setFrame({ width, height, top: 66, bottom: strip.current ? height - strip.current.offsetTop : 150, side: width < 650 ? 10 : 24 });
+    });
     observer.observe(element);
-
-    return () => observer.disconnect();
+    resize.observe(element);
+    if (strip.current) resize.observe(strip.current);
+    return () => {
+      observer.disconnect();
+      resize.disconnect();
+    };
   }, []);
 
-
   useEffect(() => {
-    let cancelled = false;
+    const row = strip.current;
+    const card = row?.children[selectedEvent];
+    if (!row || !(card instanceof HTMLElement) || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2, behavior: motionEnabled ? "smooth" : "auto" });
+  }, [selectedEvent, motionEnabled]);
 
-    fetch(`/tracks/${trackFile}.svg`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Track SVG not found");
-        }
-
-        return response.text();
-      })
-      .then((svgText) => {
-        if (!cancelled) {
-          setTrackAsset({
-            trackFile,
-            svgText,
-          });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setTrackAsset({
-            trackFile,
-            error: true,
-          });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [trackFile]);
-
-
-  const currentTrackAsset =
-    trackAsset?.trackFile === trackFile
-      ? trackAsset
-      : null;
-
-  const svgText =
-    currentTrackAsset && "svgText" in currentTrackAsset
-      ? currentTrackAsset.svgText
-      : null;
-
-  const trackLoadError =
-    currentTrackAsset !== null &&
-    "error" in currentTrackAsset;
-
-  const curve = useMemo(() => {
-    if (!svgText) return null;
-
-    try {
-      return createTrackCurve(svgText);
-    } catch (error) {
-      console.error("Track generation error:", error);
-      return null;
-    }
-  }, [svgText]);
-
-  const trackError =
-    trackLoadError ||
-    (svgText !== null && !curve);
-
+  const select = useCallback((index: number) => {
+    setFocused(true);
+    onEventChange(index);
+  }, [onEventChange]);
+  const leaveFocus = useCallback(() => setFocused(false), []);
+  const switchCamera = (mode: CameraMode) => {
+    setCameraMode(mode);
+    setFocused(false);
+  };
 
   return (
     <div className="race-scene">
-
       <div className="race-camera-controls">
-        <button
-          className={
-            cameraMode === "overview"
-              ? "camera-active"
-              : ""
-          }
-          onClick={() => setCameraMode("overview")}
-        >
-          OVERVIEW CAM
-        </button>
-
-        <button
-          className={
-            cameraMode === "chase"
-              ? "camera-active"
-              : ""
-          }
-          onClick={() => setCameraMode("chase")}
-        >
-          CHASE CAM
-        </button>
+        {(["overview", "chase"] as const).map((mode) => (
+          <button key={mode} type="button" aria-pressed={cameraMode === mode} className={cameraMode === mode ? "camera-active" : ""} onClick={() => switchCamera(mode)}>
+            {mode === "overview" ? "OVERVIEW CAM" : "CHASE CAM"}
+          </button>
+        ))}
       </div>
 
+      <div ref={container} className="race-canvas" role="group" aria-label="Miniature IIIT Guwahati campus circuit. Use the sector buttons below to choose an event.">
+        {supported && (
+          <Canvas flat shadows={{ type: THREE.PCFShadowMap }} dpr={[1, sharpness]} frameloop={moving ? "always" : "demand"}
+            camera={{ position: [60, 90, 150], fov: 26, near: 1, far: 700 }} aria-hidden="true">
+            <PerformanceMonitor onDecline={() => setSharpness((value) => Math.max(1, value - .25))} />
+            <primitive attach="background" object={sky} />
+            <hemisphereLight args={["#fff6e0", "#b89a6d", 1.75]} />
+            <directionalLight position={[-58, 88, 62]} intensity={2.15} color="#ffe9c4" castShadow
+              shadow-mapSize={detail === "low" ? [1536, 1536] : [3072, 3072]} shadow-bias={-.0006} shadow-normalBias={.16}
+              shadow-camera-left={-98} shadow-camera-right={98} shadow-camera-top={82} shadow-camera-bottom={-82} shadow-camera-far={260} />
+            <Scene path={path} layout={layout} detail={detail} labels={labels} frame={frame} sectors={sectors} selected={selectedEvent}
+              mode={cameraMode} focused={focused} moving={moving} onSelect={select} onLap={onEventChange} onLeaveFocus={leaveFocus} />
+          </Canvas>
+        )}
 
-      <div
-        ref={canvasContainerRef}
-        className="race-canvas"
-      >
-        <Canvas
-          shadows
-          dpr={[1, 1.75]}
-          frameloop={
-            motionEnabled && isVisible
-              ? "always"
-              : "demand"
-          }
-          camera={{
-            position: [0, 56, 36],
-            fov: 45,
-            near: 0.1,
-            far: 500,
-          }}
-        >
-          <color
-            attach="background"
-            args={["#dfc49e"]}
-          />
+        {supported && (
+          <div className="race-callouts" aria-hidden="true">
+            {events.map((event, index) => (
+              <button key={event.id} type="button" tabIndex={-1} ref={(node) => { labels.current[index] = node; }}
+                className={`sector-callout${selectedEvent === index ? " sector-callout-active" : ""}`}
+                style={{ "--sector-color": colorOf(index) } as CSSProperties} onClick={() => select(index)}>
+                <span className="sector-callout-header">{sectorName(index)}</span>
+                <strong className="sector-callout-title">{event.title}</strong>
+                {isSet(event.time) && <span className="sector-callout-time">{event.time}</span>}
+              </button>
+            ))}
+          </div>
+        )}
 
-          <ambientLight intensity={1.5} />
-
-          <hemisphereLight
-            args={["#fff5df", "#92775b", 0.7]}
-          />
-
-          <directionalLight
-            position={[30, 50, 20]}
-            intensity={2.5}
-            castShadow
-            shadow-mapSize-width={2048}
-            shadow-mapSize-height={2048}
-            shadow-camera-left={-60}
-            shadow-camera-right={60}
-            shadow-camera-top={60}
-            shadow-camera-bottom={-60}
-          />
-
-          <pointLight
-            position={[-20, 15, -20]}
-            intensity={1.5}
-            color="#f4b942"
-          />
-
-          <Circuit
-            curve={curve}
-            events={events}
-            selectedEvent={selectedEvent}
-            onEventChange={onEventChange}
-            cameraMode={cameraMode}
-            calloutRefs={calloutRefs}
-            motionEnabled={
-              motionEnabled && isVisible
-            }
-          />
-        </Canvas>
-        {curve && <SectorCallouts events={events} selectedEvent={selectedEvent} calloutRefs={calloutRefs} />}
-
-
-        {!curve && (
-          <div
-            className="race-track-message"
-            role={trackError ? "alert" : "status"}
-            aria-live="polite"
-          >
-            <div>
-              {trackError
-                ? "Could not load the circuit SVG. Check public/tracks."
-                : "PREPARING THE CIRCUIT..."}
-            </div>
+        {!supported && (
+          <div className="race-track-message" role="alert">
+            <div>The 3D campus could not load here. Pick an event below to see its details.</div>
           </div>
         )}
       </div>
 
-
-      <div className="race-event-strip race-event-strip-compact">
+      <div ref={strip} className="race-event-strip" style={{ "--sectors": sectors } as CSSProperties}>
         {events.map((event, index) => {
-          const isActive = selectedEvent === index;
-
+          const active = selectedEvent === index;
           return (
-            <button
-              key={event.id}
-              className={
-                isActive
-                  ? "race-event race-event-compact active"
-                  : "race-event race-event-compact"
-              }
-              style={
-                {
-                  "--sector-color":
-                    SECTOR_COLORS[index % 4],
-                } as CSSProperties
-              }
-              onClick={() => onEventChange(index)}
-            >
-              <div
-                className="race-event-top"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "6px",
-                  flexWrap: "nowrap",
-                }}
-              >
-                <span style={{ whiteSpace: "nowrap" }}>
-                  SECTOR 0{index + 1}
-                </span>
-                {isActive && (
-                  <em
-                    className="race-live-pill"
-                    style={{
-                      fontStyle: "normal",
-                      padding: "2px 6px",
-                      borderRadius: "999px",
-                      background: "#e32624",
-                      color: "#ffffff",
-                      fontSize: "10px",
-                      fontWeight: 900,
-                      letterSpacing: "0.6px",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    • LIVE
-                  </em>
-                )}
-              </div>
-
+            <button key={event.id} type="button" aria-pressed={active} className={active ? "race-event active" : "race-event"}
+              style={{ "--sector-color": colorOf(index) } as CSSProperties} onClick={() => select(index)}>
+              <span className="race-event-top">
+                {sectorName(index)}
+              </span>
               <strong>{event.title}</strong>
-
-              <small>{event.time}</small>
+              {isSet(event.time) && <small>{event.time}</small>}
             </button>
           );
         })}
       </div>
-
-
-      <div className="race-hud">
-        <span>DAY 0{day}</span>
-
-        <span>
-          SECTOR 0{selectedEvent + 1} / CURRENT EVENT
-        </span>
-
-        <span>YUVAAN 2K27</span>
-      </div>
     </div>
   );
 }
+
+const isSet = (value?: string) => Boolean(value) && !/^(tbd|tba|to be announced)$/i.test(value ?? "");
 
 useGLTF.preload("/models/mcqueen/mcqueen.glb");

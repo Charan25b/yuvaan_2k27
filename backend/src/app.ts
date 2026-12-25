@@ -21,6 +21,7 @@ import { galleryRouter } from "./modules/gallery/gallery.routes.js";
 import { merchandiseRouter } from "./modules/merchandise/merchandise.routes.js";
 import { announcementsRouter } from "./modules/announcements/announcements.routes.js";
 import { contactInquiriesRouter } from "./modules/contact-inquiries/contact-inquiries.routes.js";
+import { siteRouter } from "./modules/site/site.routes.js";
 
 const app = express();
 
@@ -88,6 +89,7 @@ app.use("/api/v1/gallery", galleryRouter);
 app.use("/api/v1/merchandise", merchandiseRouter);
 app.use("/api/v1/announcements", announcementsRouter);
 app.use("/api/v1/contact-inquiries", contactInquiriesRouter);
+app.use("/api/v1/site", siteRouter);
 
 
 app.get("/api/v1/health", async (_req, res) => {

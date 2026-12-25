@@ -90,6 +90,7 @@ export const SECTIONS: Section[] = [
       { key: "name", label: "Name", kind: "text", required: true, max: 60 },
       { key: "team", label: "Team", kind: "select", required: true },
       { key: "role", label: "Role", kind: "text", required: true, max: 80 },
+      { key: "level", label: "Level", kind: "select", options: pick("Head", "Core", "Junior"), hint: "Heads get a large card. Core members and juniors are listed below them." },
       { key: "alias", label: "Alias", kind: "text", half: true, max: 40 },
       { key: "character", label: "Character", kind: "text", half: true, max: 40 },
       { key: "photo", label: "Photo", kind: "image" },
@@ -101,7 +102,7 @@ export const SECTIONS: Section[] = [
     fields: [
       { key: "name", label: "Name", kind: "text", required: true, max: 80 },
       { key: "tier", label: "Tier", kind: "select", required: true, options: pick("Title Sponsor", "Powered By", "Associate Partner", "Media & Beverage Partner") },
-      { key: "secret", label: "Show as “Announcement incoming”", kind: "toggle" },
+      { key: "secret", label: "Show as “To be announced”", kind: "toggle" },
       { key: "category", label: "Industry", kind: "text", max: 60 },
       { key: "description", label: "Description", kind: "long", max: 400 },
       { key: "link", label: "Website", kind: "link", max: 300 },
@@ -113,7 +114,7 @@ export const SECTIONS: Section[] = [
     fields: [
       { key: "title", label: "Name", kind: "text", required: true, max: 60 },
       { key: "price", label: "Price", kind: "text", required: true, half: true, max: 30 },
-      { key: "tag", label: "Ribbon", kind: "text", required: true, half: true, max: 24 },
+      { key: "tag", label: "Ribbon", kind: "text", half: true, max: 24 },
       { key: "details", label: "Details", kind: "long", max: 600, hint: "Shown when someone presses View details" },
       { key: "image", label: "Picture", kind: "image", required: true },
     ],
@@ -160,8 +161,7 @@ export const SECTIONS: Section[] = [
     blank: { badgeColor: CONTACT_LIST[0].badgeColor },
     fields: [
       { key: "title", label: "Title", kind: "text", required: true, max: 60 },
-      { key: "role", label: "Handles", kind: "text", required: true, half: true, max: 60 },
-      { key: "code", label: "Badge", kind: "text", required: true, half: true, max: 20 },
+      { key: "role", label: "Handles", kind: "text", required: true, max: 60 },
       { key: "emails", label: "Email addresses", kind: "list", each: "email", hint: "One per line" },
       { key: "phones", label: "Phone numbers", kind: "list", each: "phone", hint: "One per line" },
       { key: "location", label: "Location", kind: "text", max: 100 },
