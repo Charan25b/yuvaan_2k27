@@ -1,3 +1,27 @@
+@property --cut-qax { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-qay { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-qbx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-qby { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-qcx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-qcy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-qdx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-qdy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fax { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fay { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fbx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fby { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fcx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fcy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fdx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-fdy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-x { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-y { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-foot { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-name-x { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-name-y { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cut-scene { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --cut-figure { syntax: "<number>"; inherits: true; initial-value: 1; }
+
 @media (any-pointer: coarse) {
   :global(html):has(> :global(body) > :global(header[data-theme="home"])) { scroll-snap-type: y proximity; scroll-padding-top: 96px; }
 }
@@ -123,29 +147,43 @@
 .stage[data-dragging] .spread { transition: none; }
 
 .panel {
-  --gutter: var(--w-gutter);
-  --line: var(--w-ink);
-  --edge: var(--w-face);
-  --free: var(--w-free);
-  --x: var(--w-x);
-  --y: var(--w-y);
-  --foot: var(--w-foot);
-  --name-x: var(--w-name-x);
-  --name-y: var(--w-name-y);
-  --scene: var(--w-scene);
-  --figure: var(--w-figure);
+  --cut-qax: var(--w-qax);
+  --cut-qay: var(--w-qay);
+  --cut-qbx: var(--w-qbx);
+  --cut-qby: var(--w-qby);
+  --cut-qcx: var(--w-qcx);
+  --cut-qcy: var(--w-qcy);
+  --cut-qdx: var(--w-qdx);
+  --cut-qdy: var(--w-qdy);
+  --cut-fax: var(--w-fax);
+  --cut-fay: var(--w-fay);
+  --cut-fbx: var(--w-fbx);
+  --cut-fby: var(--w-fby);
+  --cut-fcx: var(--w-fcx);
+  --cut-fcy: var(--w-fcy);
+  --cut-fdx: var(--w-fdx);
+  --cut-fdy: var(--w-fdy);
+  --cut-x: var(--w-x);
+  --cut-y: var(--w-y);
+  --cut-foot: var(--w-foot);
+  --cut-name-x: var(--w-name-x);
+  --cut-name-y: var(--w-name-y);
+  --cut-scene: var(--w-scene);
+  --cut-figure: var(--w-figure);
+  --moves: --cut-qax var(--snap), --cut-qay var(--snap), --cut-qbx var(--snap), --cut-qby var(--snap), --cut-qcx var(--snap), --cut-qcy var(--snap), --cut-qdx var(--snap), --cut-qdy var(--snap), --cut-fax var(--snap), --cut-fay var(--snap), --cut-fbx var(--snap), --cut-fby var(--snap), --cut-fcx var(--snap), --cut-fcy var(--snap), --cut-fdx var(--snap), --cut-fdy var(--snap), --cut-x var(--snap), --cut-y var(--snap), --cut-foot var(--snap), --cut-name-x var(--snap), --cut-name-y var(--snap), --cut-scene var(--snap), --cut-figure var(--snap);
   --board: max(54cqw, 112cqh);
   --size: min(113cqh, 70cqw);
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  transition: var(--moves);
 }
 .panel[data-distance="2"] { z-index: 2; }
 .panel[data-distance="1"] { z-index: 3; }
 .panel[data-distance="0"] { z-index: 5; }
-.panel:is([data-distance="3"], [data-distance="4"]) { visibility: hidden; transition: visibility 0s 620ms; }
-.drop, .gutter, .ink, .face, .free, .hit { position: absolute; inset: 0; transition: clip-path var(--snap); }
+.panel:is([data-distance="3"], [data-distance="4"]) { visibility: hidden; transition: var(--moves), visibility 0s 620ms; }
+.drop, .gutter, .ink, .face, .free, .hit { position: absolute; inset: 0; }
 .drop, .gutter, .ink { pointer-events: none; }
 .drop::before, .gutter::before, .ink::before { content: ""; position: absolute; inset: -14%; }
 .drop { clip-path: var(--gutter); translate: 9px 11px; }
@@ -155,9 +193,9 @@
 .ink { clip-path: var(--line); }
 .face { clip-path: var(--edge); background: var(--page); }
 .free { clip-path: var(--free); }
-.scene, .figure { position: absolute; left: 0; top: 0; aspect-ratio: 1; transition: transform var(--snap); }
-.scene { width: var(--board); background: var(--page); transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(var(--scene)); }
-.figure { width: var(--size); transform-origin: 50% 100%; transform: translate(calc(var(--x) - 50%), calc(var(--foot) - 100%)) scale(var(--figure)); }
+.scene, .figure { position: absolute; left: 0; top: 0; aspect-ratio: 1; }
+.scene { width: var(--board); background: var(--page); transform: translate(calc(var(--cut-x) * 1cqw - 50%), calc(var(--cut-y) * 1cqh - 50%)) scale(var(--cut-scene)); }
+.figure { width: var(--size); transform-origin: 50% 100%; transform: translate(calc(var(--cut-x) * 1cqw - 50%), calc(var(--cut-foot) * 1cqh - 100%)) scale(var(--cut-figure)); }
 .scene img { object-fit: cover; }
 .shade { position: absolute; inset: -14%; }
 .shade { background: radial-gradient(var(--ink) 2.1px, transparent 2.6px) 0 0 / 7px 7px, #120c1826; transition: opacity 420ms ease-out; }
@@ -167,7 +205,7 @@
 .photo img { object-fit: cover; }
 .burst { position: absolute; inset: -4%; width: 108%; height: 108%; opacity: 0; overflow: visible; }
 .burst path { fill: #fff8e4; stroke: var(--ink); stroke-width: 5; }
-.name { position: absolute; left: 0; top: 0; transform: translate(calc(var(--name-x) - 50%), calc(var(--name-y) - 50%)) rotate(-4deg); transition: transform var(--snap), opacity 140ms ease-out; }
+.name { position: absolute; left: 0; top: 0; transform: translate(calc(var(--cut-name-x) * 1cqw - 50%), calc(var(--cut-name-y) * 1cqh - 50%)) rotate(-4deg); transition: opacity 140ms ease-out; }
 .name b { display: block; padding: .32em .7em .24em; background: var(--ink); color: var(--pop); clip-path: polygon(3% 8%, 100% 0, 96% 94%, 0 100%); font: 400 clamp(14px, 1.45cqw, 28px) / 1 var(--display); letter-spacing: .04em; white-space: nowrap; }
 .panel[data-active] .name { opacity: 0; }
 .hit { clip-path: var(--line); pointer-events: auto; cursor: pointer; }
@@ -232,19 +270,33 @@
   .stage { position: relative; inset: auto; flex: 1 1 auto; min-height: 250px; margin-top: 14px; }
   .controls { margin-top: 14px; }
   .panel {
-    --gutter: var(--t-gutter);
-    --line: var(--t-ink);
-    --edge: var(--t-face);
-    --free: var(--t-free);
-    --x: var(--t-x);
-    --y: var(--t-y);
-    --foot: var(--t-foot);
-    --scene: var(--t-scene);
-    --figure: var(--t-figure);
+--cut-qax: var(--t-qax);
+    --cut-qay: var(--t-qay);
+    --cut-qbx: var(--t-qbx);
+    --cut-qby: var(--t-qby);
+    --cut-qcx: var(--t-qcx);
+    --cut-qcy: var(--t-qcy);
+    --cut-qdx: var(--t-qdx);
+    --cut-qdy: var(--t-qdy);
+    --cut-fax: var(--t-fax);
+    --cut-fay: var(--t-fay);
+    --cut-fbx: var(--t-fbx);
+    --cut-fby: var(--t-fby);
+    --cut-fcx: var(--t-fcx);
+    --cut-fcy: var(--t-fcy);
+    --cut-fdx: var(--t-fdx);
+    --cut-fdy: var(--t-fdy);
+    --cut-x: var(--t-x);
+    --cut-y: var(--t-y);
+    --cut-foot: var(--t-foot);
+    --cut-name-x: var(--t-name-x);
+    --cut-name-y: var(--t-name-y);
+    --cut-scene: var(--t-scene);
+    --cut-figure: var(--t-figure);
     --board: max(92cqw, 118cqh);
     --size: min(134cqh, 128cqw);
   }
-  .panel[data-distance="2"] { visibility: hidden; transition: visibility 0s 620ms; }
+  .panel[data-distance="2"] { visibility: hidden; transition: var(--moves), visibility 0s 620ms; }
   .name { display: none; }
   .prev { left: 2cqw; top: 44cqh; }
   .next { right: 2cqw; top: 44cqh; }
@@ -258,7 +310,9 @@
   .allEvents { font-size: clamp(.95rem, 4.3vw, 1.15rem); padding-inline: .95em; }
   .drop { translate: 6px 7px; }
   .controls { gap: 12px; padding-inline: 14px; }
-  .brief { grid-column: 1 / -1; max-width: none; }
+  .brief { grid-column: 1 / -1; max-width: none; justify-items: stretch; }
+  .kind { justify-self: start; }
+  .select .brief p { min-height: calc(3.9em + 29px); }
   .brief h3 { font-size: clamp(2.2rem, 11vw, 3.4rem); }
   .brief h3[data-long] { font-size: clamp(1.8rem, 9vw, 3rem); }
   .roster { padding: 6px 8px 7px; }

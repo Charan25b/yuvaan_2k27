@@ -25,6 +25,14 @@ After the first deploy, open `/admin` and create the owner account straight away
 
 `netlify.toml` stays for the existing Netlify site.
 
+## Reveal on 14 January 2027
+
+Until midnight IST on 14 January 2027 the public site only shows the intro and the countdown. Any other link opens Doom's page. `REVEAL_AT` in `frontend/lib/reveal.ts` sets the time, and the site opens by itself.
+
+- Staff see the whole site after signing in at `/admin`. The owner can add people from the panel.
+- `npm run dev` and a local production build stay open. Visit `/doomsday` and `/doom` to preview the two pages.
+- To rehearse the lock locally, run `REHEARSE_LOCK=1 npm run start`.
+
 ## Accounts backend on Render
 
 `render.yaml` sets up the API and its session store. Both databases live in one [Neon](https://neon.com) project: `site` for the website and `accounts` for this API.

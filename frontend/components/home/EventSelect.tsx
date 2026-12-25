@@ -22,7 +22,7 @@ function Arrows({ step }: { step: (delta: number) => void }) {
 }
 
 export function EventSelect({ events }: { events: EventItem[] }) {
-  const [{ position, from }, setMove] = useState({ position: 0, from: 0 });
+  const [{ position, trail }, setMove] = useState({ position: 0, trail: [{ id: 0, at: 0, dir: 0 }] });
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ start: number; startY: number; id: number } | null>(null);
@@ -41,7 +41,10 @@ export function EventSelect({ events }: { events: EventItem[] }) {
   const details = [current.day, current.venue, current.teamSize, current.registrationStatus].filter(Boolean).join(", ");
 
   const step = (delta: number) => {
-    if (delta) setMove((move) => ({ position: move.position + delta, from: move.position }));
+    if (delta) setMove((move) => {
+      const at = move.position + delta;
+      return { position: at, trail: [...move.trail.slice(-3), { id: move.trail[move.trail.length - 1].id + 1, at, dir: Math.sign(delta) }] };
+    });
   };
 
   useGSAP(() => {
@@ -53,7 +56,7 @@ export function EventSelect({ events }: { events: EventItem[] }) {
       .fromTo("[data-active] [data-slam]", { x: 46 * dir, scale: .93 }, { x: 0, scale: 1, duration: .75, ease: "back.out(1.5)", clearProps: "transform" }, 0)
       .fromTo("[data-active] [data-burst]", { scale: .35, rotation: -8, opacity: 1 }, { scale: 1.25, rotation: 6, duration: .5, ease: "power3.out" }, .08)
       .to("[data-active] [data-burst]", { opacity: 0, duration: .22, ease: "power1.in" }, .36)
-      .from("[data-hud] > *", { x: -26, opacity: 0, duration: .5, ease: "power3.out", stagger: .06, clearProps: "transform,opacity" }, .1);
+      .from("[data-hud] > *", { x: -26, opacity: 0, duration: .36, ease: "power3.out", stagger: .03, clearProps: "transform,opacity" }, 0);
   }, { scope: root, dependencies: [position], revertOnUpdate: true });
 
   function open() {
@@ -142,12 +145,9 @@ export function EventSelect({ events }: { events: EventItem[] }) {
       }}>
       <span className="sr-only" aria-live="polite">{current.title}, {index + 1} of {count}</span>
       <div className={styles.backdrop} aria-hidden="true">
-        {(from === position ? [position] : [from, position]).map((at) => {
+        {trail.map(({ id, at, dir }) => {
           const { look, page, pop } = eventArt(events[wrap(at)]);
-          return (
-            <span key={at} data-look={look} data-cut={at === position && from !== position ? Math.sign(position - from) : undefined}
-              style={{ "--page": page, "--pop": pop } as CSSProperties} />
-          );
+          return <span key={id} data-look={look} data-cut={dir || undefined} style={{ "--page": page, "--pop": pop } as CSSProperties} />;
         })}
       </div>
       <div className={styles.stage} ref={stage}

@@ -1,0 +1,23 @@
+.world{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:clamp(20px,4vw,72px);min-height:100dvh;padding:32px clamp(20px,6vw,104px);overflow:hidden;background:radial-gradient(ellipse 52% 72% at 27% 52%,#1c7a3e80,#0b341c52 52%,transparent 78%),#030604;color:#e6eee4;font-family:var(--font-cinzel),Georgia,serif}
+.face{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;perspective:1100px}
+.mask{display:block;height:min(84dvh,46vw,760px);width:auto;overflow:visible;filter:drop-shadow(0 34px 44px #000c)}
+.solid{width:100%;min-width:0;height:min(calc(100dvh - 64px),860px)}
+.solid canvas{opacity:0;transition:opacity 1.2s;mask-image:linear-gradient(#000 80%,transparent 99%)}
+.solid[data-ready="true"] canvas{opacity:1}
+.words{display:grid;justify-items:start;gap:clamp(16px,2.8vh,30px)}
+.words h1{margin:0;max-width:9.5em;font-family:inherit!important;font-weight:900;font-size:clamp(2.3rem,5.4vw,5.6rem);line-height:1;letter-spacing:0;text-transform:uppercase;color:#f0f7ef;text-wrap:balance}
+.taunt{margin:0;font-weight:500;font-size:clamp(1.2rem,2.1vw,2rem);line-height:1.35;color:#c0d3c4}
+.taunt strong{display:block;font-weight:900;color:#5dff93}
+.back{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:#1e8a46;color:#fff;font:700 1.05rem/1 var(--font-barlow),Arial,sans-serif;transition:background .2s}
+.back:hover{background:#28a957}
+.admin{margin:0;font:500 1rem/1.4 var(--font-barlow),Arial,sans-serif;color:#a8c4b0}
+.admin a{display:inline-block;padding:10px 4px;color:#fff;text-decoration:underline;text-underline-offset:4px}
+.note{margin:0;font:500 .9rem/1.4 var(--font-barlow),Arial,sans-serif;color:#86a08d}
+.world :is(a):focus-visible{outline:2px solid #8dffb0;outline-offset:3px}
+@media(max-width:760px){
+  .world{grid-template-columns:1fr;align-content:center;gap:22px;padding:28px 20px 32px;background:radial-gradient(ellipse 100% 46% at 50% 26%,#1c7a3e80,#0b341c52 52%,transparent 80%),#030604}
+  .mask{height:min(46dvh,96vw)}
+  .solid{height:min(50dvh,108vw)}
+  .words{justify-items:center;text-align:center}
+}
+@media(max-height:480px) and (min-width:761px){.world{padding-block:12px}.words{gap:10px}.words h1{font-size:2.2rem}.back{min-height:44px}.solid{height:calc(100dvh - 26px)}}

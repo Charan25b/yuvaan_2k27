@@ -8,12 +8,16 @@ import { digest } from "./passwords";
 export type Role = "owner" | "editor";
 export type Admin = { id: string; name: string; email: string; role: Role };
 
-const cookie = "yuvaan_panel";
+export const PANEL_COOKIE = "yuvaan_panel";
+const cookie = PANEL_COOKIE;
 const days = 7;
 
 export async function currentAdmin(): Promise<Admin | null> {
   const token = (await cookies()).get(cookie)?.value;
-  if (!token) return null;
+  return token ? adminFor(token) : null;
+}
+
+export async function adminFor(token: string): Promise<Admin | null> {
   const [admin] = await sql<Admin>(
     `select a.id, a.name, a.email, a.role from site_panel.sessions s
      join site_panel.admins a on a.id = s.admin_id where s.token = $1 and s.expires_at > now()`, [digest(token)]);
