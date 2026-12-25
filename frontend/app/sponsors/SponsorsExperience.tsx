@@ -1,14 +1,16 @@
 "use client";
 
 import { useRef, type CSSProperties, type FocusEvent, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { R2D2SpaceLayer } from "@/components/effects/R2D2SpaceLayer";
 import { useItems, usePage } from "@/components/content/ContentProvider";
 import { SPONSOR_LIST, type SponsorEntry } from "@/lib/data/sponsors";
 import { gsap, useGSAP } from "../about/motion";
 import { StarFlight } from "./StarFlight";
 import styles from "./page.module.css";
+
+const R2D2SpaceLayer = dynamic(() => import("@/components/effects/R2D2SpaceLayer").then((module) => module.R2D2SpaceLayer), { ssr: false });
 
 const TIERS = [
   { id: "title", heading: "Title sponsor", tone: "yellow", holds: ["Title Sponsor"], each: 1 },

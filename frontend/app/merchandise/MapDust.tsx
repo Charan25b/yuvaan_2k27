@@ -11,7 +11,7 @@ export const MapDust: React.FC = () => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animId: number;
+    let animId = 0;
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
 
@@ -31,36 +31,35 @@ export const MapDust: React.FC = () => {
       alpha: Math.random() * 0.45 + 0.15,
     }));
 
-    const render = () => {
+    const speck = document.createElement("canvas");
+    speck.width = speck.height = 32;
+    const paint = speck.getContext("2d")!;
+    const glow = paint.createRadialGradient(16, 16, 0, 16, 16, 16);
+    glow.addColorStop(0, "rgba(255, 240, 180, 1)");
+    glow.addColorStop(0.5, "rgba(180, 115, 30, 0.6)");
+    glow.addColorStop(1, "rgba(120, 70, 10, 0)");
+    paint.fillStyle = glow;
+    paint.fillRect(0, 0, 32, 32);
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let last = 0;
+    const render = (now: number) => {
+      animId = still.matches ? 0 : requestAnimationFrame(render);
+      if (last && now - last < 30) return;
+      const step = last ? Math.min((now - last) / (1000 / 60), 4) : 1;
+      last = now;
       ctx.clearRect(0, 0, w, h);
       for (const m of motes) {
-        m.x += m.vx;
-        m.y += m.vy;
+        m.x += m.vx * step;
+        m.y += m.vy * step;
         if (m.x > w + 10) m.x = -10;
         if (m.x < -10) m.x = w + 10;
         if (m.y < -10) m.y = h + 10;
-
-        ctx.save();
-        ctx.beginPath();
-        const grad = ctx.createRadialGradient(
-          m.x,
-          m.y,
-          0.1,
-          m.x,
-          m.y,
-          m.size * 2
-        );
-        grad.addColorStop(0, `rgba(255, 240, 180, ${m.alpha})`);
-        grad.addColorStop(0.5, `rgba(180, 115, 30, ${m.alpha * 0.6})`);
-        grad.addColorStop(1, "rgba(120, 70, 10, 0)");
-        ctx.fillStyle = grad;
-        ctx.arc(m.x, m.y, m.size * 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.globalAlpha = m.alpha;
+        ctx.drawImage(speck, m.x - m.size * 2, m.y - m.size * 2, m.size * 4, m.size * 4);
       }
-      animId = requestAnimationFrame(render);
     };
-    render();
+    animId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animId);

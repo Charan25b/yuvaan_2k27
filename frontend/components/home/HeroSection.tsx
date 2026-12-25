@@ -17,6 +17,7 @@ function ComicScene({ image, priority = false }: { image: HeroImage; priority?: 
       height={image.height}
       alt=""
       sizes="(max-width: 680px) 48vw, 32vw"
+      quality={60}
       loading="eager"
       fetchPriority={priority ? "high" : "auto"}
     />

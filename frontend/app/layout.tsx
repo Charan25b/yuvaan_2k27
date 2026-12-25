@@ -23,12 +23,14 @@ const anton = Anton({
 });
 
 const robotoMono = Roboto_Mono({
+  preload: false,
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
 });
 
 const permanentMarker = Permanent_Marker({
+  preload: false,
   weight: "400",
   subsets: ["latin"],
   variable: "--font-marker",

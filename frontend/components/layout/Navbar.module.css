@@ -19,7 +19,6 @@
   top: 0;
   z-index: 40;
   background: var(--header-background);
-  backdrop-filter: blur(12px);
   color: var(--header-text);
   border-bottom: 2px solid var(--header-border);
   font-family: var(--font-barlow), Arial, sans-serif;
