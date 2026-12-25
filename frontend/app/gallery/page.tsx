@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Cardo, EB_Garamond } from "next/font/google";
 import { GalleryExperience } from "./GalleryExperience";
 
-const title = Cardo({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-cardo", display: "swap" });
-const text = EB_Garamond({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-garamond", display: "swap" });
+const title = Cardo({ preload: false, weight: ["400", "700"], subsets: ["latin"], variable: "--font-cardo", display: "swap" });
+const text = EB_Garamond({ preload: false, weight: ["400", "500"], subsets: ["latin"], variable: "--font-garamond", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Gallery | Yuvaan 2027",

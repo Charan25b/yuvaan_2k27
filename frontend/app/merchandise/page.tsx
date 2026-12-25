@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Cinzel, Fredoka } from "next/font/google";
 import { MerchStore } from "./MerchStore";
 
-const cinzel = Cinzel({ subsets: ["latin"], variable: "--font-cinzel", display: "swap" });
-const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", display: "swap" });
+const cinzel = Cinzel({ preload: false, subsets: ["latin"], variable: "--font-cinzel", display: "swap" });
+const fredoka = Fredoka({ preload: false, subsets: ["latin"], variable: "--font-fredoka", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Merchandise | Yuvaan 2027",
