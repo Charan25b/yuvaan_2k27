@@ -55,6 +55,7 @@ export function ribbon(path: TrackPath, from: number, to: number, inner: number,
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(positions.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(positions.flatMap((value, i) => (i % 3 === 0 ? [value / 5, positions[i + 2] / 5] : [])), 2));
   geometry.setIndex(indices);
   return geometry;
 }

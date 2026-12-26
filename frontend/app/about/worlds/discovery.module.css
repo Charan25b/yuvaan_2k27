@@ -11,8 +11,6 @@
 .scan{position:relative;min-height:0;overflow:hidden}
 .scan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 50%}
 .scan::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#ffffff24,#0000 32%)}
-.segments{display:flex;justify-content:space-between;align-items:center;height:50px;font:500 1rem/1 var(--font-mono),monospace;color:#a4e3ee}
-.bars{display:flex;align-items:flex-end;gap:3px;height:26px}.bars i{width:5px;background:#a4e3ee;transition:height .5s cubic-bezier(.2,.8,.2,1)}
 .controls{display:flex;flex-direction:column;gap:18px;color:#14181a;min-width:0}
 .dialArea{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding-bottom:18px;box-shadow:0 1px 0 #0006,0 2px 0 #ffffff66}
 .knob{width:clamp(104px,10vw,146px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0000 58%,#0005 59% 61%,#0000 62%),conic-gradient(#f3f6f7,#7d868b 12%,#eef2f4 25%,#78818a 38%,#f3f6f7 50%,#7d868b 62%,#eef2f4 75%,#78818a 88%,#f3f6f7);box-shadow:0 0 0 7px #16191b,0 0 0 9px #ffffff50,0 13px 18px #0009;transition:rotate .26s cubic-bezier(.2,1.5,.5,1);position:relative}

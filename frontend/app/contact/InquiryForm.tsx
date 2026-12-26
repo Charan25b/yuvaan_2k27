@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { useItems, usePage } from "@/components/content/ContentProvider";
 import { CONTACT_LIST, TOPIC_LIST } from "@/lib/data/contact";
 import { sendInquiry } from "./actions";
-import { TopicIcon } from "./TopicIcon";
 import s from "./contact.module.css";
 
 const EMPTY = { name: "", email: "", college: "", category: "GENERAL", message: "" };
@@ -83,7 +82,6 @@ export function InquiryForm() {
             {topics.map((item) => (
               <label key={item.id}>
                 <input type="radio" name="category" value={item.id} checked={item.id === topic.id} onChange={change} />
-                <TopicIcon type={item.icon} className={item.color} />
                 {item.label}
               </label>
             ))}

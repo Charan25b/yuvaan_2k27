@@ -9,7 +9,7 @@ import {useStage} from "../motion";
 import s from "./currents.module.css";
 
 const worksCopy:{name:string;date:string;text:string;photo:ArchiveId}[]=[
-  {name:"Paper",date:"4 March 2023",text:"Cut, folded and glued in a lecture hall while Sunrise ran outside. The Fine Arts Club painted faces on campus the same day.",photo:"archive23Craft"},
+  {name:"Paper",date:"4 March 2023",text:"Paper craft in a lecture hall during Sunrise 2023. The Fine Arts Club painted faces on campus the same day.",photo:"archive23Craft"},
   {name:"Drawing",date:"5 March 2023",text:"The Fine Arts Club’s comic strip and manga contest, held on Sunrise’s second day. The photograph is from a drawing session in 2025.",photo:"day1CreativeWork"},
   {name:"Photography",date:"Sunrise 2023",text:"Canon ran a photography workshop at the festival. The photograph shows a phone filming the Sunrise stage.",photo:"archive23Recording"},
   {name:"Painted sets",date:"1 March 2025",text:"Skylines painted by hand across tall panels, photographed standing in the hall on day one of Yuvaan 2025.",photo:"panels"},

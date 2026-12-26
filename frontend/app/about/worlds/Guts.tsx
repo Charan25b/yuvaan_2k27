@@ -20,7 +20,7 @@ const pages=["Stories","Mono act","Extempore","Paint"];
 function Spread({page}:{page:number}){
   const say=useSay();
   if(page===0)return <>
-    <div className={`${s.page} ${s.lined}`}><Cutout text={say("write it down")} as="h1"/><p className={s.body}>{say("Short story writing was a contest at the first documented Yuvaan, 12 to 14 February 2016. A room, a prompt, a clock.")}</p><Piece src="star-1" className={s.starA}/><Note label={say("open me")} className={s.noteA}>{say("None of those 2016 stories have surfaced. If one of them is yours, the team would love to put it on this page.")}</Note></div>
+    <div className={`${s.page} ${s.lined}`}><Cutout text={say("write it down")} as="h1"/><p className={s.body}>{say("Short story writing was a contest at the first documented Yuvaan, 12 to 14 February 2016.")}</p><Piece src="star-1" className={s.starA}/><Note label={say("open me")} className={s.noteA}>{say("None of those 2016 stories have surfaced. If one of them is yours, the team would love to put it on this page.")}</Note></div>
     <div className={`${s.page} ${s.lilac}`}><div className={`${s.mount} ${s.mountTall}`}><Shot id="speaker" position="55% 50%"/><Piece src="tape-black" className={s.tapeA}/></div><Pin className={s.pin}/><p className={`${s.doodle} ${scrawl.className}`} aria-hidden="true">{say("say it out loud")}</p><Piece src="star-2" className={s.starB}/></div>
   </>;
   if(page===1)return <>
@@ -29,7 +29,7 @@ function Spread({page}:{page:number}){
   </>;
   if(page===2)return <>
     <div className={`${s.page} ${s.lilac}`}><Cutout text={say("no script")}/><div className={`${s.mount} ${s.mountWide} ${s.tilt}`}><Shot id="vocalScreen"/><Piece src="tape-black" className={s.tapeA}/></div><Piece src="star-2" className={s.starA}/></div>
-    <div className={`${s.page} ${s.lined}`}><p className={`${s.body} ${s.big}`}>{say("Extempore, 2016. They give you a topic. You start talking.")}</p><Note label={say("pick a topic")} className={s.noteB}>{say("“Something you changed your mind about.” You have a minute. Go.")}</Note><div className={`${s.mount} ${s.mountSmall}`}><Shot id="host"/><Pin className={s.pinSmall}/></div></div>
+    <div className={`${s.page} ${s.lined}`}><p className={`${s.body} ${s.big}`}>{say("Extempore was on the 2016 list too: a surprise topic and a short speech.")}</p><Note label={say("pick a topic")} className={s.noteB}>{say("“Something you changed your mind about.” You have a minute. Go.")}</Note><div className={`${s.mount} ${s.mountSmall}`}><Shot id="host"/><Pin className={s.pinSmall}/></div></div>
   </>;
   return <>
     <div className={`${s.page} ${s.lined}`}><Cutout text={say("make a mess")}/><p className={s.body}>{say("Painting and poster contests go back to 2016. In 2023 the Fine Arts Club added face painting, comics and manga.")}</p><div className={`${s.mount} ${s.mountWide}`}><Shot id="day1CreativeWork"/><Piece src="tape-lilac" className={s.tapeA}/></div></div>

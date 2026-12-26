@@ -21,7 +21,7 @@ const RaceTrackScene = dynamic(
     ssr: false,
     loading: () => (
       <div className={styles.trackLoading}>
-        PREPARING THE CIRCUIT...
+        Loading the track
       </div>
     ),
   }
@@ -166,8 +166,7 @@ export default function SchedulePage() {
         >
           <span className={styles.kachowStars}>✦</span>
           <span className={styles.kachowText}>KACHOW!</span>
-          <span className={styles.kachowSubtext}>SPEED!</span>
-        </div>
+                  </div>
       )}
 
       <header className={styles.masthead}>
@@ -175,6 +174,7 @@ export default function SchedulePage() {
           <h1>{text.title} <span>{text.titleAccent}</span></h1>
           <p>{text.eyebrow}. {announced ? `Two days, two circuits, ${totalEvents} events around campus.` : "Two days, two circuits. Events will be announced soon."}</p>
         </div>
+        <i className={styles.mastheadFloor} aria-hidden="true" />
         <Image src="/doc-hudson.webp" alt="" width={881} height={463} priority draggable={false} className={styles.mastheadCar} data-open="slide" />
       </header>
 
@@ -206,14 +206,14 @@ export default function SchedulePage() {
             <b>{selectedEvent + 1}</b>
             <span>{dayLabels[activeDay]}<small>Event {currentEvent ? eventPosition : 0} of {totalEvents}</small></span>
           </header>
-          <h2>{currentEvent?.title ?? "To Be Announced"}</h2>
+          <h2>{isSet(currentEvent?.title) ? currentEvent?.title : "To be announced"}</h2>
           <p>{currentEvent?.description ?? "Event details will be announced soon."}</p>
           {facts.length > 0 && (
             <dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           )}
         </article>
 
-        <div className={styles.timing}>
+        <div className={styles.timing} data-open={announced}>
           {festivalDays.map((day) => (
             <section key={day} data-rise="" aria-label={dayLabels[day]}>
               <h2><span>{dayLabels[day]}</span> Day {day}</h2>
@@ -225,7 +225,7 @@ export default function SchedulePage() {
                       <button type="button" aria-pressed={chosen} style={{ "--sector-color": sectorColors[index % 4] } as CSSProperties} onClick={() => choose(day, index)}>
                         <b>{index + 1}</b>
                         <span>
-                          <strong>{event.title}</strong>
+                          <strong>{isSet(event.title) ? event.title : "To be announced"}</strong>
                           {isSet(event.venue) && <small>{event.venue}</small>}
                         </span>
                         {isSet(event.time) && <time>{event.time}</time>}
@@ -241,6 +241,7 @@ export default function SchedulePage() {
 
       <footer className={styles.finish}>
         <p data-rise="">{text.closing}</p>
+        <small>Lightning McQueen model by <a href="https://sketchfab.com/3d-models/lightning-mcqueen-3d-model-1f857d2ab3244eeaa319ca6b3ddde7b0" target="_blank" rel="noreferrer">Tri.Core.Teamworks</a>, CC BY 4.0</small>
         <Image data-rise="" src="/mater.webp" alt="" width={1199} height={1280} sizes="(max-width: 768px) 200px, 340px" draggable={false} />
       </footer>
     </div>

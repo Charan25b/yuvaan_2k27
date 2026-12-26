@@ -47,9 +47,7 @@ export function ContactExperience({ font }: { font: string }) {
         <section className={s.people} aria-label="Email and phone">
           {channels.map((item) => (
             <article key={item.id} data-rise="">
-              <i className={`bg-gradient-to-r ${item.badgeColor}`} />
               <h2>{item.title}</h2>
-              <p className={s.role}>{item.role}</p>
               <ul>
                 {item.emails.map((email) => <li key={email}><a href={`mailto:${email}`}>{email}</a></li>)}
               </ul>

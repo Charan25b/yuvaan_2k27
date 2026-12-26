@@ -20,7 +20,7 @@ export const CONTACT_CHANNELS = [
   {
     code: "CONTACT 03",
     role: "WEBSITE & TECHNICAL SUPPORT",
-    title: "WEBSITE SUPPORT",
+    title: "Website Support",
     email: "boggavarapu.charan25b@iiitg.ac.in",
     phone: "+91 9121999466",
     location: "",

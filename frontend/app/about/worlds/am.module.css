@@ -18,7 +18,7 @@
 .copy h2{font-size:clamp(1.5rem,2.5vw,2.5rem);font-weight:700;letter-spacing:-.035em;line-height:1.02;margin:0 0 10px}
 .copy p{font-size:1rem;line-height:1.42;color:#d5d5d1;max-width:58ch}
 .aside{position:absolute;bottom:24px;left:calc(clamp(14px,3vw,42px) + 92px);right:calc(clamp(14px,3vw,42px) + 380px);font-size:.85rem;line-height:1.4;color:#a9a9a5}
-.aside a{color:#fff;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.aside a{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 @keyframes cut{from{opacity:0;clip-path:inset(0 0 60% 0)}to{opacity:1;clip-path:inset(0)}}
 @keyframes pulse{0%{transform:scaleY(.12)}55%{transform:scaleY(1.16)}100%{transform:scaleY(1)}}
 @media(max-width:800px){

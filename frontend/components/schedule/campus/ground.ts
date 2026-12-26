@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { paint, random } from "./kit";
 import { BOARD, CAMPUS, CRICKET, MARSH, POND, type Point, ROADS, type Site, STAND_LENGTH } from "./layout";
 import type { TrackPath } from "../trackPath";
@@ -12,10 +13,10 @@ export function groundTexture(path: TrackPath, size: number) {
     ctx.scale(unit, unit);
     ctx.translate(-BOARD.left, -BOARD.back);
     ctx.lineJoin = ctx.lineCap = "round";
-    ctx.fillStyle = "#93b85c";
+    ctx.fillStyle = "#6d8a43";
     ctx.fillRect(BOARD.left, BOARD.back, WIDTH, DEPTH);
     for (let i = 0; i < 150; i++) {
-      ctx.fillStyle = ["#a3c468", "#86ac54", "#b3c977", "#c8c27c"][i % 4] + "70";
+      ctx.fillStyle = ["#7f9a4d", "#5d7a3a", "#8f9f58", "#a39a63"][i % 4] + "70";
       ctx.beginPath();
       ctx.ellipse(BOARD.left + next() * WIDTH, BOARD.back + next() * DEPTH, 2 + next() * 9, 1.5 + next() * 5, next() * 3, 0, 7);
       ctx.fill();
@@ -55,44 +56,29 @@ export function groundTexture(path: TrackPath, size: number) {
     };
 
 shore(MARSH);
-    ctx.fillStyle = "#7d9f4c";
+    ctx.fillStyle = "#5f7a3c";
     ctx.fill();
     ctx.save();
     ctx.clip();
     for (let i = 0; i < 320; i++) {
-      ctx.fillStyle = ["#6a8c41", "#93ad55", "#5f9a93", "#a3b25a"][i % 4];
+      ctx.fillStyle = ["#4e6a31", "#7b9047", "#4f756c", "#8a9450"][i % 4];
       ctx.beginPath();
       ctx.ellipse(-46 + next() * 38, -26 + next() * 62, .5 + next() * 1.6, .2 + next() * .5, 0, 0, 7);
       ctx.fill();
     }
     ctx.restore();
     shore(POND);
-    ctx.strokeStyle = "#bfa86a";
+    ctx.strokeStyle = "#8f7d55";
     ctx.lineWidth = 3.4;
     ctx.stroke();
-    ctx.strokeStyle = "#8a9a55";
+    ctx.strokeStyle = "#6b7544";
     ctx.lineWidth = 1.4;
     ctx.stroke();
-    ctx.fillStyle = "#4794ab";
+    ctx.fillStyle = "#23392f";
     ctx.fill();
-    ctx.save();
-    ctx.clip();
-    for (const [width, color] of [[9, "#5cadc0"], [4, "#79c1cb"]] as const) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-    for (let i = 0; i < 190; i++) {
-      const lily = i % 5 === 0;
-      ctx.fillStyle = lily ? "#5f9448" : "#e6f7f699";
-      ctx.beginPath();
-      ctx.ellipse(-14 + next() * 52, -28 + next() * 62, lily ? .5 : .8 + next() * 1.4, lily ? .34 : .09, 0, 0, 7);
-      ctx.fill();
-    }
-    ctx.restore();
 
-        for (const road of ROADS) trace(road, 5, "#e6d3ab");
-    for (const road of ROADS) trace(road, 3.7, "#8d8a88");
+        for (const road of ROADS) trace(road, 5, "#b9a98a");
+    for (const road of ROADS) trace(road, 3.7, "#6d6b69");
     for (const road of ROADS) {
       ctx.setLineDash([1.4, 1.8]);
       trace(road, .2, "#fff1d7");
@@ -102,13 +88,13 @@ shore(MARSH);
     placed(CAMPUS.academic, () => {
       ctx.fillStyle = "#d9cfbb";
       ctx.fillRect(-24.5, -14, 49, 33);
-      ctx.fillStyle = "#8d8a88";
+      ctx.fillStyle = "#6d6b69";
       ctx.fillRect(-24.5, 15, 49, 4.2);
       ctx.fillStyle = "#fff8e8";
       for (let i = 0; i < 15; i++) if (Math.abs(i - 7) > 1) ctx.fillRect(-23.4 + i * 3.3, 15.2, .16, 2);
     });
     placed(CAMPUS.stage, () => {
-      ctx.fillStyle = "#dcb98a";
+      ctx.fillStyle = "#b0946c";
       ctx.fillRect(-10.5, -4.5, 21, 23);
       ctx.fillStyle = "#c99f6d55";
       for (let i = 0; i < 40; i++) ctx.fillRect(-10 + next() * 19, -4 + next() * 21, 1.6, .4);
@@ -130,12 +116,12 @@ shore(MARSH);
     });
 
     cricket(.7, "#fff6df");
-    cricket(.35, "#7fae4c");
+    cricket(.35, "#5f8a3c");
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(CRICKET.x, CRICKET.z, CRICKET.rx, CRICKET.rz, 0, 0, 7);
     ctx.clip();
-    ctx.fillStyle = "#96c25c";
+    ctx.fillStyle = "#6f9a47";
     for (let i = -8; i < 8; i++) ctx.fillRect(CRICKET.x + i * 4, CRICKET.z - 20, 2, 40);
     ctx.restore();
     ctx.setLineDash([.8, .8]);
@@ -167,19 +153,47 @@ shore(MARSH);
       ctx.stroke();
     };
     circuit(8.6, "#7d9a4a80");
-    circuit(7.6, "#e9cf9d");
-    circuit(5.4, "#d5b27c");
-    circuit(4.3, "#a98a5f");
+    circuit(7.6, "#a39270");
+    circuit(5.4, "#8f7b59");
+    circuit(4.3, "#6e604a");
   });
 }
 
-export function skyTexture() {
-  return paint(16, 512, (ctx) => {
-    const sky = ctx.createLinearGradient(0, 0, 0, 512);
-    [["0", "#f0b878"], [".3", "#f7d49a"], [".55", "#fbe8c2"], ["1", "#efd2a0"]].forEach(([stop, color]) => sky.addColorStop(Number(stop), color));
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 16, 512);
+export function waveTexture() {
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const waves = [[1, 2, .3], [3, 1, 1.7], [-2, 4, 4.1], [5, -3, 2.2], [7, 5, .9], [-6, 8, 5.2]];
+  for (let i = 0; i < size * size; i++) {
+    const u = i % size / size * Math.PI * 2;
+    const v = Math.floor(i / size) / size * Math.PI * 2;
+    let x = 0;
+    let y = 0;
+    for (const [a, b, shift] of waves) {
+      const slope = Math.cos(a * u + b * v + shift) / Math.hypot(a, b);
+      x += a * slope;
+      y += b * slope;
+    }
+    data.set([128 + x * 26, 128 + y * 26, 255, 255], i * 4);
+  }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export function pondShape() {
+  const shape = new THREE.Shape();
+  POND.forEach((_, index) => {
+    const [ax, az] = POND[index];
+    const [bx, bz] = POND[(index + 1) % POND.length];
+    const [cx, cz] = POND[(index + 2) % POND.length];
+    if (!index) shape.moveTo((ax + bx) / 2, -(az + bz) / 2);
+    shape.quadraticCurveTo(bx, -bz, (bx + cx) / 2, -(bz + cz) / 2);
   });
+  return new THREE.ShapeGeometry(shape, 8);
 }
 
 export function signTexture(text: string, background: string, color: string, width: number, height: number, checkered = false) {

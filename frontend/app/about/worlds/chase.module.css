@@ -50,6 +50,6 @@
   [data-scene="wings"] .inset{display:none}
   .signs{left:12px;right:12px;bottom:84px;transform:none}
   .signs button{flex:1;padding:0 6px;font-size:1.02rem}
-  .world>button{position:absolute;bottom:132px;left:4px;margin:0;font-size:12px}
+  .world>button{position:absolute;bottom:4px;left:4px;margin:0;font-size:12px}
 }
 @media(max-width:800px){.world[data-scene="outside"] .copy{width:auto;top:84px}}
