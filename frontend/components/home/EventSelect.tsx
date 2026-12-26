@@ -65,7 +65,7 @@ export function EventSelect({ events }: { events: EventItem[] }) {
       }}>
       <span className="sr-only" aria-live="polite">{current.title}, {at + 1} of {count}</span>
 
-      <button type="button" className={styles.picture} aria-haspopup="dialog" aria-label={`Open ${current.title}`}
+      <button type="button" className={styles.picture} aria-haspopup="dialog" aria-label={`Open ${current.title} book`}
         onPointerDown={(event) => { swiped.current = false; swipe.current = { x: event.clientX, y: event.clientY }; }}
         onPointerUp={release} onPointerCancel={() => { swipe.current = null; }}
         onClick={() => { if (!swiped.current) open(); swiped.current = false; }}>
@@ -97,7 +97,7 @@ export function EventSelect({ events }: { events: EventItem[] }) {
           {events.map((event, i) => {
             const { page, pop, scene, figure, artwork } = eventArt(event);
             return (
-              <button key={event.id} type="button" aria-current={i === at} style={colors({ page, pop })} onClick={() => choose(i)}>
+              <button key={event.id} type="button" aria-label={`Show ${event.title}`} aria-current={i === at} style={colors({ page, pop })} onClick={() => choose(i)}>
                 <span>
                   <Image src={scene} alt="" fill sizes="150px" draggable={false} />
                   <Image src={figure ?? artwork} alt="" fill sizes="150px" draggable={false} data-photo={!figure || undefined} />
