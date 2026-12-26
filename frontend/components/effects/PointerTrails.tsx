@@ -132,7 +132,6 @@ export function PointerTrails({ theme, image }: { theme?: CursorTheme; image?: s
           penWidth += (settings.width * pressure - penWidth) * .4;
           const color = inkColor(distance);
           cursor?.style.setProperty("--cursor-color", color);
-          if (theme?.motion === "roll") cursor?.style.setProperty("--cursor-tilt", `${(distance * 2.6 % 360).toFixed(1)}deg`);
           points.push({ ...pen, at: distance, born: now, life: theme?.life ?? settings.lifetime, stroke,
             width: penWidth * (1 + Math.sin(distance * .075) * .09), color });
         }
@@ -255,7 +254,7 @@ export function PointerTrails({ theme, image }: { theme?: CursorTheme; image?: s
   return (
     <>
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-trails" />
-      <span ref={cursorRef} aria-hidden="true" className="trail-cursor" data-theme={theme?.id} data-motion={theme?.motion}
+      <span ref={cursorRef} aria-hidden="true" className="trail-cursor" data-theme={theme?.id}
         style={theme && { "--cursor-art": image, "--cursor-size": `${theme.size}px`, "--hot-x": `${theme.hotspot[0] / .48}%`, "--hot-y": `${theme.hotspot[1] / .48}%` } as CSSProperties} />
     </>
   );

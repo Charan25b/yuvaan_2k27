@@ -3,12 +3,14 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PerformanceMonitor, useGLTF } from "@react-three/drei";
+import { Environment, PerformanceMonitor, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { ContactShading } from "@/components/three/ContactShading";
+import { penumbra, SOFT_SHADOWS, WARM_UP_MS } from "@/components/three/softShadows";
 import { useMotion } from "@/components/effects/useMotion";
 import { Campus, Props as Instances, Sign } from "./campus/Campus";
-import { signTexture, skyTexture } from "./campus/ground";
-import { Kit, INK, TOON, TOON_STEPS } from "./campus/kit";
+import { signTexture } from "./campus/ground";
+import { INK, Kit, load, paint, SOLID } from "./campus/kit";
 import { CAMPUS, type CampusLayout, layoutFor } from "./campus/layout";
 import { fitView, shiftView, type View } from "./cameras";
 import { createTrackPath, ribbon, ROAD, type TrackPath } from "./trackPath";
@@ -33,10 +35,11 @@ type CameraMode = "overview" | "chase";
 type Labels = RefObject<(HTMLButtonElement | null)[]>;
 
 const SECTOR_COLORS = ["#d9362b", "#e8aa35", "#438d80", "#528eae"];
+const LOOK = { radius: 1.5, intensity: 2.4, color: "#0b0d10" };
 const LAP_SPEED = 0.055;
 
 const colorOf = (index: number) => SECTOR_COLORS[index % SECTOR_COLORS.length];
-const sectorName = (index: number) => `SECTOR ${String(index + 1).padStart(2, "0")}`;
+const sectorName = (index: number) => `Sector ${index + 1}`;
 const ahead = (from: number, to: number) => (((to - from) % 1) + 1) % 1;
 
 function Road({ path, sectors, selected, onSelect }: { path: TrackPath; sectors: number; selected: number; onSelect: (index: number) => void }) {
@@ -49,6 +52,8 @@ function Road({ path, sectors, selected, onSelect }: { path: TrackPath; sectors:
     rails: [ribbon(path, index / sectors, (index + 1) / sectors, ROAD + .08, ROAD + .62, .09), ribbon(path, index / sectors, (index + 1) / sectors, -ROAD - .62, -ROAD - .08, .09)],
     target: ribbon(path, index / sectors, (index + 1) / sectors, -4.4, 4.4, .3),
   })), [path, sectors]);
+  const asphalt = useMemo(() => load("asphalt.webp", true), []);
+  useEffect(() => () => asphalt.dispose(), [asphalt]);
   const arrows = useMemo(() => {
     const count = Math.max(4, Math.round(26 / sectors) * 2);
     return Array.from({ length: count }, (_, index) => {
@@ -62,12 +67,12 @@ function Road({ path, sectors, selected, onSelect }: { path: TrackPath; sectors:
 
   return (
     <group>
-      <mesh geometry={surface.road} receiveShadow><meshToonMaterial color="#4a4a50" gradientMap={TOON_STEPS} side={THREE.DoubleSide} /></mesh>
-      {surface.edges.map((edge, index) => <mesh key={index} geometry={edge}><meshBasicMaterial color="#fff6e2" side={THREE.DoubleSide} /></mesh>)}
+      <mesh geometry={surface.road} receiveShadow><meshStandardMaterial map={asphalt} roughness={.92} side={THREE.DoubleSide} /></mesh>
+      {surface.edges.map((edge, index) => <mesh key={index} geometry={edge} receiveShadow><meshStandardMaterial color="#e9e4d6" roughness={.8} side={THREE.DoubleSide} /></mesh>)}
       {segments.map(({ tint, rails, target }, index) => (
         <group key={index}>
-          <mesh geometry={tint}>
-            <meshBasicMaterial color={colorOf(index)} transparent opacity={index === selected ? .86 : .34} depthWrite={false} side={THREE.DoubleSide} />
+          <mesh geometry={tint} receiveShadow>
+            <meshStandardMaterial color={colorOf(index)} roughness={.85} transparent opacity={index === selected ? .5 : .1} depthWrite={false} side={THREE.DoubleSide} />
           </mesh>
           {index === selected && rails.map((rail, side) => <mesh key={side} geometry={rail}><meshBasicMaterial color="#ffd52a" side={THREE.DoubleSide} /></mesh>)}
           <mesh geometry={target} visible={false}
@@ -84,7 +89,7 @@ function hover({ target }: globalThis.Event, on: boolean) {
   if (target instanceof HTMLElement) target.style.cursor = on ? "pointer" : "";
 }
 
-const ARROW = new THREE.MeshBasicMaterial({ color: "#fffaf0", transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide });
+const ARROW = new THREE.MeshBasicMaterial({ color: "#fffaf0", transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide });
 
 function Arch({ path, at, color, text, start = false, active = false }: { path: TrackPath; at: number; color: string; text: string; start?: boolean; active?: boolean }) {
   const { x, z, tx, tz } = path.at(at);
@@ -104,7 +109,7 @@ function Arch({ path, at, color, text, start = false, active = false }: { path: 
 
   return (
     <group position={[x, 0, z]} rotation-y={Math.atan2(tx, tz)}>
-      <mesh geometry={solid} material={TOON} castShadow />
+      <mesh geometry={solid} material={SOLID} castShadow receiveShadow />
       <lineSegments geometry={ink} material={INK} />
       <Sign texture={sign} size={[7, 1.36]} position={[0, 6.68, .37]} />
       <Sign texture={sign} size={[7, 1.36]} position={[0, 6.68, -.37]} turn={Math.PI} />
@@ -162,17 +167,20 @@ function Labels3D({ path, sectors, selected, mode, focused, labels, top, bottom 
   return null;
 }
 
-function RaceCar() {
+function RaceCar({ live }: { live: boolean }) {
   const { scene } = useGLTF("/models/mcqueen/mcqueen.glb");
   const car = useMemo(() => {
     const clone = scene.clone();
     clone.scale.setScalar(0.8);
+    clone.traverse((part) => {
+      if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = live;
+    });
     return clone;
-  }, [scene]);
+  }, [scene, live]);
   return <primitive object={car} />;
 }
 
-function World({ path, layout, sectors, selected, mode, focused, moving, frame, lapRef, onLap, onLeaveFocus }: {
+function World({ path, layout, sectors, selected, mode, focused, moving, live, frame, lapRef, onLap, onLeaveFocus }: {
   path: TrackPath;
   layout: CampusLayout;
   sectors: number;
@@ -180,12 +188,21 @@ function World({ path, layout, sectors, selected, mode, focused, moving, frame, 
   mode: CameraMode;
   focused: boolean;
   moving: boolean;
+  live: boolean;
   frame: { width: number; height: number; top: number; bottom: number; side: number };
   lapRef: RefObject<number>;
   onLap: (index: number) => void;
   onLeaveFocus: () => void;
 }) {
   const car = useRef<THREE.Group>(null);
+  const shade = useMemo(() => paint(128, 128, (ctx) => {
+    const fall = ctx.createRadialGradient(64, 64, 14, 64, 64, 62);
+    fall.addColorStop(0, "#000000f0");
+    fall.addColorStop(.45, "#000000b0");
+    fall.addColorStop(1, "#00000000");
+    ctx.fillStyle = fall;
+    ctx.fillRect(0, 0, 128, 128);
+  }), []);
   const reported = useRef(-1);
   const seeking = useRef<number | null>(null);
   const settled = useRef<TrackPath | null>(null);
@@ -276,16 +293,24 @@ function World({ path, layout, sectors, selected, mode, focused, moving, frame, 
 
   return (
     <group ref={car}>
-      <Suspense fallback={null}><RaceCar /></Suspense>
-      <mesh rotation-x={-Math.PI / 2} position={[0, -.64, 0]} scale={[1, 1.8, 1]}>
-        <circleGeometry args={[1.5, 24]} />
-        <meshBasicMaterial color="#1d1a22" transparent opacity={.42} depthWrite={false} />
+      <Suspense fallback={null}><RaceCar live={live} /></Suspense>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -.62, 0]} renderOrder={2}>
+        <planeGeometry args={[3.3, 5.6]} />
+        <meshBasicMaterial map={shade} transparent opacity={live ? .45 : .85} depthWrite={false} />
       </mesh>
     </group>
   );
 }
 
-function BakedShadows({ version }: { version: unknown }) {
+function Sky() {
+  const texture = useTexture("/schedule/sky.webp", (loaded) => {
+    loaded.mapping = THREE.EquirectangularReflectionMapping;
+    loaded.colorSpace = THREE.SRGBColorSpace;
+  });
+  return <primitive attach="background" object={texture} />;
+}
+
+function SunShadows({ version, live }: { version: unknown; live: boolean }) {
   const stale = useRef(true);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
@@ -294,14 +319,14 @@ function BakedShadows({ version }: { version: unknown }) {
   }, [version, invalidate]);
   useFrame(({ gl }) => {
     gl.shadowMap.autoUpdate = false;
-    if (!stale.current) return;
+    if (!stale.current && !live) return;
     gl.shadowMap.needsUpdate = true;
     stale.current = false;
   });
   return null;
 }
 
-function Scene({ path, layout, detail, labels, frame, sectors, selected, mode, focused, moving, onSelect, onLap, onLeaveFocus }: {
+function Scene({ path, layout, detail, labels, frame, sectors, selected, mode, focused, moving, live, onSelect, onLap, onLeaveFocus }: {
   path: TrackPath;
   layout: CampusLayout;
   detail: "high" | "low";
@@ -312,6 +337,7 @@ function Scene({ path, layout, detail, labels, frame, sectors, selected, mode, f
   mode: CameraMode;
   focused: boolean;
   moving: boolean;
+  live: boolean;
   onSelect: (index: number) => void;
   onLap: (index: number) => void;
   onLeaveFocus: () => void;
@@ -325,9 +351,10 @@ function Scene({ path, layout, detail, labels, frame, sectors, selected, mode, f
       {Array.from({ length: sectors }, (_, index) => (
         <Arch key={index} path={path} at={(index + .5) / sectors} color={colorOf(index)} text={sectorName(index)} active={index === selected} />
       ))}
-      <World path={path} layout={layout} sectors={sectors} selected={selected} mode={mode} focused={focused} moving={moving} frame={frame} lapRef={lapRef} onLap={onLap} onLeaveFocus={onLeaveFocus} />
+      <World path={path} layout={layout} sectors={sectors} selected={selected} mode={mode} focused={focused} moving={moving} live={live} frame={frame} lapRef={lapRef} onLap={onLap} onLeaveFocus={onLeaveFocus} />
       <Labels3D path={path} sectors={sectors} selected={selected} mode={mode} focused={focused} labels={labels} top={frame.top} bottom={frame.bottom} />
-      <BakedShadows version={path} />
+      <SunShadows version={path} live={live && moving} />
+      {live && <ContactShading look={LOOK} />}
     </>
   );
 }
@@ -343,17 +370,18 @@ const canRender = () => {
 
 export default function RaceTrackScene({ circuit, events, selectedEvent, onEventChange }: Props) {
   const [supported] = useState(canRender);
-  const sky = useMemo(() => skyTexture(), []);
   const [compact] = useState(small);
   const [cameraMode, setCameraMode] = useState<CameraMode>(() => (small() ? "chase" : "overview"));
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(true);
-  const [sharpness, setSharpness] = useState(compact ? 1.6 : 1.75);
+  const [sharpness, setSharpness] = useState(() => Math.min(compact ? 1.6 : 1.75, Math.max(1, window.devicePixelRatio)));
   const [frame, setFrame] = useState({ width: 1200, height: 680, top: 70, bottom: 150, side: 20 });
   const { enabled: motionEnabled } = useMotion();
   const container = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const labels = useRef<(HTMLButtonElement | null)[]>([]);
+  const [opened] = useState(() => performance.now());
+  const [live, setLive] = useState(!compact && navigator.hardwareConcurrency > 4);
   const detail = compact || navigator.hardwareConcurrency <= 4 ? "low" : "high";
   const sectors = events.length || 4;
   const layout = layoutFor(circuit);
@@ -400,23 +428,30 @@ export default function RaceTrackScene({ circuit, events, selectedEvent, onEvent
       <div className="race-camera-controls">
         {(["overview", "chase"] as const).map((mode) => (
           <button key={mode} type="button" aria-pressed={cameraMode === mode} className={cameraMode === mode ? "camera-active" : ""} onClick={() => switchCamera(mode)}>
-            {mode === "overview" ? "OVERVIEW CAM" : "CHASE CAM"}
+            {mode === "overview" ? "Whole track" : "Follow the car"}
           </button>
         ))}
       </div>
 
       <div ref={container} className="race-canvas" role="group" aria-label="Miniature IIIT Guwahati campus circuit. Use the sector buttons below to choose an event.">
         {supported && (
-          <Canvas flat shadows={{ type: THREE.PCFShadowMap }} dpr={[1, sharpness]} frameloop={moving ? "always" : "demand"}
+          <Canvas gl={{ toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.02 }} shadows={SOFT_SHADOWS} onCreated={({ gl }) => { gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; }} dpr={[1, sharpness]} frameloop={moving ? "always" : "demand"}
             camera={{ position: [60, 90, 150], fov: 26, near: 1, far: 700 }} aria-hidden="true">
-            <PerformanceMonitor onDecline={() => setSharpness((value) => Math.max(1, value - .25))} />
-            <primitive attach="background" object={sky} />
-            <hemisphereLight args={["#fff6e0", "#b89a6d", 1.75]} />
-            <directionalLight position={[-58, 88, 62]} intensity={2.15} color="#ffe9c4" castShadow
-              shadow-mapSize={detail === "low" ? [1536, 1536] : [3072, 3072]} shadow-bias={-.0006} shadow-normalBias={.16}
+            <PerformanceMonitor bounds={() => [28, 55]} onDecline={() => {
+              if (performance.now() - opened < WARM_UP_MS) return;
+              if (sharpness > 1) setSharpness((value) => Math.max(1, value - .25));
+              else setLive(false);
+            }} />
+            <color attach="background" args={["#a9bfcf"]} />
+            <fog attach="fog" args={["#b9c8d2", 210, 620]} />
+            <Suspense fallback={null}><Environment files="/schedule/sky.hdr" environmentIntensity={.2} /></Suspense>
+            <Suspense fallback={null}><Sky /></Suspense>
+            <hemisphereLight args={["#cfe0f2", "#6f6a4c", .75]} />
+            <directionalLight position={[-84, 54, 42]} intensity={4.6} color="#ffecca" castShadow
+              shadow-mapSize={detail === "low" ? [2048, 1714] : [4096, 3427]} shadow-bias={-.0003} shadow-normalBias={.06} shadow-radius={penumbra(260, 196, .032)}
               shadow-camera-left={-98} shadow-camera-right={98} shadow-camera-top={82} shadow-camera-bottom={-82} shadow-camera-far={260} />
             <Scene path={path} layout={layout} detail={detail} labels={labels} frame={frame} sectors={sectors} selected={selectedEvent}
-              mode={cameraMode} focused={focused} moving={moving} onSelect={select} onLap={onEventChange} onLeaveFocus={leaveFocus} />
+              mode={cameraMode} focused={focused} moving={moving} live={live} onSelect={select} onLap={onEventChange} onLeaveFocus={leaveFocus} />
           </Canvas>
         )}
 

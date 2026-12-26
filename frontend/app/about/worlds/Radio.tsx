@@ -11,11 +11,11 @@ import {useStage} from "../motion";
 import s from "./radio.module.css";
 
 const stationsCopy:{freq:string;band:string;name:string;line:string;text:string;artists:string;photo?:ArchiveId}[]=[
-  {freq:"88.4",band:"golden",name:"Golden hour",line:"Songs your parents know every word of",text:"Playback singers gave Hindi cinema its voice. Actors changed, the voices stayed for decades.",artists:"Kishore Kumar, Lata Mangeshkar, Mohammed Rafi"},
-  {freq:"92.7",band:"filmi",name:"Filmi",line:"Three hours, six songs, one wedding",text:"Film music still moves more people onto a dance floor than anything else in the country. College stages included.",artists:"A. R. Rahman, Arijit Singh, Amit Trivedi"},
-  {freq:"96.3",band:"indie",name:"Indie",line:"No film attached",text:"Bands and songwriters in Hindi, English, Malayalam and everything between, building a crowd one campus gig at a time.",artists:"Prateek Kuhad, The Local Train, Indian Ocean, When Chai Met Toast"},
-  {freq:"101.1",band:"desi",name:"Desi hip-hop",line:"Bars in the language you argue in",text:"Mumbai and Delhi wrote their own rules for rap. Then every other city did.",artists:"Seedhe Maut, DIVINE, KR$NA"},
-  {freq:"105.8",band:"northeast",name:"Northeast",line:"Closer to home",text:"Dhol and pepa carry Assam’s Bihu. At Sunrise 2023, cultural artists from Sualkuchi performed on the Yuvaan stage.",artists:"Zubeen Garg, Bhupen Hazarika, Papon, Soulmate",photo:"regionalDance"},
+  {freq:"88.4",band:"golden",name:"Golden hour",line:"Old Hindi film songs",text:"Three playback singers who recorded for Hindi films for decades.",artists:"Kishore Kumar, Lata Mangeshkar, Mohammed Rafi"},
+  {freq:"92.7",band:"filmi",name:"Filmi",line:"Hindi film music",text:"Film songs are a regular part of college dance sets.",artists:"A. R. Rahman, Arijit Singh, Amit Trivedi"},
+  {freq:"96.3",band:"indie",name:"Indie",line:"Independent bands and songwriters",text:"Acts writing in Hindi, English and Malayalam outside the film industry.",artists:"Prateek Kuhad, The Local Train, Indian Ocean, When Chai Met Toast"},
+  {freq:"101.1",band:"desi",name:"Desi hip-hop",line:"Hindi rap",text:"DIVINE came up in Mumbai, Seedhe Maut and KR$NA in Delhi.",artists:"Seedhe Maut, DIVINE, KR$NA"},
+  {freq:"105.8",band:"northeast",name:"Northeast",line:"Music from Assam and Meghalaya",text:"Dhol and pepa carry Assam’s Bihu. At Sunrise 2023, cultural artists from Sualkuchi performed on the Yuvaan stage.",artists:"Zubeen Garg, Bhupen Hazarika, Papon, Soulmate",photo:"regionalDance"},
 ];
 export default function Radio(){
   const say=useSay();

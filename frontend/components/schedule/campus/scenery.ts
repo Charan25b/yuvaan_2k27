@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Kit, random } from "./kit";
+import { random } from "./kit";
 import { BOARD, CAMPUS, type CampusLayout, CRICKET, inCricket, inPolygon, insideZone, MARSH, POND, ROADS, type Site, STAND_LENGTH, ZONES } from "./layout";
 import { ROAD, type TrackPath } from "../trackPath";
 
@@ -30,29 +30,53 @@ function merge(parts: [THREE.BufferGeometry, string][]) {
   return geometry;
 }
 
-const ball = (r: number, x: number, y: number, z: number, squash = 1) => new THREE.IcosahedronGeometry(r, 1).scale(1, squash, 1).translate(x, y, z);
-const cone = (r: number, h: number, y: number, sides = 7) => new THREE.ConeGeometry(r, h, sides).translate(0, y + h / 2, 0);
 const post = (r: number, h: number, y = 0, foot = r) => new THREE.CylinderGeometry(r, foot, h, 6).translate(0, y + h / 2, 0);
 
+function cards(cell: number, width: number, height: number) {
+  const parts = [0, 1, 2].map((turn) => new THREE.PlaneGeometry(width, height).translate(0, height / 2, 0).rotateY(turn * Math.PI / 3));
+  const geometry = new THREE.BufferGeometry();
+  const positions = parts.flatMap((part) => [...part.toNonIndexed().getAttribute("position").array]);
+  const uvs = parts.flatMap((part) => [...part.toNonIndexed().getAttribute("uv").array].map((value, i) => (i % 2 ? value : (cell + .004 + value * .992) / 5)));
+  const normals = positions.map((_, i) => [positions[i - i % 3] * .35, 1, positions[i - i % 3 + 2] * .35][i % 3]);
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.normalizeNormals();
+  return geometry;
+}
+
+function frond() {
+  const leaf = new THREE.PlaneGeometry(.62, 2.7, 2, 6).translate(0, 1.35, 0);
+  const position = leaf.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    const along = position.getY(i) / 2.7;
+    const across = position.getX(i) * Math.sin(Math.PI * Math.min(1, along * .9 + .1));
+    position.setXYZ(i, across, .55 * along - 1.75 * along * along - Math.abs(across) * .45, along * 2.3);
+  }
+  leaf.computeVertexNormals();
+  return leaf;
+}
+
+export const TREES = ["oak", "spread", "jacaranda", "slim"] as const;
+
 export const PROPS = {
-  shade: () => merge([[post(.2, 1.8, 0, .3), "#7a5636"], [ball(1.5, 0, 2.9, 0, .85), "#ffffff"], [ball(1, .95, 2.4, .4, .85), "#eef2dd"], [ball(.95, -.8, 2.5, -.5, .85), "#e6edd0"]]),
-  pine: () => merge([[post(.14, .7), "#6d4b30"], [cone(.85, 1.6, .5), "#e4ecd8"], [cone(.66, 1.5, 1.4), "#f1f6e8"], [cone(.44, 1.3, 2.3), "#ffffff"]]),
-  palm: () => {
-    const parts: [THREE.BufferGeometry, string][] = [[post(.11, 4.4, 0, .19), "#a08560"]];
-    for (let i = 0; i < 7; i++) {
-      const leaf = new THREE.ConeGeometry(.34, 2.1, 4).scale(1, 1, .3).translate(0, 1.05, 0).rotateX(1.95 + (i % 2) * .25).rotateY(i * Math.PI * 2 / 7).translate(0, 4.4, 0);
-      parts.push([leaf, i % 2 ? "#ffffff" : "#e2ecd0"]);
-    }
-    return merge(parts);
-  },
-  bush: () => merge([[ball(.62, 0, .4, 0, .75), "#ffffff"], [ball(.42, .5, .3, .2, .75), "#e8efd5"]]),
+  oak: () => cards(0, 5, 5),
+  spread: () => cards(1, 5.4, 5.4),
+  jacaranda: () => cards(2, 5.4, 5.4),
+  slim: () => cards(3, 4.8, 4.8),
+  bush: () => cards(4, 2.2, 2),
+  palm: () => merge([[post(.1, 4.4, 0, .17), "#8d7a60"], ...Array.from({ length: 11 }, (_, i): [THREE.BufferGeometry, string] => [frond().rotateY(i * Math.PI * 2 / 11).translate(0, 4.4 - i % 2 * .12, 0), i % 2 ? "#5d7a35" : "#6f8b40"])]),
   lamp: () => merge([[post(.09, 4.2, 0, .15), "#3f4350"], [new THREE.BoxGeometry(1.3, .1, .12).translate(.55, 4.2, 0), "#3f4350"], [new THREE.BoxGeometry(.7, .16, .34).translate(1, 4.1, 0), "#fff0b0"]]),
-  person: () => merge([[new THREE.BoxGeometry(.42, .72, .3).translate(0, .36, 0), "#ffffff"], [new THREE.BoxGeometry(.3, .3, .3).translate(0, .9, 0), "#a5714d"]]),
+  person: () => merge([[new THREE.CapsuleGeometry(.17, .42, 3, 7).scale(1.2, 1, .8).translate(0, .62, 0), "#ffffff"], [new THREE.BoxGeometry(.3, .44, .2).translate(0, .2, 0), "#2f3542"], [new THREE.SphereGeometry(.14, 8, 6).translate(0, 1.13, 0), "#8d5f42"], [new THREE.SphereGeometry(.15, 8, 4, 0, Math.PI * 2, 0, 1.6).translate(0, 1.16, -.02), "#1b1614"]]),
   barrier: () => merge([[new THREE.BoxGeometry(1.42, .5, .26).translate(0, .3, 0), "#ffffff"]]),
   tyres: () => merge([[new THREE.CylinderGeometry(.4, .4, .3, 9).translate(0, .15, 0), "#2c2b31"], [new THREE.CylinderGeometry(.4, .4, .3, 9).translate(0, .47, 0), "#f5efe0"], [new THREE.CylinderGeometry(.4, .4, .3, 9).translate(0, .79, 0), "#d9362b"]]),
   kerb: () => merge([[new THREE.BoxGeometry(.56, .12, .86).translate(0, .06, 0), "#ffffff"]]),
   feather: () => merge([[post(.05, 4.4), "#49372a"], [new THREE.BoxGeometry(1, 3, .06).translate(.52, 2.8, 0), "#ffffff"], [new THREE.BoxGeometry(1, .4, .07).translate(.52, 1.5, 0), "#ffe9b0"]]),
-  car: () => merge([[new THREE.BoxGeometry(1.2, .5, 2.4).translate(0, .42, 0), "#ffffff"], [new THREE.BoxGeometry(1.05, .42, 1.3).translate(0, .86, -.1), "#52606c"], [new THREE.BoxGeometry(1.26, .28, .5).translate(0, .2, .75), "#26252b"], [new THREE.BoxGeometry(1.26, .28, .5).translate(0, .2, -.75), "#26252b"]]),
+  car: () => {
+    const side = (points: [number, number][], width: number) => new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))), { depth: width - .1, bevelSize: .05, bevelThickness: .05, bevelSegments: 2 }).translate(0, 0, .05 - width / 2).rotateY(Math.PI / 2);
+    const wheels = [[-.55, -.76], [.55, -.76], [-.55, .76], [.55, .76]].map(([x, z]): [THREE.BufferGeometry, string] => [new THREE.CylinderGeometry(.24, .24, .18, 14).rotateZ(Math.PI / 2).translate(x, .24, z), "#17171a"]);
+    return merge([[side([[-1.24, .2], [1.24, .2], [1.28, .5], [.9, .66], [-1.1, .7], [-1.28, .5]], 1.16), "#ffffff"], [side([[-.98, .66], [.66, .64], [.26, 1.04], [-.62, 1.06]], .98), "#1f2a33"], [side([[-.6, 1.03], [.24, 1.02], [.2, 1.08], [-.56, 1.1]], .92), "#ffffff"], ...wheels]);
+  },
   chevron: () => {
     const arrow = new THREE.Shape([[-.85, -.5], [0, .25], [.85, -.5], [.85, .1], [0, .85], [-.85, .1]].map(([x, y]) => new THREE.Vector2(x, y)));
     return merge([[new THREE.ShapeGeometry(arrow).rotateX(Math.PI / 2), "#ffffff"]]);
@@ -70,8 +94,9 @@ const local = (site: Site, x: number, z: number) => ({
 export function scatter(layout: CampusLayout, path: TrackPath, density: number) {
   const next = random(27);
   const taken = ZONES;
-  const items: Record<Exclude<PropName, "chevron">, Placement[]> = { shade: [], pine: [], palm: [], bush: [], lamp: [], person: [], barrier: [], tyres: [], kerb: [], feather: [], car: [] };
-  const greens = ["#5f9440", "#74a848", "#4d8443", "#8ab04a", "#6b9a55"];
+  const items: Record<Exclude<PropName, "chevron">, Placement[]> = { oak: [], spread: [], jacaranda: [], slim: [], palm: [], bush: [], lamp: [], person: [], barrier: [], tyres: [], kerb: [], feather: [], car: [] };
+  const greens = ["#e4ffd6", "#cdf5bb", "#d8f0c0", "#f0ffd8"];
+  const planted: Placement[] = [];
   const pick = <T,>(list: T[]) => list[Math.floor(next() * list.length)];
   const paths = ROADS.flatMap((road) => road.slice(1).flatMap(([x, z], i) => Array.from({ length: 24 }, (_, step) => [road[i][0] + (x - road[i][0]) * step / 23, road[i][1] + (z - road[i][1]) * step / 23])));
   const onRoad = (x: number, z: number) => paths.some(([rx, rz]) => (rx - x) ** 2 + (rz - z) ** 2 < 11);
@@ -84,25 +109,26 @@ export function scatter(layout: CampusLayout, path: TrackPath, density: number) 
     if (!edge && next() > .4) continue;
     if (path.distance(x, z) < 5 || onRoad(x, z) || taken.some((zone) => insideZone(zone, x, z, 1.4)) || inCricket(x, z, 2) || inPolygon(POND, x, z)) continue;
     if (inPolygon(MARSH, x, z)) {
-      if (next() < .6) items.bush.push({ x, z, size: .4 + next() * .4, stretch: 1.6, color: pick(["#8ea352", "#a9ad5c", "#6f9450"]) });
+      if (next() < .6) items.bush.push({ x, z, size: .4 + next() * .4, stretch: 1.6, color: pick(["#f3f0c8", "#e0dca6", "#d3e0b8"]) });
       continue;
     }
-    if (items.shade.some((tree) => (tree.x - x) ** 2 + (tree.z - z) ** 2 < 7)) continue;
+    if (planted.some((tree) => (tree.x - x) ** 2 + (tree.z - z) ** 2 < 7)) continue;
     const size = .8 + next() * .65;
     const tree = { x, z, size, turn: next() * 6, color: pick(greens) };
     if (hides(x, z, 5.4)) items.bush.push({ ...tree, size: .8 + next() * .7 });
     else if (next() < .2) items.palm.push({ ...tree, size: .9 + next() * .4 });
-    else items.shade.push(tree);
+    else items[pick([...TREES])].push(tree);
+    planted.push(tree);
   }
 
-  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) items.pine.push({ ...local(CAMPUS.academic, side * (7.6 + i * 1.75), 12.9), size: .72 + next() * .3, color: "#3f7a45" });
+  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) items.slim.push({ ...local(CAMPUS.academic, side * (7.6 + i * 1.75), 12.9), size: .5 + next() * .15 });
   [-20.6, -17.3, -14, -10.8, 9, 12.3, 15.6, 18.9].forEach((x, i) => items.car.push({ ...local(CAMPUS.academic, x, 16.6), color: ["#fffdf6", "#d5d8dc", "#a93226", "#3d4f63"][i % 4], size: .72 }));
   POND.forEach(([x, z], index) => {
     const [nx, nz] = POND[(index + 1) % POND.length];
     const steps = Math.ceil(Math.hypot(nx - x, nz - z) / 1.9);
     for (let i = 0; i < steps; i++) {
       const spot = { x: x + (nx - x) * i / steps + next() - .5, z: z + (nz - z) * i / steps + next() - .5 };
-      if (path.distance(spot.x, spot.z) > 4.2 && next() < .75) items.bush.push({ ...spot, size: .35 + next() * .35, stretch: 1.8, color: pick(["#8ea352", "#a9ad5c", "#6f9450"]) });
+      if (path.distance(spot.x, spot.z) > 4.2 && next() < .75) items.bush.push({ ...spot, size: .35 + next() * .35, stretch: 1.8, color: pick(["#f3f0c8", "#e0dca6", "#d3e0b8"]) });
     }
   });
 
@@ -151,15 +177,4 @@ export function scatter(layout: CampusLayout, path: TrackPath, density: number) 
     }
   }
   return items;
-}
-
-export function hills(seed: number) {
-  const next = random(seed);
-  const kit = new Kit();
-  for (let i = 0; i < 10; i++) {
-    const width = 20 + next() * 16;
-    const height = 3.5 + next() * 4.5;
-    kit.block(BOARD.left + 12 + i * 16.5, -.4, BOARD.back + 4 + next() * 2, Math.min(width, 24), height, 8, ["#86a95c", "#79a05c", "#94b266"][i % 3], { top: [width * .28, 1.4], turn: (next() - .5) * .2, shade: false });
-  }
-  return kit;
 }

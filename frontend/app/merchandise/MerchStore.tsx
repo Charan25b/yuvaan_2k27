@@ -57,6 +57,7 @@ function Details({ item, onClose }: { item: MerchEntry; onClose: () => void }) {
           <h2 id="merch-details-heading">{item.details ? item.title : text.detailTitle}</h2>
           <p className={s.sheetLead}>{item.details ? item.price : text.detailLead}</p>
           <p>{item.details || text.detailText}</p>
+          {item.image === "/merchandise/coming-soon.jpg" && <small className={s.credit}>Photo: THOR, CC BY 2.0, tinted and printed</small>}
           <button ref={close} type="button" onClick={onClose}>Close</button>
         </div>
       </div>

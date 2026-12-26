@@ -162,18 +162,6 @@ small,
 }
 .comic-home [data-home-section="events"]::after { content: none; }
 
-.comic-home [data-home-section="events"] {
-  background-color: #fff;
-  background-image: radial-gradient(#1111110e 1px, transparent 1px);
-  background-size: 17px 17px;
-}
-
-.comic-home [data-home-section="events"] {
-  background-color: #f04b2b;
-  background-image: radial-gradient(rgba(0,0,0,.12) 1px, transparent 1px);
-  background-size: 14px 14px;
-}
-
 .comic-home [data-home-section="events"] p { color: #fff; }
 
 .comic-home [data-home-section] h2 {
@@ -280,13 +268,6 @@ a[class*="bg-[#121110]"]:hover {
   transform: translate(-2px, -2px) !important;
   box-shadow: 6px 6px 0px #121110 !important;
 }
-.comic-home [data-home-section="events"] {
-  color: #fff;
-  background-color: #f04b2b;
-  background-image: radial-gradient(rgba(0,0,0,.12) 1px, transparent 1px);
-  background-size: 14px 14px;
-}
-
 .comic-home [data-home-section] a[class*="shadow"],
 .comic-home [data-home-section] button[class*="shadow"] { box-shadow: 4px 4px 0 #121110 !important; }
 .comic-home [data-home-section] :is(a, button)[class*="bg-[#f04b2b]"]:hover,
@@ -346,8 +327,8 @@ body:has(dialog:modal) :is(.trail-cursor, .pointer-trails) { visibility: hidden;
   top: 0;
   left: 0;
   z-index: 9999;
-  width: var(--cursor-size, 44px);
-  height: var(--cursor-size, 44px);
+  width: var(--cursor-size, 28px);
+  height: var(--cursor-size, 28px);
   opacity: 0;
   pointer-events: none;
   translate: calc(var(--cursor-x, -100px) - var(--hot-x)) calc(var(--cursor-y, -100px) - var(--hot-y));
@@ -363,10 +344,8 @@ body:has(dialog:modal) :is(.trail-cursor, .pointer-trails) { visibility: hidden;
   transition: scale 180ms cubic-bezier(.2, .9, .3, 1.3);
 }
 .trail-cursor[data-visible="true"] { opacity: 1; }
-.trail-cursor[data-interactive="true"]::before { scale: 1.24; }
+.trail-cursor[data-interactive="true"]::before { scale: 1.18; }
 .trail-cursor[data-pressed="true"]::before { scale: .82; }
-.trail-cursor[data-motion="spin"]::before { animation: cursorSpin 2.4s linear infinite; }
-@keyframes cursorSpin { to { rotate: 360deg; } }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #0284c7; outline-offset: 5px; }
 .skip-link { position: fixed; z-index: 100; top: 12px; left: 12px; padding: 12px 20px; background: #ffd43b; color: #142039; transform: translateY(-200%); }

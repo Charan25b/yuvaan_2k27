@@ -157,15 +157,13 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "contacts", label: "Contact cards", one: "contact", page: "/contact", defaults: list(CONTACT_LIST), title: text("title"), note: text("role"),
-    blank: { badgeColor: CONTACT_LIST[0].badgeColor },
+    id: "contacts", label: "Contact cards", one: "contact", page: "/contact", defaults: list(CONTACT_LIST), title: text("title"),
+    blank: { role: "General", badgeColor: CONTACT_LIST[0].badgeColor },
     fields: [
       { key: "title", label: "Title", kind: "text", required: true, max: 60 },
-      { key: "role", label: "Handles", kind: "text", required: true, max: 60 },
       { key: "emails", label: "Email addresses", kind: "list", each: "email", hint: "One per line" },
       { key: "phones", label: "Phone numbers", kind: "list", each: "phone", hint: "One per line" },
       { key: "location", label: "Location", kind: "text", max: 100 },
-      { key: "badgeColor", label: "Stripe colour", kind: "select", required: true, options: CONTACT_LIST.map((item, i) => ({ value: item.badgeColor, label: ["Blue to orange", "Pink to yellow", "Purple to orange"][i] })) },
     ],
   },
   {
@@ -173,10 +171,6 @@ export const SECTIONS: Section[] = [
     blank: { icon: "general", color: "text-[#ff9e00]" },
     fields: [
       { key: "label", label: "Topic", kind: "text", required: true, max: 60 },
-      { key: "icon", label: "Icon", kind: "select", required: true, half: true, options: [
-        { value: "partnership", label: "Handshake" }, { value: "event", label: "Calendar" }, { value: "performance", label: "Microphone" }, { value: "accommodation", label: "Bed" }, { value: "general", label: "Speech bubble" },
-      ] },
-      { key: "color", label: "Icon colour", kind: "select", required: true, half: true, options: TOPIC_LIST.map((item, i) => ({ value: item.color, label: ["Orange", "Yellow", "Pink", "Blue", "Amber"][i] })) },
     ],
   },
 ];

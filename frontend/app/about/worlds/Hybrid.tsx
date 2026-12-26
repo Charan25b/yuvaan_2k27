@@ -8,9 +8,9 @@ import {useStage} from "../motion";
 import s from "./hybrid.module.css";
 
 const sheetsCopy:{tab:string;title:string;text:string;photo:ArchiveId;note:string}[]=[
-  {tab:"Wings",title:"From the wings",text:"Two days in March 2023: competitions through the afternoon, workshops in the lecture halls, a stage running into the night at Tech City, Bongora. This is the side of it the audience never faced.",photo:"archive23Backstage",note:"stage left"},
-  {tab:"Clubs",title:"The clubs ran it",text:"The Literary Club put together IIITG’s first Model United Nations. Fine Arts took face painting on the 4th and a comic and manga contest on the 5th. Student clubs, their own programmes, one festival.",photo:"archive23MunGroup",note:"first ever MUN"},
-  {tab:"Sound",title:"Before the first set",text:"Every act needs a console, a line check and someone standing by it. The desk on the Sunrise stage, photographed on 4 March 2023.",photo:"archive23StageConsole",note:"levels!!"},
+  {tab:"Wings",title:"From the wings",text:"Two days in March 2023: competitions through the afternoon, workshops in the lecture halls, a stage running into the night at Tech City, Bongora.",photo:"archive23Backstage",note:"stage left"},
+  {tab:"Clubs",title:"The clubs ran it",text:"The Literary Club put together IIITG’s first Model United Nations. Fine Arts took face painting on the 4th and a comic and manga contest on the 5th.",photo:"archive23MunGroup",note:"first ever MUN"},
+  {tab:"Sound",title:"Before the first set",text:"The sound desk on the Sunrise stage, photographed on 4 March 2023.",photo:"archive23StageConsole",note:"levels!!"},
   {tab:"Media",title:"Somebody has to film it",text:"A phone on a gimbal, framed on the Sunrise stage. G Plus and Prag News covered the festival too, according to the institute’s annual report.",photo:"archive23Recording",note:"still rolling"},
   {tab:"Partners",title:"Names on the backdrop",text:"Oil India, State Bank of India and Assam Petrochemicals supported the 2023 festival. The Central Bureau of Communication brought cultural artists from Sualkuchi.",photo:"archive23StageBanner",note:"thank you"},
 ];

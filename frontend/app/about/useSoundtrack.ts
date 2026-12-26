@@ -123,5 +123,9 @@ export function useSoundtrack(song:Song,suspended=false){
     };
   },[play]);
 
-  return {status,volume,setVolume,toggle};
+  const progress=useCallback(()=>{
+    const audio=voice.current?.audio;
+    return {played:audio?.duration?audio.currentTime/audio.duration:0,moving:Boolean(audio&&!audio.paused)};
+  },[]);
+  return {status,volume,setVolume,toggle,progress};
 }

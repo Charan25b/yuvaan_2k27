@@ -8,11 +8,11 @@ import {useStage} from "../motion";
 import s from "./nirvana.module.css";
 
 const setlistCopy:{song:string;title:string;text:string;photo:ArchiveId;second?:ArchiveId;position?:string}[]=[
-  {song:"one voice",title:"One voice, one guitar",text:"Solo singing was a contest at the first documented Yuvaan, 12–14 February 2016. The format hasn’t changed: walk out, sit down, start.",photo:"day1Guitar",second:"day1Solo"},
+  {song:"one voice",title:"One voice, one guitar",text:"Solo singing was a contest at the first documented Yuvaan, 12–14 February 2016. The photographs are from 2025.",photo:"day1Guitar",second:"day1Solo"},
   {song:"keys",title:"Just the keys",text:"One player and one keyboard in front of the whole screen, on day one of Yuvaan 2025.",photo:"day1Keys",second:"day1Guitar"},
   {song:"loud",title:"Everyone at once",text:"Chorus was on the 2016 list. In 2025 full bands played day one through red light and smoke.",photo:"vocalist",second:"day1Band"},
   {song:"in character",title:"In character",text:"Mono act, theatre for a cast of one, was contested in 2016. In 2025 masked performers took the same stage together.",photo:"day2Masks",second:"danceArms"},
-  {song:"just talking",title:"Just a microphone",text:"Extempore in 2016 meant a topic and very little warning. A mic is still all some people need.",photo:"speaker",second:"host"},
+  {song:"just talking",title:"Just a microphone",text:"Extempore was on the 2016 list: a short speech on a topic given on the spot.",photo:"speaker",second:"host"},
 ];
 export default function Nirvana(){
   const say=useSay();

@@ -38,7 +38,7 @@ export function CassetteTape({clock,active,color}:{clock:PlaybackClock;active:bo
     <Box pos={[0,.015,.021]} size={[.295,.148,.008]} color={color}/>
     <Box pos={[0,.006,.028]} size={[.244,.076,.009]} color="#1b1d1c" roughness={.24}/>
     {[-.077,.077].map((x,i)=><group key={x} position={[x,.006,.034]} ref={i===0?left:right}>
-      <mesh><ringGeometry args={[.02,i===0?.036:.031,48]}/><meshStandardMaterial color="#51392b" roughness={.55}/></mesh>
+      <mesh receiveShadow><ringGeometry args={[.02,i===0?.036:.031,48]}/><meshStandardMaterial color="#51392b" roughness={.55}/></mesh>
       <Cylinder radius={.021} height={.008} color="#b9bcb2" rotation={[Math.PI/2,0,0]}/>
       {Array.from({length:6},(_,j)=><Box key={j} pos={[Math.cos(j*Math.PI/3)*.014,Math.sin(j*Math.PI/3)*.014,.006]} size={[.006,.006,.007]} color="#282b28" rotation={[0,0,j*Math.PI/3]}/>)}
       <Cylinder radius={.007} height={.012} color="#242625" rotation={[Math.PI/2,0,0]}/>
@@ -173,13 +173,6 @@ export function Wheel({clock,active}:{clock:PlaybackClock;active:boolean}){
  useFrame(()=>{if(wheel.current)wheel.current.rotation.z=active?-Math.PI*2.2*glide((clock.current-.55)/.7):0;if(button.current){const t=active?clock.current:0;button.current.position.z=.008-.006*Math.sin(Math.PI*smooth((t-1.12)/.36));}});
  return <group ref={wheel} position={[0,-.075,.027]}><Cylinder radius={.064} height={.012} color="#9c9c95" rotation={[Math.PI/2,0,0]}/><group ref={button} position={[0,0,.008]}><Cylinder radius={.025} height={.011} rotation={[Math.PI/2,0,0]} color="#cecec4"/></group><Box pos={[0,.046,.008]} size={[.018,.005,.003]} color="#343535"/></group>
 }
-export function RadioNeedle({clock,active}:{clock:PlaybackClock;active:boolean}){
- const needle=useRef<THREE.Group>(null);
- const knob=useRef<THREE.Group>(null);
- useFrame(()=>{const c=active?clock.current:0,t=between(c,.6,1.35)*.82-.34*between(c,1.35,1.85)+.52*between(c,1.85,2.5);if(needle.current)needle.current.position.x=.058+t*.174;if(knob.current)knob.current.rotation.z=-t*Math.PI*1.6;});
- return <><group ref={needle} position={[.058,.11,.20]}><Box size={[.006,.07,.01]} color="#b64e29" glow/></group><group ref={knob} position={[.23,-.06,.20]}><Cylinder radius={.05} height={.04} rotation={[Math.PI/2,0,0]} color="#3e3b32"/><Box pos={[0,.033,.026]} size={[.006,.019,.004]} color="#e8d9bd"/></group></>
-}
-
 export function TVPower({clock,active,position}:{clock:PlaybackClock;active:boolean;position:Point}){
  const screen=useRef<THREE.Group>(null);
  const texture=useMemo(()=>makeTexture((c,w,h)=>{
@@ -262,14 +255,4 @@ export function PlayerScreen({albums,target,phone,clock}:{albums:Album[];target:
    screenTexture.needsUpdate=true;
  });
  return <mesh position={[0,phone?0:.09,.037]}><planeGeometry args={[phone?.225:.164,phone?.401:.127]}/><meshBasicMaterial ref={screenMaterial} map={texture} toneMapped={false}/></mesh>
-}
-
-export function DialScale(){
- const texture=useMemo(()=>makeTexture((c,w,h)=>{
-   c.fillStyle="#b8b08d";c.fillRect(0,0,w,h);c.fillStyle="#35392f";c.font="bold 18px monospace";c.fillText("FM",12,28);
-   for(let i=0;i<31;i++){const x=14+i*(w-28)/30;c.fillRect(x,34,2,i%5===0?20:10);}
-   c.font="bold 13px monospace";["88","92","96","101","106"].forEach((v,i)=>c.fillText(v,12+i*(w-44)/4,72));
- },256,96),[]);
- useEffect(()=>()=>texture.dispose(),[texture]);
- return <mesh position={[.145,.11,.19]}><planeGeometry args={[.22,.083]}/><meshBasicMaterial map={texture}/></mesh>
 }

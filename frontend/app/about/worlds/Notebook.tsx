@@ -25,7 +25,7 @@ function Spread({index,close}:{index:number;close:()=>void}){
       <div className={s.right}><h2 className={s.bigDate}>{say("12–14 Feb")}<br/>2016</h2><p>{say("The first Yuvaan programme on record. The institute’s annual report lists three days of it:")}</p><ul className={`${typewriter.className} ${s.programme}`}><li>{say("Singing and chorus")}</li><li>{say("Group dance")}</li><li>{say("Mono act and extempore")}</li><li>{say("Short story writing")}</li><li>{say("Painting and posters")}</li><li>{say("Quizzes")}</li><li>{say("LAN gaming")}</li></ul></div>
     </>;
     case 2:return <>
-      <div className={s.left}><p className={s.essay}>{say("An engineering campus runs on deadlines. Yuvaan is the week the other half of everyone shows up: the roommate who turns out to sing, the lab partner who paints, the junior who has been writing stories the whole time.")}</p><p className={s.essay}>{say("There are no marks for it. You sign up, you get on stage, and people you’ve never met clap for you.")}</p></div>
+      <div className={s.left}><p className={s.essay}>{say("Yuvaan is IIIT Guwahati’s cultural festival. Students run it, and students fill most of the stage: singers, dancers, painters, writers and quiz teams.")}</p><p className={s.essay}>{say("The first documented edition was in February 2016. The next is planned for 20 and 21 March 2027.")}</p></div>
       <div className={`${s.right} ${s.pair}`}><Shot id="archive23Craft"/><Shot id="day2GroupDance"/><p className={`${hand} ${s.margin}`}>{say("paper by day, stage by night")}</p></div>
     </>;
     case 3:return <>
@@ -38,7 +38,7 @@ function Spread({index,close}:{index:number;close:()=>void}){
     </>;
     default:return <>
       <div className={s.left}><p className={`${hand} ${s.huge}`}>2027.</p><p className={s.essay}>{say("After a year without a main festival, Yuvaan is planned to return with a Comic-Con theme.")}</p><p className={s.when}>{site.dates}<br/>{site.campus}</p></div>
-      <div className={s.right}><ul className={s.links}><li><Link href="/events">{say("Events")}</Link></li><li><Link href="/schedule">{say("Schedule")}</Link></li><li><Link href="/contact">{say("Contact the team")}</Link></li></ul><p>{say("The rest of the story is in the room. Every record, tape and gadget opens a different part of it.")}</p><button className={s.closeBook} onClick={close}>{say("Close the notebook")}</button></div>
+      <div className={s.right}><ul className={s.links}><li><Link href="/events">{say("Events")}</Link></li><li><Link href="/schedule">{say("Schedule")}</Link></li><li><Link href="/contact">{say("Contact the team")}</Link></li></ul><p>{say("Each record, tape and gadget in the room covers a different part of the festival.")}</p><button className={s.closeBook} onClick={close}>{say("Close the notebook")}</button></div>
     </>;
   }
 }

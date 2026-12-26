@@ -30,12 +30,12 @@
   display: flex;
   align-items: end;
   min-height: 270px;
-  padding: 34px 4% 74px;
+  padding: 34px 4% 118px;
   overflow: hidden;
   background:
-    linear-gradient(112deg, transparent 57%, var(--red) 57.1% 63%, transparent 63.1% 64.5%, var(--white) 64.6% 66.5%, transparent 66.6% 68%, var(--red) 68.1% 92%, transparent 92.1%),
-    radial-gradient(#e59a1c 1.7px, transparent 2px) 0 0 / 11px 11px,
-    var(--yellow);
+    linear-gradient(180deg, #fff3 0, transparent 30%, #0004 88%),
+    linear-gradient(112deg, transparent 57%, #c22a22 57.1% 63%, transparent 63.1% 64.5%, #f2ead8 64.6% 66.5%, transparent 66.6% 68%, #c22a22 68.1% 92%, transparent 92.1%),
+    #e9b52c;
 }
 
 .mastheadText {
@@ -53,9 +53,6 @@
 .masthead h1 span {
   display: block;
   color: var(--red);
-  -webkit-text-stroke: .14em var(--white);
-  paint-order: stroke fill;
-  filter: drop-shadow(.035em .045em 0 var(--black));
 }
 
 .masthead p {
@@ -73,7 +70,7 @@
   bottom: 20px;
   width: min(46vw, 660px);
   height: auto;
-  filter: drop-shadow(0 16px 0 #25262a40);
+  filter: drop-shadow(0 6px 5px #0007);
 }
 
 .circuit {
@@ -97,7 +94,7 @@
   background: var(--black);
   color: var(--yellow);
   font: 600 1.25rem/1 'Fredoka', sans-serif;
-  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+  border-radius: 4px 4px 0 0;
 }
 
 .dayTabs {
@@ -314,7 +311,7 @@
   display: flex;
   align-items: center;
   min-height: 220px;
-  padding: 44px 4% 60px;
+  padding: 40px 4% 92px;
   background: repeating-conic-gradient(var(--black) 0 25%, var(--white) 0 50%) 0 100% / 32px 32px repeat-x, var(--red);
 }
 
@@ -353,7 +350,6 @@
   color: var(--brown);
   font-size: 0.75rem;
   font-weight: 900;
-  letter-spacing: 1.5px;
 }
 
 .trackContainer :global(.race-scene) {
@@ -398,14 +394,14 @@
   text-align: left;
   pointer-events: auto;
   cursor: pointer;
-  box-shadow: 3px 3px 0 #49372a4d;
+  box-shadow: 0 2px 3px #0005, 0 9px 16px #0005;
 }
 
 .trackContainer :global(.sector-callout-active) {
   z-index: 1;
   background: var(--yellow);
   border-color: var(--red-dark);
-  box-shadow: 3px 4px 0 var(--red-dark);
+  box-shadow: 0 3px 4px #0006, 0 12px 20px #0006;
 }
 
 .trackContainer :global(.sector-callout-header) {
@@ -415,7 +411,6 @@
   color: white;
   font-size: 0.6875rem;
   font-weight: 900;
-  letter-spacing: 0.8px;
   text-shadow: 0 1px 1px #0006;
 }
 
@@ -477,10 +472,9 @@
   font-family: 'Nunito Sans', sans-serif;
   font-size: 0.75rem;
   font-weight: 900;
-  letter-spacing: 1px;
   cursor: pointer;
   transition: 0.2s ease;
-  box-shadow: 3px 3px 0 var(--brown);
+  box-shadow: 0 2px 5px #0006, 0 8px 16px #0003;
 }
 
 .trackContainer :global(.race-camera-controls button:hover) {
@@ -491,7 +485,7 @@
   color: white;
   background: var(--red);
   border-color: var(--red-dark);
-  box-shadow: 3px 3px 0 var(--red-dark);
+  box-shadow: 0 1px 2px #0006 inset, 0 4px 10px #0004;
 }
 
 .trackContainer :global(.race-event-strip) {
@@ -520,7 +514,7 @@
   color: var(--brown);
   cursor: pointer;
   transition: 0.2s ease;
-  box-shadow: 0 3px 0 #49372a30;
+  box-shadow: 0 2px 4px #0004, 0 10px 20px #0004;
 }
 
 .trackContainer :global(.race-event:hover) {
@@ -531,7 +525,6 @@
   display: block;
   font-size: 0.75rem;
   color: var(--brown);
-  letter-spacing: 1px;
   font-weight: 900;
 }
 
@@ -547,7 +540,6 @@
   display: block;
   font-size: 0.875rem;
   color: var(--brown);
-  letter-spacing: 1px;
   font-weight: 900;
 }
 
@@ -564,7 +556,7 @@
 .trackContainer :global(.race-event.active) {
   background: var(--yellow);
   border-color: var(--red);
-  box-shadow: 0 4px 0 var(--red);
+  box-shadow: 0 2px 4px #0005, 0 12px 22px #0006;
 }
 
 .kachowBurst {
@@ -720,6 +712,125 @@
   }
 }
 
+.page {
+  background: #cfc9bd url(/schedule/asphalt.webp) 0 0 / 420px;
+  background-blend-mode: soft-light;
+}
+
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/about/materials/painted_plaster_wall.jpg) center / 760px;
+  mix-blend-mode: multiply;
+  opacity: .55;
+  filter: grayscale(1) contrast(1.35) brightness(1.35);
+}
+
+.masthead h1 { color: #211e1b; text-shadow: 0 1px 0 #fff4; }
+.masthead h1 span { color: #b3221c; text-shadow: 0 1px 0 #fff5; }
+
+
+.masthead .mastheadText { z-index: 2; }
+
+.mastheadFloor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 92px;
+  background: linear-gradient(#0009, #0000 26px), url(/schedule/asphalt.webp) 0 0 / 300px;
+  box-shadow: 0 -3px 0 #0003;
+}
+
+.mastheadFloor::after {
+  content: "";
+  position: absolute;
+  right: 4%;
+  bottom: 26px;
+  width: min(44vw, 640px);
+  height: 62px;
+  background: radial-gradient(closest-side, #000e, #000a 45%, #0000);
+}
+
+.circuit { margin-top: -58px; }
+.circuitBar { position: relative; z-index: 1; }
+
+.dayTab {
+  border: 0;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#f6eedc, #ddd1b8);
+  box-shadow: 0 1px 0 #fff inset, 0 -4px 14px #0005;
+}
+
+.dayTab[aria-pressed="true"] { background: linear-gradient(#cf322a, #a81f1b); box-shadow: 0 1px 0 #fff6 inset, 0 -6px 18px #0007; }
+
+.trackContainer {
+  border: 10px solid #2a2927;
+  border-radius: 4px;
+  background: #7f8f6d;
+  box-shadow: 0 1px 0 #fff4 inset, 0 2px 3px #0008, 0 24px 44px #0007;
+}
+
+.trackContainer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: inset 0 3px 12px #0009, inset 0 0 60px #0003;
+}
+
+.trackLoading, .trackContainer :global(.race-scene) { background: #7f8f6d; color: #fff; font-size: 1rem; }
+
+.trackContainer :global(.race-camera-controls button) { border: 0; border-radius: 4px; font-size: .9375rem; min-height: 44px; }
+.trackContainer :global(.sector-callout) { border: 0; border-bottom: 4px solid var(--sector-color); border-radius: 4px; }
+.trackContainer :global(.sector-callout-header) { font-size: .8125rem; border-radius: 2px; }
+.trackContainer :global(.race-event) { border: 0; border-top: 5px solid var(--sector-color); border-radius: 4px; background: #f6eedc; }
+.trackContainer :global(.race-event span) { font-size: .875rem; }
+.trackContainer :global(.race-event.active) { background: #f3c02f; }
+
+.pitBoard {
+  border: 0;
+  outline: 0;
+  border-radius: 4px;
+  background: linear-gradient(115deg, #ffffff12, #0000 40%), #242427;
+  box-shadow: 0 0 0 7px #a9a7a2, 0 1px 0 8px #e9e7e2, 0 3px 4px 7px #0008, 0 26px 42px #0007, inset 0 4px 14px #000a;
+  margin: 8px;
+}
+
+.pitBoard header b { box-shadow: 0 1px 0 #fff5 inset, 0 3px 6px #000a; border-radius: 3px; }
+
+.timing {
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #f6eedc;
+  box-shadow: 0 1px 0 #fff inset, 1px 2px 0 #b8a98c, 0 4px 6px #0005, 0 24px 40px #0006;
+}
+
+.timing section + section { border-left: 1px solid #0003; }
+.timing li + li { border-top: 1px solid #0002; }
+.timing h2 { background: linear-gradient(#cf322a, #a81f1b); padding-bottom: 14px; }
+.timing button b { box-shadow: -5px 0 8px -4px #0004 inset; }
+.timing button[aria-pressed="true"] { background: #f3c02f; }
+
+.finish {
+  background: linear-gradient(#0008, #0000 34px), repeating-conic-gradient(#1c1b1b 0 25%, #ece7da 0 50%) 0 100% / 32px 32px repeat-x, url(/schedule/asphalt.webp) 0 0 / 420px;
+}
+
+.finish small { position: absolute; left: 4%; bottom: 42px; z-index: 1; color: #d9d4c8; font-size: .875rem; }
+.finish small a { text-decoration: underline; text-underline-offset: 3px; }
+.finish img { filter: drop-shadow(0 5px 5px #000b); }
+.finish::after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  bottom: 34px;
+  width: clamp(170px, 25vw, 340px);
+  height: 44px;
+  background: radial-gradient(closest-side, #000d, #0000);
+}
+.finish img { z-index: 1; bottom: 44px; }
+
 @media (max-width: 1100px) {
   .programme { grid-template-columns: 1fr; }
   .pitBoard dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -735,16 +846,20 @@
   .masthead {
     display: block;
     min-height: 0;
-    padding: 24px 5% 226px;
+    padding: 24px 5% 262px;
     background:
-      linear-gradient(108deg, transparent 30%, var(--red) 30.2% 42%, transparent 42.2% 45%, var(--white) 45.2% 49%, transparent 49.2% 52%, var(--red) 52.2%) 0 100% / 100% 178px no-repeat,
-      radial-gradient(#e59a1c 1.5px, transparent 1.8px) 0 0 / 10px 10px,
-      var(--yellow);
+      linear-gradient(180deg, #fff3 0, transparent 30%, #0003 84%),
+      linear-gradient(112deg, transparent 40%, #c22a22 40.3% 52%, transparent 52.3% 55%, #f2ead8 55.3% 59%, transparent 59.3% 62%, #c22a22 62.3%) 0 100% / 100% 236px no-repeat,
+      #e9b52c;
   }
 
   .masthead h1 { font-size: clamp(3rem, 17.4vw, 5.4rem); }
   .masthead p { margin-top: 12px; font-size: 1rem; }
-  .mastheadCar { right: 4%; bottom: 62px; width: 74%; max-width: 330px; }
+  .mastheadCar { right: 4%; bottom: 78px; width: 78%; max-width: 340px; }
+  .mastheadFloor { height: 128px; }
+  .mastheadFloor::after { right: 3%; bottom: 64px; width: 80%; max-width: 350px; height: 44px; }
+  .trackContainer { border-width: 5px; }
+  .pitBoard { margin: 7px; }
 
   .circuit { padding: 0 3%; }
   .circuitBar { padding-inline: 8px; }
@@ -762,23 +877,33 @@
   .pitBoard dl { display: block; }
   .pitBoard dl div { display: grid; }
   .timing { grid-template-columns: 1fr; }
-  .timing section + section { border-top: 4px solid var(--black); border-left: 0; }
+  .timing section + section { border-top: 1px solid #0003; border-left: 0; }
+  .timing[data-open="false"] { grid-template-columns: 1fr 1fr; }
+  .timing[data-open="false"] section + section { border-top: 0; border-left: 1px solid #0003; }
+  .timing[data-open="false"] h2 { padding: 12px; }
+  .timing[data-open="false"] h2 span { font-size: 1.125rem; }
+  .timing[data-open="false"] button { grid-template-columns: 38px 1fr; gap: 10px; min-height: 56px; padding-right: 8px; }
+  .timing[data-open="false"] button b { font-size: 1.4rem; }
+  .timing[data-open="false"] button strong { font-size: .9375rem; }
   .timing button { grid-template-columns: 54px 1fr auto; gap: 12px; min-height: 68px; padding-right: 12px; }
-  .finish { min-height: 190px; padding: 30px 5% 56px; }
+  .finish { min-height: 220px; padding: 26px 5% 118px; }
+  .finish small { left: 5%; right: 46%; }
   .finish p { max-width: 58%; font-size: 1.75rem; }
   .finish img { right: 1%; width: 42%; }
+  .finish::after { right: 1%; width: 42%; height: 30px; bottom: 38px; }
 
   .trackContainer,
-  .trackLoading {
-    min-height: 540px;
+    .trackLoading {
+    min-height: 440px;
   }
 
   .trackContainer :global(.race-scene) {
-    height: clamp(540px, 76svh, 660px);
+    height: clamp(440px, 66svh, 620px);
   }
 
   .trackContainer :global(.race-camera-controls) {
-    top: 12px;
+    top: auto;
+    bottom: 112px;
     left: 12px;
   }
 
@@ -792,7 +917,7 @@
     right: 0;
     bottom: 12px;
     padding-inline: 12px;
-    grid-auto-columns: 62%;
+    grid-auto-columns: 46%;
     scroll-snap-type: x proximity;
   }
 

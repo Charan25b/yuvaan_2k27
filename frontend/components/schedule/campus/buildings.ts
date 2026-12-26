@@ -1,13 +1,13 @@
 import { Kit } from "./kit";
 
-const GLASS = "#2f7fc4";
-const GLASS_DEEP = "#1f5f9d";
-const PANEL = "#f3f0e6";
+const GLASS = "#3f6078";
+const GLASS_DEEP = "#2a4356";
+const PANEL = "#e4dfd2";
 const STONE = "#d9d6cc";
-const SAGE = "#c9d3ca";
+const SAGE = "#b9c2b6";
 const TRIM = "#5d5a62";
 const ROOF = "#6f7f7c";
-const WHITE = "#fffdf6";
+const WHITE = "#efebe0";
 const TERRACE = "#b9b7ad";
 
 export function academicBlock() {

@@ -9,11 +9,11 @@ import s from "./tvgirl.module.css";
 
 type Print={id:ArchiveId;kind:"polaroid"|"strip"|"print";tone?:"pink"|"navy"};
 const spreadsCopy:{flag:string;title:string;prints:Print[];strip?:ArchiveId[];words:string}[]=[
-  {flag:"Before",title:"Before the gates",words:"A flag goes up, somebody checks a mic, and the seats are still half empty.",prints:[{id:"flag",kind:"print"},{id:"soundcheck",kind:"polaroid",tone:"pink"},{id:"waiting",kind:"polaroid",tone:"navy"},{id:"day1Banner",kind:"print",tone:"navy"}]},
-  {flag:"Daytime",title:"All afternoon",words:"Cricket on the ground, quizzes in the hall, long conversations on red plastic chairs.",prints:[{id:"day2Friends",kind:"print"},{id:"seats",kind:"polaroid",tone:"pink"},{id:"cricket",kind:"polaroid",tone:"navy"}],strip:["field","headsDown","popItUp"]},
+  {flag:"Before",title:"Before the gates",words:"Setting up before the first event.",prints:[{id:"flag",kind:"print"},{id:"soundcheck",kind:"polaroid",tone:"pink"},{id:"waiting",kind:"polaroid",tone:"navy"},{id:"day1Banner",kind:"print",tone:"navy"}]},
+  {flag:"Daytime",title:"All afternoon",words:"Cricket on the ground and quizzes in the hall.",prints:[{id:"day2Friends",kind:"print"},{id:"seats",kind:"polaroid",tone:"pink"},{id:"cricket",kind:"polaroid",tone:"navy"}],strip:["field","headsDown","popItUp"]},
   {flag:"Genesis",title:"3–4 March 2017",words:"IIITG’s first yearbook, Genesis, was released at Yuvaan. Six years on, a different crowd took over the same stage for a photo.",prints:[{id:"yearbook",kind:"print",tone:"pink"},{id:"group",kind:"print",tone:"navy"},{id:"earlyStage",kind:"polaroid"}]},
-  {flag:"After dark",title:"After dark",words:"Hands up, phones up, nobody checking the time.",prints:[{id:"day2Crowd",kind:"print"},{id:"day2Candid",kind:"polaroid",tone:"pink"},{id:"crowdLights",kind:"polaroid",tone:"navy"}],strip:["day2DanceLeap","mandala","duo"]},
-  {flag:"Last night",title:"One more photo",words:"Certificates, plaques, and everyone squeezing into the frame before the lights go off.",prints:[{id:"closing",kind:"print",tone:"navy"},{id:"day2GroupAwards",kind:"polaroid"},{id:"certificates",kind:"print",tone:"pink"},{id:"plaques",kind:"polaroid",tone:"navy"}]},
+  {flag:"After dark",title:"After dark",words:"The crowd at Yuvaan 2025.",prints:[{id:"day2Crowd",kind:"print"},{id:"day2Candid",kind:"polaroid",tone:"pink"},{id:"crowdLights",kind:"polaroid",tone:"navy"}],strip:["day2DanceLeap","mandala","duo"]},
+  {flag:"Last night",title:"One more photo",words:"Certificates, plaques and a group photo at the end.",prints:[{id:"closing",kind:"print",tone:"navy"},{id:"day2GroupAwards",kind:"polaroid"},{id:"certificates",kind:"print",tone:"pink"},{id:"plaques",kind:"polaroid",tone:"navy"}]},
 ];
 export default function TVGirl(){
   const spreads=useCopy(spreadsCopy);

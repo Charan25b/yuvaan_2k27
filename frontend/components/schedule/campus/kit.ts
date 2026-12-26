@@ -59,16 +59,16 @@ export class Kit {
   }
 }
 
-function toonSteps() {
-  const texture = new THREE.DataTexture(new Uint8Array([120, 178, 228, 255]), 4, 1, THREE.RedFormat);
-  texture.minFilter = texture.magFilter = THREE.NearestFilter;
-  texture.needsUpdate = true;
+export const SOLID = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0 });
+export const INK = new THREE.LineBasicMaterial({ color: "#2b2a2c", transparent: true, opacity: .14 });
+
+export function load(name: string, repeat = false) {
+  const texture = new THREE.TextureLoader().load(`/schedule/${name}`);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  if (repeat) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   return texture;
 }
-
-export const TOON_STEPS = toonSteps();
-export const TOON = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: TOON_STEPS });
-export const INK = new THREE.LineBasicMaterial({ color: "#3d3a44", transparent: true, opacity: .62 });
 
 export function paint(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");

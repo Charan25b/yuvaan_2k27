@@ -190,7 +190,7 @@ export function IntroExperience({ fontClass }: { fontClass: string }) {
           <div className={styles.meter} role="progressbar" aria-label="Loading the intro" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
             <span style={{ transform: `scaleX(${percent / 100})` }} />
           </div>
-          <p className={styles.loaderNote}><span>INKING THE PAGES</span><span>{percent}%</span></p>
+          <p className={styles.loaderNote}><span>Loading</span><span>{percent}%</span></p>
         </div>
       </div>
 
@@ -198,8 +198,7 @@ export function IntroExperience({ fontClass }: { fontClass: string }) {
         <div className={styles.topLeft}>
           <div className={styles.issue}>
             <span className={styles.accent}>YUVAAN &apos;27</span>
-            <span className={styles.divider}>{"//"}</span>
-            <span className={styles.sub}>{"ISSUE #27 // IIITG"}</span>
+            <span className={styles.sub}>IIIT Guwahati</span>
           </div>
         </div>
         <div className={styles.topRight}>
@@ -211,7 +210,7 @@ export function IntroExperience({ fontClass }: { fontClass: string }) {
             </svg>
           </button>
           <Link href="/" replace onClick={markIntroSeen} className={`${styles.button} ${styles.skip}`} aria-label="Skip intro">
-            SKIP INTRO »
+            Skip intro
           </Link>
         </div>
         <div className={styles.objects} role="group" aria-label="Things on the desk" inert={!ready || started}>
@@ -224,19 +223,18 @@ export function IntroExperience({ fontClass }: { fontClass: string }) {
         </div>
         <div className={styles.bottomLeft} hidden={!ready}>
           <div className={styles.chapter}>
-            <span className={styles.label}>CHAPTER</span>
             <span className={styles.title}>{chapter}</span>
           </div>
         </div>
         <div className={styles.bottomCenter} hidden={!ready}>
           <div className={`${styles.hint}${started ? ` ${styles.hidden}` : ""}`}>
-            <span className={styles.hintText}>SCROLL TO ENTER THE STORY</span>
+            <span className={styles.hintText}>Scroll to open the comic</span>
             <span className={styles.arrow} aria-hidden="true">↓</span>
           </div>
         </div>
         <div ref={cta} className={styles.cta} data-active={atEnd} inert={!atEnd}>
           <Link href="/" replace prefetch onClick={enter} className={`${styles.button} ${styles.enter}`}>
-            ENTER THE CHAOS
+            Enter the site
           </Link>
         </div>
       </div>

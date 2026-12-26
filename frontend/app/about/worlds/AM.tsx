@@ -52,7 +52,7 @@ export default function AM(){
       <div className={s.picture} key={`p${active}`}>
         {item.photo?<Shot id={item.photo} position={item.position} eager sizes="(max-width: 800px) 100vw, 58vw"/>:<div className={s.noPhoto} aria-hidden="true">2016</div>}
       </div>
-      <h1 className={s.title}>{say("Find your frequency")}</h1>
+      <h1 className={s.title}>{say("Music at Yuvaan")}</h1>
       <div className={s.wave}>
         <svg viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true"><polyline ref={still} fill="none" stroke="#fff" strokeWidth="3.4" vectorEffect="non-scaling-stroke"/></svg>
         <nav data-rise="each" aria-label="Competition categories">{categories.map(({name},i)=><button key={name} aria-pressed={active===i} onClick={()=>setActive(i)}><span>{name}</span></button>)}</nav>
